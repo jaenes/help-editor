@@ -11,7 +11,7 @@ import sys
 TYPEN = {
     'ueberschrift', 'text', 'auftrag', 'merke', 'karo', 'rechenkasten', 'notiz', 'infobox',
     'tabelle', 'linien', 'bruch', 'raster', 'kreis', 'balken', 'zahlenstrahl', 'bild', 'reihe', 'postit',
-    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle',
+    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle', 'email', 'chat',
 }
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 FARBFELDER = {('karo', 'rahmen'), ('karo', 'linien'), ('merke', 'farbe'), ('notiz', 'farbe'), ('infobox', 'farbe'), ('pfeil', 'farbe'), ('raster', 'farbe')}
@@ -109,6 +109,10 @@ def hoehe(e, breite):
         return 4 + 6 * zeilen_text(txt, w - 40)
     if typ == 'punktetabelle':
         return 30
+    if typ == 'chat':
+        return 2 * (e.get('w') or 70)
+    if typ == 'email':
+        return 40 + 6 * zeilen_text(txt, w - 8)
     if typ == 'auswahl':
         opt = e.get('optionen') or ['', '', '', '']
         sp = max(1, int(e.get('spalten') or 1))
@@ -176,6 +180,13 @@ def pruefe_el(e, ort):
             fehler.append(f'{ort}: ebene muss 1 (Aufgabe) oder 2 (Teilaufgabe) sein')
         if not isinstance(e.get('punkte', 0), (int, float)) or e.get('punkte', 0) < 0:
             fehler.append(f'{ort}: punkte muss eine Zahl >= 0 sein')
+    if typ == 'chat':
+        ns = e.get('nachrichten')
+        if not (isinstance(ns, list) and ns) and not e.get('verlauf'):
+            fehler.append(f'{ort}: chat braucht nachrichten (Liste) oder verlauf (Text)')
+        for i, m in enumerate(ns or []):
+            if isinstance(m, dict) and m.get('von', 'andere') not in ('ich', 'andere'):
+                fehler.append(f'{ort}.nachrichten[{i}]: von muss ich oder andere sein')
     if typ == 'qr' and not str(e.get('url', '')).strip():
         fehler.append(f'{ort}: qr braucht url')
     if typ == 'bruch' and ('z' not in e or 'n' not in e):
