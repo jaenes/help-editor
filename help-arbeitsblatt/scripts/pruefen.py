@@ -25,6 +25,8 @@ WERTE = {
     ('bruch', 'farbe'): {'schwarz', 'gruen', 'pink'},
     ('text', 'ausrichtung'): {'left', 'center', 'right'},
     ('linien', 'stil'): {'punktiert', 'durchgezogen'},
+    ('bild', 'rahmen'): {'keiner', 'duenn', 'rund', 'farbe', 'foto', 'polaroid', 'klebeband', 'kreis'},
+    ('bild', 'schatten'): {'keiner', 'weich', 'stark', 'kontur', True, False},
     ('text', 'rahmen'): {'keiner', 'grau', 'tuerkis', 'pink', 'flaeche'},
     ('pfeil', 'richtung'): {'rechts', 'links', 'hoch', 'runter', 'rechts-runter', 'rechts-hoch', 'links-runter', 'links-hoch'},
     ('pfeil', 'farbe'): {'schwarz', 'pink', 'tuerkis', 'gruen', 'blau', 'grau'},
@@ -251,6 +253,10 @@ def main():
     for k in ('fach', 'plan', 'la', 'titel'):
         if not m.get(k):
             warn.append(f'meta.{k} ist leer')
+    if m.get('ki', '') not in ('', 'ohne', 'unterstuetzt', 'ki', 'bilder', 'eigen'):
+        fehler.append('meta.ki muss "ki", "unterstuetzt", "bilder", "ohne" oder "eigen" sein')
+    if not m.get('ki'):
+        warn.append('meta.ki fehlt – bei mit Claude erstellten Blättern "ki" setzen')
     for k in ('akzent', 'reiterFarbe'):
         if m.get(k) and not HEX.match(str(m[k])):
             fehler.append(f'meta.{k} muss #RRGGBB sein')

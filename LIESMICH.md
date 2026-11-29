@@ -39,6 +39,9 @@ Ohne installierten Skill: unter **?** auf *Format für Claude kopieren* klicken 
 - **Punktetabelle:** Bewertungstabelle mit möglichen und erreichten Punkten je Aufgabe, Summe sowie Zeile für Note und Unterschrift – füllt sich automatisch.
 - **Klassenarbeit:** Materialart „Klassenarbeit“ zeigt Name/Klasse/Datum/Punkte; das LA-Badge entfällt oben und die LA steht in der Fußzeile.
 - **Lange Texte über mehrere Seiten:** Passt ein Text nicht in seine Box, rechts „Auf Folgeseiten fortsetzen“ klicken. Der Rest läuft in einer verknüpften Box auf der nächsten Seite weiter (bei Bedarf entstehen neue Seiten). Wird eine Box bearbeitet, vergrößert oder verkleinert, verteilt sich der Text automatisch neu; Zeilennummern zählen über alle Seiten durch. „Fortsetzung aufheben“ holt den Text zurück in die erste Box. Von Claude erzeugte lange Texte werden beim Öffnen automatisch so verteilt.
+- **Meine Bausteine:** Im Reiter „Bausteine“ auf **⚙ Anpassen** klicken und antippen, was du oben sehen willst. Alles andere steht eingeklappt unter „Weitere Bausteine“ und bleibt nutzbar. Die Auswahl merkt sich der Browser.
+- **Autor, Quellen, KI-Hinweis:** Klick auf Kopf oder Fußzeile → rechts „Angaben in der Fußzeile“. Sie erscheinen in einer zweiten, kleinen Fußzeile auf jeder Seite. Der Autorname wird bei „Neues Blatt“ abgefragt und gemerkt; Blätter aus Claude bekommen automatisch „Mit KI erstellt, von der Lehrkraft geprüft“ und deinen Namen.
+- **Bilder mit Rahmen und Schatten:** Rahmen (feine Linie, abgerundet, farbig, Fotoabzug, Sofortbild, mit Klebeband, Kreis), Schatten (weich, kräftig oder an der Bildform für freigestellte PNGs) und leichte Schräglage – rechts beim ausgewählten Bild.
 - **Lösungsseite:** „+ Lösungsseite“ fragt, ob eine Materialseite (vorausgewählt die führende) kopiert oder eine leere Seite angelegt werden soll.
 
 ## Skill installieren

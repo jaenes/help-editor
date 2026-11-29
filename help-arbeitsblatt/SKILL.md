@@ -60,6 +60,9 @@ Die Lehrkraft schickt dir ein Blatt (Datei oder JSON aus „Aktuelles Blatt für
 | `titel` | Name in der Übersicht und im Dateinamen (steht **nicht** auf dem Blatt – dafür ein `ueberschrift`-Element nehmen) |
 | `fusszeile` | Fußzeile links; rechts setzt der Editor „Seite x / n“ bzw. „Lösung x / n“ |
 | `punkte` | nur bei `klassenarbeit`: Gesamtpunktzahl |
+| `autor` | Name der Lehrkraft, steht in der Fußzeile. Nur setzen, wenn bekannt – sonst trägt der Editor den gespeicherten Namen ein |
+| `quellen` | kurze Quellenangabe für Texte, Daten, Bilder (Fußzeile, eine Zeile), z. B. `Daten: Statistisches Bundesamt 2025` |
+| `ki` | KI-Hinweis in der Fußzeile: **bei Blättern von Claude immer `"ki"`** („Mit KI erstellt, von der Lehrkraft geprüft“); weitere Werte `unterstuetzt`, `bilder`, `ohne`, `eigen` (+ `kiText`) |
 | `akzent` | Akzentfarbe `#RRGGBB` für LA-Badge, letzten Buchstaben der Wortmarke und MERKE. Leer = HeLP-Pink |
 | `reiterFarbe` | Farbe des Thema-Reiters `#RRGGBB`. Leer = Türkis |
 | `palette` | Liste von `#RRGGBB`, die die Lehrkraft im Farbwähler angeboten bekommt. Passend zum Fach setzen oder weglassen |
@@ -135,7 +138,7 @@ Statt `text` geht auch `html` (erlaubt: `b i u br p ul ol li sub sup` und `<span
 | `kreis` | Kreis in gleiche Teile | `teile`, `gefuellt`, `drehung` (Grad), `beschriftung` (z. B. `"3/4"`, grün), `w` |
 | `balken` | Prozentbalken | `teile` (10), `gefuellt`, `skala` (true = 0 % … 100 % darunter) |
 | `zahlenstrahl` | Zahlenstrahl mit Pfeil | `von`, `bis`, `schritt`, `beschriftung` (Zahl an jedem n-ten Strich) |
-| `bild` | Bild, optional mit weichem Schatten | `src` (Data-URL) oder `asset`, `w`, `schatten` (false) |
+| `bild` | Bild mit Rahmen und Schatten | `src` (Data-URL) oder `asset`, `w`, `rahmen` (`keiner`/`duenn`/`rund`/`farbe`/`foto`/`polaroid`/`klebeband`/`kreis`), `schatten` (`keiner`/`weich`/`stark`/`kontur` = an der Bildform), `rahmenfarbe`, `drehung` (−10 … 10 Grad) |
 | `reihe` | Container für Nebeneinander | `elemente`, `abstand`, `ausrichtung` |
 
 Nur diese Typen und Werte verwenden. Keine eigenen Farben, Schriften oder Stile erfinden – der HeLP-Stil kommt aus dem Editor.
