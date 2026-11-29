@@ -28,6 +28,8 @@ inhalt = b''
 for name in ['index.html', 'manifest.webmanifest'] + sorted('icons/' + f for f in os.listdir(os.path.join(ziel, 'icons'))):
     with open(os.path.join(ziel, name), 'rb') as f:
         inhalt += f.read()
+with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), 'rb') as f:
+    inhalt += f.read()
 version = hashlib.sha256(inhalt).hexdigest()[:12]
 
 with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), encoding='utf-8') as f:
