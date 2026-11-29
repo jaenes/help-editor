@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HeLP-Editor</title>
 <meta name="help-webapp" content="1">
+<meta name="help-feedback-github" content="jaenes/help-editor">
+<meta name="help-version" content="6c2623a9df70">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -467,6 +469,7 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
     <button class="btn" id="btnOeffnen" title="Datei öffnen">Öffnen</button>
     <button class="btn" id="btnSpeichern" title="Als Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="btnDruck" title="PDF / Drucken (⌘/Strg + P)">PDF / Drucken</button>
+    <button class="btn icon ghost" id="btnFeedback" title="Wunsch oder Fehler melden">💡</button>
     <button class="btn icon ghost" id="btnHilfe" title="Hilfe &amp; KI-Schnittstelle">?</button>
   </header>
 
@@ -507,7 +510,7 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
         <h1><img data-logo alt="HeLP – Empower Students">Editor</h1>
         <p>Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p>
       </div>
-      <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
+      <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
     </div>
     <div class="start-aktionen">
       <button class="sa" id="saNeu"><div class="ic" style="background:#FFE6F1;color:#C8005C">＋</div><b>Neues Blatt</b><span>Leere Seite mit HeLP-Kopf und Fußzeile.</span></button>
@@ -2350,6 +2353,58 @@ function formelInText() {
 }
 $$('[data-logo]').forEach(i => { if (LOGO) i.src = LOGO; else i.replaceWith(document.createTextNode('HeLP')); });
 if (document.fonts) ['KaTeX_Main', 'KaTeX_Math'].forEach(f => document.fonts.load(`16px ${f}`).catch(() => { }));
+/* ---------------------------------------------------------------- Wünsche und Fehler melden (GitHub-Issue oder E-Mail)
+   Projekt und E-Mail-Adresse setzt werkzeuge/web-app-bauen.py aus werkzeuge/feedback.json als <meta>-Angaben ein. */
+const metaWert = n => document.querySelector(`meta[name=${n}]`)?.content || '';
+const FEEDBACK = { github: metaWert('help-feedback-github') || 'jaenes/help-editor', mail: metaWert('help-feedback-mail') };
+const APP_VERSION = metaWert('help-version') || 'Einzeldatei';
+function technikInfo() {
+  const ua = navigator.userAgent;
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'unbekannt';
+  const sys = /iPad|iPhone/.test(ua) ? 'iOS/iPadOS' : /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'unbekannt';
+  const modus = matchMedia('(display-mode: standalone)').matches ? 'installierte App' : /^https?:/.test(location.protocol) ? 'Browser' : 'Datei';
+  return `Version: ${APP_VERSION}\nBrowser: ${browser} · ${sys} · ${modus}\nFenster: ${innerWidth}×${innerHeight}`;
+}
+function feedbackDialog() {
+  if (S.editing) stopEdit();
+  const knoepfe = [['Text kopieren', '', b => { const t = fbText(b, true); if (t) kopieren(t, 'Meldung kopiert – jetzt z. B. per Messenger weitergeben.'); return false; }]];
+  if (FEEDBACK.mail) knoepfe.push(['Per E-Mail', '', b => { const t = fbDaten(b); if (!t) return false; location.href = 'mailto:' + FEEDBACK.mail + '?subject=' + encodeURIComponent('HeLP-Editor: ' + t.titelVoll) + '&body=' + encodeURIComponent(fbText(b, false)); }]);
+  knoepfe.push(['An GitHub senden', 'prim', b => { const t = fbDaten(b); if (!t) return false; window.open(fbGithubUrl(t), '_blank', 'noopener'); toast('GitHub ist geöffnet – dort noch auf „Create“ klicken.'); }]);
+  const bg = modal('Wunsch oder Fehler melden', `
+    <div class="row2" style="margin-bottom:10px">
+      <label class="opt" style="margin:0"><input type="radio" name="fbArt" value="wunsch" checked><div><b>💡 Wunsch</b><span>Neue Funktion, Verbesserung</span></div></label>
+      <label class="opt" style="margin:0"><input type="radio" name="fbArt" value="fehler"><div><b>🐞 Fehler</b><span>Etwas funktioniert nicht</span></div></label>
+    </div>
+    <label class="f"><span>Kurzer Titel</span><input type="text" id="fbTitel" placeholder="z. B. Tabelle: Zeilen per Tastatur einfügen"></label>
+    <label class="f"><span id="fbL1">Was wünschst du dir?</span><textarea id="fbText" style="min-height:90px"></textarea></label>
+    <label class="f"><span id="fbL2">Wofür brauchst du das im Unterricht? (optional)</span><textarea id="fbText2" style="min-height:60px"></textarea></label>
+    <label class="f chk"><input type="checkbox" id="fbTech" checked><span>Technische Angaben anhängen (Version, Browser, Betriebssystem – keine Arbeitsblätter, keine persönlichen Daten)</span></label>
+    <div class="hinweis" style="margin-top:4px"><b>An GitHub senden</b> öffnet die fertige Meldung im Projekt <i>${esc(FEEDBACK.github)}</i> – zum Absenden braucht man ein kostenloses GitHub-Konto. Ohne Konto: ${FEEDBACK.mail ? '<b>Per E-Mail</b> oder ' : ''}<b>Text kopieren</b> und weitergeben.</div>`, knoepfe);
+  $('.modal', bg).style.width = 'min(640px,100%)';
+  bg.addEventListener('change', e => {
+    if (e.target.name !== 'fbArt') return;
+    const f = e.target.value === 'fehler';
+    $('#fbL1', bg).textContent = f ? 'Was ist passiert? Was hast du erwartet?' : 'Was wünschst du dir?';
+    $('#fbL2', bg).textContent = f ? 'Wie lässt sich der Fehler nachstellen? (Schritt für Schritt)' : 'Wofür brauchst du das im Unterricht? (optional)';
+  });
+  setTimeout(() => $('#fbTitel', bg)?.focus(), 30);
+}
+function fbDaten(bg) {
+  const art = $('input[name=fbArt]:checked', bg).value, titel = $('#fbTitel', bg).value.trim(), text = $('#fbText', bg).value.trim();
+  if (!titel || !text) { toast('Bitte Titel und Beschreibung ausfüllen.'); (titel ? $('#fbText', bg) : $('#fbTitel', bg)).focus(); return null; }
+  return { art, titel, text, text2: $('#fbText2', bg).value.trim(), tech: $('#fbTech', bg).checked ? technikInfo() : '', titelVoll: `[${art === 'fehler' ? 'Fehler' : 'Wunsch'}] ${titel}` };
+}
+function fbText(bg, mitTitel) {
+  const t = fbDaten(bg); if (!t) return '';
+  const f = t.art === 'fehler';
+  return [mitTitel ? t.titelVoll : '', `${f ? 'Was ist passiert' : 'Wunsch'}:\n${t.text}`, t.text2 ? `${f ? 'Nachstellen' : 'Wofür im Unterricht'}:\n${t.text2}` : '', t.tech ? `Technische Angaben:\n${t.tech}` : ''].filter(Boolean).join('\n\n');
+}
+function fbGithubUrl(t) {
+  const q = new URLSearchParams({ template: t.art === 'fehler' ? 'fehler.yml' : 'wunsch.yml', title: t.titelVoll, beschreibung: t.text });
+  if (t.text2) q.set(t.art === 'fehler' ? 'schritte' : 'wozu', t.text2);
+  if (t.tech) q.set('technik', t.tech);
+  return `https://github.com/${FEEDBACK.github}/issues/new?${q}`;
+}
 function hilfeDialog() {
   modal('Hilfe & KI-Schnittstelle', `
     <h3 style="margin:4px 0 6px;font-size:14px">So arbeitest du mit Claude</h3>
@@ -2409,6 +2464,8 @@ $('#btnSpeichern').onclick = () => speichern(false);
 $('#btnOeffnen').onclick = oeffnenDialog;
 $('#btnDruck').onclick = druckDialog;
 $('#btnHilfe').onclick = hilfeDialog;
+$('#btnFeedback').onclick = feedbackDialog;
+$('#startFeedback').onclick = feedbackDialog;
 window.addEventListener('resize', () => { if (S.doc) fitZoom(); });
 window.addEventListener('beforeunload', () => { if (S.doc && DB.db) autosave(true); });
 

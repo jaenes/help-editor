@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: HeLP-Editor öffnen
+    url: https://jaenes.github.io/help-editor/
+    about: Wünsche und Fehler lassen sich auch direkt im Editor melden (Knopf „💡 Wunsch / Fehler“).

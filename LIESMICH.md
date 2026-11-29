@@ -48,3 +48,13 @@ Ohne installierten Skill: unter **?** auf *Format für Claude kopieren* klicken 
 ## Feste Geometrie (A4)
 
 Heftrand links 20 mm (mit Lochmarken) · Satzspiegel x 22–198 mm · Kopf bis 46 mm (Folgeseiten bis 24 mm) · Inhalt bis 272 mm · Fußzeile 276–282 mm, also 15 mm über der Unterkante.
+
+## Wünsche und Fehler melden
+
+Im Editor oben auf **💡** klicken (Startseite: „💡 Wunsch / Fehler“). Art wählen, Titel und Beschreibung eintragen.
+
+- **An GitHub senden** öffnet die fertige Meldung im Projekt (kostenloses GitHub-Konto nötig).
+- **Per E-Mail** (falls eingerichtet) öffnet das Mailprogramm mit fertiger Nachricht.
+- **Text kopieren** für alle anderen Wege.
+
+Angehängt werden auf Wunsch nur Version, Browser und Betriebssystem – nie Arbeitsblätter.

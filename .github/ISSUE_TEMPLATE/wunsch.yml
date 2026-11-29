@@ -1,0 +1,26 @@
+name: "💡 Wunsch"
+description: Neue Funktion oder Verbesserung für den HeLP-Editor
+title: "[Wunsch] "
+labels: ["wunsch"]
+body:
+  - type: markdown
+    attributes:
+      value: Danke für deine Idee! Je konkreter, desto schneller lässt sie sich umsetzen.
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was wünschst du dir?
+      description: Beschreibe die Funktion oder Verbesserung.
+    validations:
+      required: true
+  - type: textarea
+    id: wozu
+    attributes:
+      label: Wofür brauchst du das im Unterricht?
+      description: Ein kurzes Beispiel hilft, die richtige Lösung zu finden.
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Angaben
+      description: Wird vom Editor automatisch ausgefüllt.
+      render: text

@@ -1,0 +1,23 @@
+name: "🐞 Fehler"
+description: Etwas funktioniert nicht wie erwartet
+title: "[Fehler] "
+labels: ["fehler"]
+body:
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du erwartet, und was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie lässt sich der Fehler nachstellen?
+      description: "Schritt für Schritt, z. B. 1. Baustein Lückentext einfügen 2. Doppelklick … 3. …"
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Angaben
+      description: Wird vom Editor automatisch ausgefüllt.
+      render: text
