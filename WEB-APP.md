@@ -1,5 +1,9 @@
 # HeLP-Editor als Web-App
 
+**Veröffentlicht unter: https://jaenes.github.io/help-editor/** (Projekt: https://github.com/jaenes/help-editor)
+
+Neue Version veröffentlichen: `python3 werkzeuge/web-app-bauen.py`, dann `git add -A && git commit -m "…" && git push`. GitHub veröffentlicht `web-app/` danach automatisch (ca. 1 Minute); installierte Apps melden beim nächsten Start die neue Version.
+
 Der Ordner `web-app/` ist die fertige App. Einmal ins Netz hochladen – danach können alle Kolleg:innen den Editor über einen Link öffnen, mit einem Klick als App installieren und ohne Internet benutzen.
 
 ## Was die Web-App kann
