@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "HeLP-Editor",
+  "short_name": "HeLP-Editor",
+  "description": "Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F3F7",
+  "theme_color": "#FFFFFF",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/x-helpblatt": [".helpblatt"] } }
+  ],
+  "launch_handler": { "client_mode": "focus-existing" }
+}

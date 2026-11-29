@@ -1,0 +1,67 @@
+{
+  "format": "helpblatt",
+  "version": 1,
+  "meta": {
+    "art": "arbeitsblatt",
+    "fach": "Mathe",
+    "plan": "HeLP-Plan 03 – Prozentrechnung",
+    "la": "LA 1",
+    "thema": "Bruchrechnung",
+    "titel": "Brüche darstellen",
+    "fusszeile": "HeLP-Plan 03 · Prozentrechnung · LA 1"
+  },
+  "seiten": [
+    {
+      "typ": "material",
+      "elemente": [
+        { "typ": "merke", "variante": "rahmen", "zeilen": 6, "text": "" },
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "2", "n": "3", "w": 18, "h": 26 },
+          { "typ": "karo", "rahmen": "tuerkis", "zeilen": 6 }
+        ]},
+        { "typ": "auftrag", "text": "- **Markiere** jeweils die durch den Bruch dargestellten Anteile in den türkisfarbenen Gittern.\n- Was fällt dir auf? **Notiere** im Kasten daneben.\n- Wie lauten die abgebildeten Bruchteile (grüne Flächen) der Kreise? **Schreibe** die Brüche **in die Kreise**." },
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "6", "n": "16" },
+          { "typ": "raster", "spalten": 8, "zeilen": 2, "w": 64 },
+          { "typ": "karo", "rahmen": "tuerkis", "zeilen": 4 }
+        ]},
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "3", "n": "8" },
+          { "typ": "raster", "spalten": 4, "zeilen": 2, "w": 64, "h": 16 },
+          { "typ": "karo", "rahmen": "tuerkis", "zeilen": 4 }
+        ]},
+        { "typ": "reihe", "elemente": [
+          { "typ": "kreis", "teile": 2, "gefuellt": 1, "drehung": 180, "w": 38 },
+          { "typ": "kreis", "teile": 4, "gefuellt": 3, "w": 38 },
+          { "typ": "kreis", "teile": 3, "gefuellt": 1, "drehung": 240, "w": 38 }
+        ]}
+      ]
+    },
+    {
+      "typ": "loesung",
+      "elemente": [
+        { "typ": "merke", "variante": "rahmen", "zeilen": 6, "text": "==Ein Bruch beschreibt einen **Anteil** an einem Ganzen.==\n\n==Der **Nenner** (unten) sagt, in wie viele gleich große Teile das Ganze zerlegt wird. Der **Zähler** (oben) sagt, wie viele dieser Teile gemeint sind.==" },
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "2", "n": "3", "w": 18, "h": 26 },
+          { "typ": "karo", "rahmen": "tuerkis", "zeilen": 6, "text": "==z. B. ein Rechteck in 3 gleich große Teile zerlegen und 2 davon färben.==" }
+        ]},
+        { "typ": "auftrag", "text": "- **Markiere** jeweils die durch den Bruch dargestellten Anteile in den türkisfarbenen Gittern.\n- Was fällt dir auf? **Notiere** im Kasten daneben.\n- Wie lauten die abgebildeten Bruchteile (grüne Flächen) der Kreise? **Schreibe** die Brüche **in die Kreise**." },
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "6", "n": "16" },
+          { "typ": "raster", "spalten": 8, "zeilen": 2, "w": 64, "gefuellt": 6 },
+          { "typ": "karo", "rahmen": "tuerkis", "text": "==$\\frac{6}{16}$ und $\\frac{3}{8}$ sind gleich groß.==\n\n==Kürzen mit 2: $\\frac{6}{16} = \\frac{3}{8}$==", "zeilen": 4 }
+        ]},
+        { "typ": "reihe", "elemente": [
+          { "typ": "bruch", "z": "3", "n": "8" },
+          { "typ": "raster", "spalten": 4, "zeilen": 2, "w": 64, "h": 16, "gefuellt": 3 },
+          { "typ": "karo", "rahmen": "tuerkis", "zeilen": 4 }
+        ]},
+        { "typ": "reihe", "elemente": [
+          { "typ": "kreis", "teile": 2, "gefuellt": 1, "drehung": 180, "w": 38, "beschriftung": "1/2" },
+          { "typ": "kreis", "teile": 4, "gefuellt": 3, "w": 38, "beschriftung": "3/4" },
+          { "typ": "kreis", "teile": 3, "gefuellt": 1, "drehung": 240, "w": 38, "beschriftung": "1/3" }
+        ]}
+      ]
+    }
+  ]
+}

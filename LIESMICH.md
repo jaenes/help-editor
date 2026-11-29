@@ -1,0 +1,50 @@
+# HeLP-Editor + Claude-Skill
+
+## Was ist drin
+
+| Datei | Zweck |
+|---|---|
+| `HeLP-Editor.html` | Der Editor. Eine einzige Datei, läuft offline im Browser (Chrome/Edge empfohlen). Doppelklick genügt. |
+| `help-arbeitsblatt.zip` | Der Claude-Skill zum Hochladen in Claude. |
+| `help-arbeitsblatt/` | Derselbe Skill entpackt (für Claude Code: nach `~/.claude/skills/` kopieren). |
+
+## Arbeitsablauf
+
+1. **In Claude:** „Erstelle ein HeLP-Arbeitsblatt zu … (LA 2, Klasse 7, mit Lösung)“.
+   Claude liefert eine `.helpblatt`-Datei oder einen JSON-Block.
+2. **Im Editor:** *Datei öffnen* bzw. *Aus Claude einfügen*. Das Blatt wird automatisch gesetzt.
+3. **Anpassen:** Boxen ziehen und skalieren, Doppelklick zum Bearbeiten von Text, Bilder per Drag & Drop oder ⌘V.
+4. **Speichern** (⌘S) als `.helpblatt`. Die Datei enthält alles und lässt sich weitergeben.
+5. **PDF / Drucken:** mit oder ohne Lösung. Im Druckdialog: Ränder *Keine*, Skalierung *100 %*, Hintergrundgrafiken *an*.
+
+Zum Überarbeiten durch Claude: im Editor unter **?** auf *Aktuelles Blatt für Claude kopieren* klicken, in den Chat einfügen und dazuschreiben, was sich ändern soll. Danach die Antwort wieder über *Aus Claude einfügen* laden. Bilder bleiben erhalten.
+
+Ohne installierten Skill: unter **?** auf *Format für Claude kopieren* klicken und den Text in einen beliebigen Claude-Chat einfügen.
+
+## Kopf, Formeln, QR-Codes
+
+- **Kopf ändern:** Doppelklick direkt auf Fach, HeLP-Plan, LA-Badge, Thema-Reiter oder Fußzeile. Ein einfacher Klick auf den Kopf öffnet rechts alle Kopf-Einstellungen inklusive Symbol (Mathe, Deutsch, Sprachen, Wirtschaft, Naturwiss., Geschichte, Informatik, Kunst/Musik, Allgemein, HeLP-Baum, ohne oder eigenes Bild).
+- **Neues Blatt** fragt Fach, Plan, LA und Symbol ab und merkt sich die Werte fürs nächste Mal.
+- **Formeln:** Baustein „Formel (LaTeX)“, Doppelklick öffnet den Formeleditor (Knöpfe für Bruch, Wurzel, Potenz, Gleichungssysteme … plus LaTeX-Eingabe mit Vorschau). Im Fließtext: `$\frac{1}{2}$` schreiben oder in der Textleiste auf **√x** klicken.
+- **Lesetext mit Zeilennummern:** Baustein „Lesetext“ oder bei jedem Textfeld rechts „Zeilennummern“ anhaken; Nummer an jeder, jeder 5. oder 10. Zeile.
+- **Pfeile:** Richtung, Bogen, Farbe, Spitzen und gestrichelt rechts einstellbar.
+- **QR-Code:** Link eintragen – wird offline erzeugt, optional mit Beschriftung, mit weichem Schlagschatten (oder Rahmen/schlicht). Bei YouTube- und Vimeo-Links erscheint automatisch ein rotes Play-Symbol in der Mitte; der Code bekommt dann eine stärkere Fehlerkorrektur und bleibt scannbar.
+- **Koordinatensystem:** Quadranten wählen (alle, nur I, I+II, I+IV …), Achsenlänge, Einheit, Gitter, Punkte wie `A(2|3)` und Funktionsgraphen wie `0,5x+1` eintragen.
+- **Farben:** Bei Arbeitsauftrag, MERKE, Rechenkasten, Karofeld, Hinweiskasten, Post-it, Textfeld, Pfeil, Gitter und Kreis rechts die Farbe wählen. Angeboten wird die Palette des Blatts; ↺ = HeLP-Standard, der Regenbogen-Knopf öffnet den Farbwähler (die Farbe wandert in die Palette). Unter „Blatt“ oder per Klick auf den Kopf: Palette nach Fach laden, Farben hinzufügen/entfernen, als Standard merken – dort auch Akzentfarbe (Badge, MERKE) und Farbe des Thema-Reiters.
+- **Multiple / Single Choice:** Kästchen (☐, mehrere richtig) oder Kreise (○, genau eine richtig), 1–4 Spalten, a) b) c), optional Frage darüber. Antworttexte per Doppelklick ändern (Formeln mit `$…$` möglich), richtige Antworten rechts ankreuzen. Auf Lösungsseiten (und automatisch bei „Lösungskopie“) werden sie grün angekreuzt.
+- **Lückentext:** Beim Bearbeiten jede Lücke als `[[Lösung]]` schreiben. Gedruckt wird eine Linie; Länge passend zur Lösung oder alle gleich, optional verlängert. Wörterkasten (gemischt) über oder unter dem Text. „Lösungen grün eintragen“ (automatisch bei der Lösungskopie) zeigt die Lösungen in den Lücken.
+- **Aufgabe mit Punkten / Teilaufgabe:** Kopf mit „Aufgabe 1“ bzw. „a)“, Aufgabenstellung und Punktekasten „□ / 4 P.“. Nummern vergibt der Editor nach der Reihenfolge auf dem Blatt; Teilaufgaben gehören zur Aufgabe darüber, deren Punkte werden automatisch addiert. Die Gesamtpunktzahl erscheint im Kopf der Klassenarbeit („Punkte von 12“).
+- **Punktetabelle:** Bewertungstabelle mit möglichen und erreichten Punkten je Aufgabe, Summe sowie Zeile für Note und Unterschrift – füllt sich automatisch.
+- **Klassenarbeit:** Materialart „Klassenarbeit“ zeigt Name/Klasse/Datum/Punkte; das LA-Badge entfällt oben und die LA steht in der Fußzeile.
+- **Lange Texte über mehrere Seiten:** Passt ein Text nicht in seine Box, rechts „Auf Folgeseiten fortsetzen“ klicken. Der Rest läuft in einer verknüpften Box auf der nächsten Seite weiter (bei Bedarf entstehen neue Seiten). Wird eine Box bearbeitet, vergrößert oder verkleinert, verteilt sich der Text automatisch neu; Zeilennummern zählen über alle Seiten durch. „Fortsetzung aufheben“ holt den Text zurück in die erste Box. Von Claude erzeugte lange Texte werden beim Öffnen automatisch so verteilt.
+- **Lösungsseite:** „+ Lösungsseite“ fragt, ob eine Materialseite (vorausgewählt die führende) kopiert oder eine leere Seite angelegt werden soll.
+
+## Skill installieren
+
+- **claude.ai / Claude Desktop:** Einstellungen → Fähigkeiten → Skills → *Skill hochladen* → `help-arbeitsblatt.zip`.
+  Für das Team: Die ZIP-Datei weitergeben, jede Person lädt sie selbst hoch (oder ein Admin stellt den Skill für die Organisation bereit).
+- **Claude Code:** Den Ordner `help-arbeitsblatt` nach `~/.claude/skills/` kopieren.
+
+## Feste Geometrie (A4)
+
+Heftrand links 20 mm (mit Lochmarken) · Satzspiegel x 22–198 mm · Kopf bis 46 mm (Folgeseiten bis 24 mm) · Inhalt bis 272 mm · Fußzeile 276–282 mm, also 15 mm über der Unterkante.
