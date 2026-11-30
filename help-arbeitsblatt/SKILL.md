@@ -93,6 +93,8 @@ Nebeneinander setzen mit `reihe`:
 
 Kinder mit `w` (mm) behalten ihre Breite, `bruch`, `kreis`, `raster`, `qr`, `pfeil` und `bild` haben eine natürliche Breite, der Rest teilt sich den verbleibenden Platz. Die Kinder werden vertikal zueinander zentriert (`"ausrichtung": "oben"` schaltet das ab). Optional `abstand` (mm) zwischen den Kindern.
 
+**Textumfluss:** Jedes Objekt (Bild, Post-it, Hinweiskasten, QR-Code …) mit `"umfluss": true`, das ein `text`-Element überlappt, schiebt dessen Text zur Seite – der Text fließt am näheren Rand vorbei. Dafür das Objekt mit `x`/`y`/`w`/`h` absolut **über** den Lesetext setzen (nach dem Text in der Elementliste), z. B. ein Methoden-Post-it rechts oben im Infotext oder ein Bild am linken Rand. Nur sparsam einsetzen (1–2 Objekte je Text).
+
 Weitere optionale Felder für jedes Element im Fluss: `w` (Breite), `h` (Höhe erzwingen), `zentriert: true`, `abstandNach` (mm statt 4).
 
 ### Absolute Positionen (nur wenn nötig)

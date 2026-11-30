@@ -220,6 +220,12 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
 .textbox.nr{padding-left:10mm}
 .textbox.nr .rich p,.textbox.nr .rich li{margin:0}
 .zn{position:absolute;inset:0;pointer-events:none}
+.uf{pointer-events:none}
+/* Bei Textumfluss: Aufzählungszeichen im Textfluss, damit sie nicht hinter dem Objekt verschwinden */
+.textbox.uf-an .rich ul,.textbox.uf-an .rich ol{list-style:none;padding-left:0}
+.textbox.uf-an .rich li{padding-left:0;text-indent:0}
+.textbox.uf-an .rich ul>li::before{content:"•";display:inline-block;width:4mm}
+.textbox.uf-an .rich ol>li::before{content:counter(list-item) ".";display:inline-block;width:5mm}
 .zn span{position:absolute;left:1mm;width:6.5mm;text-align:right;font-size:7.5pt;color:#8A8794;font-style:normal;font-weight:400;user-select:none}
 .formel{display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .formel.a-center{justify-content:center}.formel.a-right{justify-content:flex-end}
@@ -1020,7 +1026,7 @@ const T = {
       ['rahmen', 'Rahmen / Fläche', 'sel', [['keiner', 'ohne'], ['grau', 'Rahmen eckig'], ['tuerkis', 'Rahmen abgerundet'], ['pink', 'Rahmen kräftig'], ['flaeche', 'Fläche']]], ['rahmenfarbe', 'Farbe Rahmen / Fläche', 'farbe', { stdFarbe: '#C9C9C9' }],
       ['zeilenabstand', 'Zeilenabstand', 'sel', [[1.2, 'eng'], [1.35, 'normal'], [1.5, '1,5-fach'], [2, 'doppelt']]],
       ['zeilennummern', 'Zeilennummern (Lesetext)', 'check'], ['nummerJede', 'Nummer an', 'sel', [[1, 'jeder Zeile'], [5, 'jeder 5. Zeile'], [10, 'jeder 10. Zeile']]]],
-    html: e => `<div class="textbox rb-${e.rahmen || 'keiner'}${e.zeilennummern ? ' nr' : ''}" data-nj="${e.nummerJede || 5}" style="${e.rahmenfarbe && e.rahmen !== 'keiner' ? (e.rahmen === 'flaeche' ? `background:${hell(farbeVon(e.rahmenfarbe, '#C9C9C9'), .12)};` : `border-color:${farbeVon(e.rahmenfarbe, '#C9C9C9')};`) : ''}font-size:${e.groesse}pt;text-align:${e.ausrichtung};--lh:${(e.groesse * .3528 * (+e.zeilenabstand || 1.35)).toFixed(3)}mm">${e.zeilennummern ? '<div class="zn"></div>' : ''}<div class="rich" data-field="html">${RF(e, e.html)}</div></div>`
+    html: e => `<div class="textbox rb-${e.rahmen || 'keiner'}${e.zeilennummern ? ' nr' : ''}${S.umfluss?.get(e.id) ? ' uf-an' : ''}" data-nj="${e.nummerJede || 5}" style="${e.rahmenfarbe && e.rahmen !== 'keiner' ? (e.rahmen === 'flaeche' ? `background:${hell(farbeVon(e.rahmenfarbe, '#C9C9C9'), .12)};` : `border-color:${farbeVon(e.rahmenfarbe, '#C9C9C9')};`) : ''}font-size:${e.groesse}pt;text-align:${e.ausrichtung};--lh:${(e.groesse * .3528 * (+e.zeilenabstand || 1.35)).toFixed(3)}mm">${e.zeilennummern ? '<div class="zn"></div>' : ''}${S.umfluss?.get(e.id) || ''}<div class="rich" data-field="html">${RF(e, e.html)}</div></div>`
   },
   formel: {
     name: 'Formel', edit: true, def: { w: 70, h: 14, latex: '\\frac{a}{b}', groesse: 14, ausrichtung: 'left', farbe: 'schwarz' },
@@ -1498,6 +1504,7 @@ function render() {
   wrap.style.setProperty('--accent', farbeVon(S.doc.meta.akzent, ACCENT[S.doc.meta.art] || ACCENT.arbeitsblatt));
   wrap.classList.toggle('ohne-hilfen', !S.hilfen);
   { const a = aufgabenBerechnen(S.doc); S.aufgabenInfo = a.info; S.punkteAuto = a.gesamt.material || a.gesamt.loesung || 0; S.aufgabenListe = a.liste.material.length ? a.liste.material : a.liste.loesung; }
+  umflussBerechnen();
   S.kettenAnzahl = {}; S.doc.seiten.forEach(p => p.elemente.forEach(e => { if (e.kette) S.kettenAnzahl[e.kette] = (S.kettenAnzahl[e.kette] || 0) + 1; }));
   const nM = S.doc.seiten.filter(p => p.typ === 'material').length, nL = S.doc.seiten.length - nM;
   let iM = 0, iL = 0;
@@ -1512,6 +1519,54 @@ function refreshNode(el) {
   n.innerHTML = T[el.typ].html(el);
   if (el.id === S.sel) addHandles(n);
   nummerieren(n);
+}
+/* ---------------------------------------------------------------- Textumfluss
+   Objekte mit „umfluss“ schieben den Text eines überlappten Textfelds zur Seite: Für jedes Objekt
+   entsteht im Textfeld ein unsichtbarer Platzhalter (CSS-Float) an der passenden Stelle. */
+const UMFLUSS_ABSTAND = 2;
+function umflussBerechnen(doc = S.doc) {
+  S.umfluss = new Map();
+  for (const p of doc.seiten) {
+    const hind = p.elemente.filter(e => e.umfluss);
+    if (!hind.length) continue;
+    for (const t of p.elemente) {
+      if (t.typ !== 'text') continue;
+      const html = umflussFloats(t, hind.filter(h => h !== t));
+      if (html) S.umfluss.set(t.id, html);
+    }
+  }
+}
+function umflussFloats(t, hind) {
+  const mitRahmen = t.rahmen && t.rahmen !== 'keiner';
+  const pt = mitRahmen ? 2.4 : 0, pl = t.zeilennummern ? 10 : mitRahmen ? 3.5 : 0, pr = mitRahmen ? 3.5 : 0;
+  const cx0 = t.x + pl, cx1 = t.x + t.w - pr, cy0 = t.y + pt, cy1 = t.y + t.h, breite = cx1 - cx0;
+  const g = UMFLUSS_ABSTAND, seiten = { left: [], right: [] };
+  for (const h of hind) {
+    const hx0 = h.x - g, hx1 = h.x + h.w + g, hy0 = h.y - g, hy1 = h.y + h.h + g;
+    if (hx1 <= cx0 || hx0 >= cx1 || hy1 <= cy0 || hy0 >= cy1) continue;   // keine Überlappung
+    const seite = (cx1 - hx1) < (hx0 - cx0) ? 'right' : 'left';           // zum näheren Rand
+    const w = Math.min(breite, seite === 'right' ? cx1 - hx0 : hx1 - cx0);
+    seiten[seite].push({ top: Math.max(0, hy0 - cy0), bottom: hy1 - cy0, w });
+  }
+  // überlappende Platzhalter je Seite zusammenfassen
+  const alle = [];
+  for (const [seite, l] of Object.entries(seiten)) {
+    l.sort((a, b) => a.top - b.top);
+    const m = [];
+    for (const f of l) { const v = m.at(-1); if (v && f.top <= v.bottom) { v.bottom = Math.max(v.bottom, f.bottom); v.w = Math.max(v.w, f.w); } else m.push({ ...f, seite }); }
+    alle.push(...m);
+  }
+  if (!alle.length) return '';
+  // Floats dürfen nicht höher stehen als frühere Floats: Abstandhalter je Seite passend berechnen
+  alle.sort((a, b) => a.top - b.top);
+  const cur = { left: 0, right: 0 }; let letzteOben = 0, out = '';
+  for (const f of alle) {
+    const start = Math.max(cur[f.seite], letzteOben), abstand = Math.max(0, f.top - start);
+    out += `<div class="uf" style="float:${f.seite};clear:${f.seite};width:.01mm;height:${abstand.toFixed(2)}mm"></div>`;
+    out += `<div class="uf" style="float:${f.seite};clear:${f.seite};width:${f.w.toFixed(2)}mm;height:${(f.bottom - Math.max(f.top, start)).toFixed(2)}mm"></div>`;
+    letzteOben = start + abstand; cur[f.seite] = f.bottom;
+  }
+  return out;
 }
 // Zeilennummern für Lesetexte: zählt die tatsächlich gesetzten Zeilen, bei fortgesetzten Texten weiterlaufend
 function nummerieren() {
@@ -1743,6 +1798,7 @@ function renderProps() {
   box.innerHTML = `<div class="ph"><b>${t.name}</b><span class="typ">${S.doc.seiten.indexOf(f.page) + 1}. Seite</span></div>
     <div class="h3">Position &amp; Größe (mm)</div>
     <div class="geo">${feld('x', 'X', 'num', { step: .5 }, el.x, 'data-g')}${feld('y', 'Y', 'num', { step: .5 }, el.y, 'data-g')}${feld('w', 'Breite', 'num', { step: .5, min: 3 }, el.w, 'data-g')}${feld('h', 'Höhe', 'num', { step: .5, min: 3 }, el.h, 'data-g')}</div>
+    ${el.typ !== 'text' ? feld('umfluss', 'Text fließt um dieses Objekt herum', 'check', null, !!el.umfluss) : ''}
     ${t.props?.length ? `<div class="h3" style="margin-top:6px">Eigenschaften</div>${t.props.map(([k, l, kind, o]) => kind === 'chatliste' ? chatListe(el) : kind === 'richtig' ? richtigFeld(el, l) : (el.typ === 'aufgabe' && k === 'punkte' && S.aufgabenInfo?.[el.id]?.summe) ? `<div class="hinweis" style="margin-bottom:9px">Punkte: <b>${fmtZahl(S.aufgabenInfo[el.id].punkte)}</b> – Summe der Teilaufgaben.</div>` : feld(k, l, kind, o, v(k))).join('')}
     ${el.typ === 'chat' && nodeOf(el.id)?.classList.contains('ueberlauf') ? '<div class="hinweis" style="background:#FFF1F1;color:#B42318;margin-bottom:8px"><b>Nicht alle Nachrichten passen ins Handy.</b> Handy über den unteren Anfasser höher ziehen, Schrift verkleinern oder Nachrichten kürzen.</div>' : ''}
     ${el.typ === 'luecke' ? '<div class="hinweis">Lücken beim Bearbeiten so schreiben: <b>[[Lösung]]</b>. Das Wort in den Klammern wird zur Lücke; mit „Lösungen grün eintragen“ erscheint es auf der Lösungsseite.</div>' : ''}` : ''}
@@ -2216,6 +2272,7 @@ window.addEventListener('pointermove', e => {
     if (h < 3) { if (d.includes('n')) y = o.y + o.h - 3; h = 3; }
     Object.assign(el, { x: r1(x), y: r1(y), w: r1(w), h: r1(h) });
   }
+  if (el.umfluss || el.typ === 'text') { umflussBerechnen(); f.page.elemente.forEach(t => { if (t.typ === 'text' && t !== el) refreshNode(t); }); }
   refreshNode(el);
   geoTip(e, drag.mode === 'move' ? `X ${fmtZahl(el.x)} · Y ${fmtZahl(el.y)} mm` : `${fmtZahl(el.w)} × ${fmtZahl(el.h)} mm`);
 });

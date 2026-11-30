@@ -1,7 +1,7 @@
 // HeLP-Editor · Offline-Speicher der Web-App
 // Die Version wird beim Bauen aus dem Inhalt von index.html berechnet. Ändert sich der Editor,
 // ändert sich diese Datei – der Browser lädt dann die neue Version und der Editor meldet „Neue Version“.
-const VERSION = '02d3d3cb5d49';
+const VERSION = '8a0d26f98c61';
 const CACHE = 'help-editor-' + VERSION;
 const DATEIEN = [
   './',
