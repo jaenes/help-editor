@@ -60,6 +60,9 @@ Die Lehrkraft schickt dir ein Blatt (Datei oder JSON aus „Aktuelles Blatt für
 | `titel` | Name in der Übersicht und im Dateinamen (steht **nicht** auf dem Blatt – dafür ein `ueberschrift`-Element nehmen) |
 | `fusszeile` | Fußzeile links; rechts setzt der Editor „Seite x / n“ bzw. „Lösung x / n“ |
 | `punkte` | nur bei `klassenarbeit`: Gesamtpunktzahl |
+| `lernaufgabe` | **Die Lernaufgabe aus dem HeLP-Plan** (nur `arbeitsblatt`). Steht fett im Antwortfeld oben, davor die Nummer aus `la` – z. B. „5 Wie viele ¾-Tafel-Portionen kann Lena aus 6 Tafeln abpacken?“. Wörtlich übernehmen, wenn die Lehrkraft sie nennt |
+| `laAntwort` | Musterantwort auf die Lernaufgabe – erscheint grün im Antwortfeld der Lösungsseiten. Kurz: Rechnung + Antwortsatz |
+| `antwortHoehe` | Höhe des Antwortfelds in mm (Standard 20). Bei zweizeiliger Lernaufgabe 26–30, bei Begründungen bis 40. Jeder mm mehr verkleinert das Seitenbudget der ersten Seite |
 | `autor` | Name der Lehrkraft, steht in der Fußzeile. Nur setzen, wenn bekannt – sonst trägt der Editor den gespeicherten Namen ein |
 | `quellen` | kurze Quellenangabe für Texte, Daten, Bilder (Fußzeile, eine Zeile), z. B. `Daten: Statistisches Bundesamt 2025` |
 | `ki` | KI-Hinweis in der Fußzeile: **bei Blättern von Claude immer `"ki"`** („Mit KI erstellt, von der Lehrkraft geprüft“); weitere Werte `unterstuetzt`, `bilder`, `ohne`, `eigen` (+ `kiText`) |
@@ -147,7 +150,7 @@ Nur diese Typen und Werte verwenden. Keine eigenen Farben, Schriften oder Stile 
 
 | Seite | nutzbare Höhe |
 |---|---|
-| erste Seite (voller Kopf) | 226 mm (y 46–272) |
+| erste Seite (voller Kopf) | 226 mm (y 46–272), bei `antwortHoehe` > 20 entsprechend weniger |
 | Folgeseite (schmaler Kopf) | 248 mm (y 24–272) |
 
 Richtwerte für die Höhe im Fluss: `ueberschrift` 10 · `formel` 10–20 (Bruch ca. 16) · `qr` = Breite + 5 · `pfeil` 10 · Textabsatz ca. 6 mm pro Zeile (≈ 95 Zeichen je Zeile bei voller Breite) · `auftrag` 20 + 6 je Zeile · `merke` 15 + 5 × `zeilen` · `karo` 5 × `zeilen` · `rechenkasten` 8 + 5 × `zeilen` · `bruch` 22 · `kreis` = Breite · `balken` 18 · `zahlenstrahl` 16 · `linien` 9 × `anzahl` · `tabelle` ca. 8 je Zeile. Dazu je Element 4 mm Abstand.

@@ -37,6 +37,7 @@ ARTEN = {'arbeitsblatt', 'infotext', 'klassenarbeit'}
 ICONS = {'mathe', 'deutsch', 'sprachen', 'wirtschaft', 'natur', 'geschichte', 'informatik', 'kunst', 'allgemein', 'help', 'keins'}
 TOP = {'voll': 46, 'schmal': 24, 'keiner': 12}
 UNTEN = 272
+ANTWORT_EXTRA = [0]  # wird in main() aus meta.antwortHoehe gesetzt
 BREITE = 176
 ERLAUBTE_TAGS = {'b', 'strong', 'i', 'em', 'u', 'br', 'p', 'div', 'ul', 'ol', 'li', 'span', 'sub', 'sup'}
 
@@ -218,7 +219,7 @@ def pruefe_el(e, ort):
 
 def budget(seite, nr):
     kopf = seite.get('kopf') or ('voll' if nr == 0 else 'schmal')
-    y = TOP.get(kopf, 46)
+    y = TOP.get(kopf, 46) + (max(0, ANTWORT_EXTRA[0]) if kopf == 'voll' else 0)
     for e in seite.get('elemente') or []:
         if not isinstance(e, dict):
             continue
@@ -257,6 +258,12 @@ def main():
         fehler.append('meta.ki muss "ki", "unterstuetzt", "bilder", "ohne" oder "eigen" sein')
     if not m.get('ki'):
         warn.append('meta.ki fehlt – bei mit Claude erstellten Blättern "ki" setzen')
+    if m.get('antwortHoehe') is not None and not (isinstance(m['antwortHoehe'], (int, float)) and 14 <= m['antwortHoehe'] <= 140):
+        fehler.append('meta.antwortHoehe muss eine Zahl zwischen 14 und 140 (mm) sein')
+    if m.get('art', 'arbeitsblatt') == 'arbeitsblatt' and not m.get('lernaufgabe'):
+        warn.append('meta.lernaufgabe fehlt – das Antwortfeld zeigt dann nur „Beantworte die Lernaufgabe“')
+    if m.get('lernaufgabe') and not m.get('laAntwort'):
+        warn.append('meta.laAntwort fehlt – auf der Lösungsseite steht keine Antwort auf die Lernaufgabe')
     for k in ('akzent', 'reiterFarbe'):
         if m.get(k) and not HEX.match(str(m[k])):
             fehler.append(f'meta.{k} muss #RRGGBB sein')
@@ -266,6 +273,8 @@ def main():
         fehler.append(f'meta.icon={m["icon"]!r} nicht erlaubt ({", ".join(sorted(ICONS))})')
     if len(str(m.get('fach', ''))) > 14:
         warn.append('meta.fach ist lang – die Wortmarke wird breit')
+    if m.get('art', 'arbeitsblatt') == 'arbeitsblatt' and isinstance(m.get('antwortHoehe'), (int, float)):
+        ANTWORT_EXTRA[0] = m['antwortHoehe'] - 20
     seiten = d.get('seiten')
     if not isinstance(seiten, list) or not seiten:
         fehler.append('seiten fehlt oder ist leer')
