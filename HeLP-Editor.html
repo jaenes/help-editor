@@ -465,7 +465,78 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 #mess .rich{height:auto!important;overflow:visible!important}
 
 /* ---------------------------------------------------------------- Startseite & Dialoge */
-#start{position:fixed;inset:0;z-index:30;background:var(--ui-bg);overflow:auto}
+#start{position:fixed;inset:0;z-index:30;overflow:auto;--sf:#5A5767;
+  background:#EEEAE3 radial-gradient(rgba(90,70,40,.045) 1px,transparent 1.2px) 0 0/7px 7px}
+/* Stapel auf dem Schreibtisch */
+.tisch{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 26px;margin:6px 0 40px}
+.stk{cursor:pointer;user-select:none}
+.stk-papier{position:relative;height:200px;transition:transform .18s}
+.stk-blatt{position:absolute;left:18px;right:18px;top:8px;bottom:4px;background:#fff;border-radius:3px;box-shadow:0 1px 1px rgba(60,40,20,.10),0 3px 8px rgba(60,40,20,.10);transition:transform .2s}
+.stk-blatt.l3{transform:rotate(-5deg) translate(-7px,5px);background:#FAFAF8}
+.stk-blatt.l2{transform:rotate(3.5deg) translate(7px,3px);background:#FCFCFA}
+.stk-blatt.l1{transform:rotate(-.6deg);overflow:hidden}
+.stk:hover .stk-papier{transform:translateY(-4px)}
+.stk:hover .l3{transform:rotate(-8deg) translate(-12px,6px)}
+.stk:hover .l2{transform:rotate(6deg) translate(12px,4px)}
+.stk-band{position:absolute;left:6px;right:6px;top:58%;height:34px;background:var(--sf);color:#fff;transform:rotate(-2.5deg);display:flex;align-items:center;justify-content:center;padding:0 10px;
+  box-shadow:0 2px 0 rgba(0,0,0,.12),0 6px 12px rgba(40,20,10,.18);border-radius:2px}
+.stk-band span{font-weight:800;font-size:14px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk-band::before,.stk-band::after{content:"";position:absolute;top:0;bottom:0;width:6px;background:rgba(255,255,255,.18)}
+.stk-band::before{left:14px}.stk-band::after{right:14px}
+.stk-info{text-align:center;margin-top:12px}
+.stk-info b{display:block;font-size:14px}
+.stk-info span{font-size:12px;color:var(--ui-muted)}
+.stk.drop .stk-papier{transform:translateY(-6px) scale(1.03)}
+.stk.drop .stk-blatt.l1{outline:3px dashed var(--sf);outline-offset:4px}
+.stk.neu .stk-blatt{background:transparent;border:2px dashed #C9C2B6;box-shadow:none}
+.stk-plus{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#B9B0A2;font-weight:300}
+.stk.neu:hover .stk-blatt{border-color:var(--ui-pink)}
+.stk.neu:hover .stk-plus{color:var(--ui-pink)}
+.stk-leer{position:absolute;inset:0;display:grid;place-items:center;color:#C9C2B6;font-size:12px}
+.abschnitt h2,.tisch-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#7D7768;margin:0 0 14px}
+/* Mini-Arbeitsblatt */
+.mini{position:absolute;inset:0;padding:9% 9% 0;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+.m-kopf{display:flex;align-items:flex-end;gap:5%;height:9%}
+.m-wm{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:9px;color:#1A1A1A;white-space:nowrap}
+.m-wm i{font-style:normal;color:var(--k)}
+.m-plan{flex:1;border-bottom:1px solid #DDD;margin-bottom:2px}
+.m-badge{background:var(--k);color:#fff;font-size:6.5px;font-weight:700;padding:1px 4px;border-radius:2px;transform:rotate(-3deg);white-space:nowrap}
+.m-antw{margin:5% 0 0 18%;height:12%;background:#EEEEF0;padding:3px 4px;font-size:5.5px;line-height:1.25;overflow:hidden;color:#333}
+.m-antw b{color:var(--k)}
+.m-titel{margin-top:7%;font-size:7.5px;font-weight:800;color:#222;line-height:1.2;max-height:2.5em;overflow:hidden}
+.m-z{height:3px;background:#ECEAF0;border-radius:2px;margin-top:6%}
+.m-z.k{width:62%}
+.m-box{margin-top:7%;height:14%;border:1.5px solid #4FD8CB;border-radius:3px}
+.m-reiter{position:absolute;right:0;top:24%;width:5%;height:16%;background:#74F0E4}
+/* Pläne als Mappen, Blätter als Papier */
+.mappe{margin-bottom:34px}
+.mappe-reiter{display:inline-flex;align-items:center;gap:10px;background:var(--sf);color:#fff;padding:9px 12px 9px 14px;border-radius:12px 12px 0 0;position:relative;top:1px;max-width:100%}
+.mappe-reiter b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mappe-reiter .anz{font-size:12px;opacity:.85;white-space:nowrap}
+.mappe-reiter .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;padding:3px 9px}
+.mappe-reiter .btn:hover{background:rgba(255,255,255,.3)}
+.mappe-ic{width:16px;height:12px;border:2px solid #fff;border-radius:2px;position:relative;flex:none}
+.mappe-ic::before{content:"";position:absolute;left:-2px;top:-5px;width:8px;height:4px;border:2px solid #fff;border-bottom:0;border-radius:2px 2px 0 0}
+.mappe-inhalt{background:color-mix(in srgb,var(--sf) 5%,#FCFBF8);border:2px solid var(--sf);border-radius:0 14px 14px 14px;padding:22px 20px 18px;box-shadow:0 2px 0 rgba(0,0,0,.05),0 8px 20px rgba(60,40,20,.08)}
+.blaetter{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px 18px}
+.blatt{cursor:pointer;display:flex;flex-direction:column}
+.karte.blatt,.karte.blatt:hover{background:none;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.blatt-papier{position:relative;aspect-ratio:1/1.32;background:#fff;border-radius:3px;box-shadow:0 1px 1px rgba(60,40,20,.12),0 4px 12px rgba(60,40,20,.10);transition:transform .15s,box-shadow .15s}
+.blatt:nth-child(3n+1) .blatt-papier{transform:rotate(-.7deg)}
+.blatt:nth-child(3n+2) .blatt-papier{transform:rotate(.5deg)}
+.blatt:hover .blatt-papier{transform:translateY(-4px) rotate(0);box-shadow:0 2px 2px rgba(60,40,20,.12),0 12px 24px rgba(60,40,20,.16)}
+.blatt-info{padding:10px 2px 4px}
+.blatt-info b{display:block;font-size:13px;line-height:1.25}
+.blatt-info span{font-size:11.5px;color:var(--ui-muted)}
+.blatt .chip{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;margin-bottom:4px}
+.blatt-akt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;opacity:0;transition:opacity .15s}
+.blatt:hover .blatt-akt,.blatt:focus-within .blatt-akt{opacity:1}
+.blatt-akt .btn{padding:2px 7px}
+.blatt-akt .karte-stapel{flex:1;min-width:70px}
+.blatt.zieht{opacity:.4}
+.titel-pkt{display:inline-block;width:16px;height:20px;border-radius:3px;background:var(--sf);margin-right:12px;vertical-align:-1px;box-shadow:4px -4px 0 -2px #EEEAE3,4px -4px 0 0 var(--sf)}
+.sch-pfad a{color:inherit}
+.st .pkt{width:11px;height:13px;border-radius:2px;background:var(--c);box-shadow:3px -3px 0 -1.5px #fff,3px -3px 0 0 var(--c)}
 .start-in{max-width:1080px;margin:0 auto;padding:34px 28px 60px;width:100%}
 #start .sch{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .sch-leiste{background:#fff;border-right:1px solid var(--ui-line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -2625,34 +2696,68 @@ function renderStart() {
   const box = $('#lib');
   const st = stapelListe(), ids = new Set(st.map(x => x.id)), stapelVon = r => ids.has(r.stapel) ? r.stapel : '';
   if (S.ansicht !== 'alle' && S.ansicht !== '' && !ids.has(S.ansicht)) S.ansicht = 'alle';
-  const zaehl = id => S.lib.filter(r => id === 'alle' || stapelVon(r) === id).length;
-  const eintrag = (id, name, farbe, eigen) => `<div class="st${S.ansicht === id ? ' on' : ''}" data-st="${id}"><span class="pkt" style="background:${farbe}"></span><span class="nm">${esc(name)}</span><span class="anz">${zaehl(id)}</span>${eigen ? `<span class="st-akt"><button data-st-ren title="Umbenennen">✎</button><button data-st-del title="Stapel auflösen">✕</button></span>` : ''}</div>`;
-  $('#stapelListe').innerHTML = eintrag('alle', 'Alle Blätter', '#8A8794') + '<div class="st-trenn"></div>' + st.map(x => eintrag(x.id, x.name, x.farbe, true)).join('') + (st.length ? '<div class="st-trenn"></div>' : '') + eintrag('', 'Unsortiert', '#C9C7D0');
+  const inStapel = id => S.lib.filter(r => id === 'alle' || stapelVon(r) === id);
+  const eintrag = (id, name, farbe, eigen) => `<div class="st${S.ansicht === id ? ' on' : ''}" data-st="${id}"><span class="pkt" style="--c:${farbe}"></span><span class="nm">${esc(name)}</span><span class="anz">${inStapel(id).length}</span>${eigen ? `<span class="st-akt"><button data-st-ren title="Umbenennen">✎</button><button data-st-del title="Stapel auflösen">✕</button></span>` : ''}</div>`;
+  $('#stapelListe').innerHTML = eintrag('alle', 'Schreibtisch', '#8A8794') + '<div class="st-trenn"></div>' + st.map(x => eintrag(x.id, x.name, x.farbe, true)).join('') + (st.length ? '<div class="st-trenn"></div>' : '') + eintrag('', 'Unsortiert', '#B9B6C2');
   const aktiv = st.find(x => x.id === S.ansicht);
-  $('#schTitel').textContent = S.ansicht === 'alle' ? 'Schreibtisch' : aktiv ? aktiv.name : 'Unsortiert';
-  $('#schPfad').textContent = S.ansicht === 'alle' ? 'HeLP-Editor' : 'Schreibtisch ›';
-  $('#schUnter').textContent = S.ansicht === 'alle' ? 'Alle deine Arbeitsblätter, sortiert nach Plänen. Links legst du Stapel an – z. B. für ein Fach oder eine Schulform.' : aktiv ? 'Pläne und Arbeitsblätter auf diesem Stapel. Neue Blätter landen automatisch hier.' : 'Blätter, die noch auf keinem Stapel liegen. Zieh sie links auf einen Stapel.';
-  if (!DB.db) { box.innerHTML = `<div class="leer-lib">Die Übersicht ist in diesem Browser nicht verfügbar (kein lokaler Speicher). Speichere deine Blätter als Datei.</div>`; return; }
-  if (!S.lib.length) { box.innerHTML = `<div class="gruppe"><h2>Deine Blätter</h2><div class="leer-lib">Noch keine Blätter. Lege ein neues an, öffne eine Datei oder füge ein Blatt aus Claude ein.</div></div>`; return; }
+  const farbe = aktiv ? aktiv.farbe : S.ansicht === '' ? '#8A8794' : '#5A5767';
+  $('#start').style.setProperty('--sf', farbe);
+  $('#schTitel').innerHTML = S.ansicht === 'alle' ? 'Schreibtisch' : `<span class="titel-pkt"></span>${esc(aktiv ? aktiv.name : 'Unsortiert')}`;
+  $('#schPfad').innerHTML = S.ansicht === 'alle' ? 'HeLP-Editor' : '<a href="#" data-zurueck>Schreibtisch</a> ›';
+  $('#schUnter').textContent = S.ansicht === 'alle' ? 'Deine Stapel – zum Beispiel ein Fach oder eine Schulform. Darin liegen die Pläne, darin die Arbeitsblätter.' : aktiv ? 'Pläne und Arbeitsblätter auf diesem Stapel. Neue Blätter landen automatisch hier.' : 'Blätter, die noch auf keinem Stapel liegen. Zieh sie links auf einen Stapel.';
+  if (!DB.db) { box.innerHTML = `<div class="leer-lib">Der Schreibtisch ist in diesem Browser nicht verfügbar (kein lokaler Speicher). Speichere deine Blätter als Datei.</div>`; return; }
   const q = ($('#schSuche').value || '').trim().toLowerCase();
-  let liste = S.lib.filter(r => S.ansicht === 'alle' || stapelVon(r) === S.ansicht);
-  if (q) liste = liste.filter(r => [r.meta.titel, r.meta.plan, r.meta.la, r.meta.fach, r.meta.thema, r.meta.lernaufgabe].join(' ').toLowerCase().includes(q));
+
+  // Mini-Arbeitsblatt als Vorschau
+  const mini = r => {
+    const m = r.meta || {}, f = String(m.fach || ''), k = farbeVon(m.akzent, ACCENT[m.art] || ACCENT.arbeitsblatt);
+    return `<div class="mini" style="--k:${k}"><div class="m-kopf"><span class="m-wm">${esc(f.slice(0, -1))}<i>${esc(f.slice(-1))}</i></span><span class="m-plan"></span>${m.la && m.art !== 'klassenarbeit' ? `<span class="m-badge">${esc(m.la)}</span>` : ''}</div>
+      <div class="m-antw">${m.art === 'infotext' ? '<b>INFOTEXT</b>' : m.lernaufgabe ? `<b>${esc(m.lernaufgabe)}</b>` : ''}</div>
+      <div class="m-titel">${esc(m.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-box"></div><div class="m-z"></div><div class="m-z k"></div>${m.thema ? '<div class="m-reiter"></div>' : ''}</div>`;
+  };
+  const stapelWahl = r => `<select class="karte-stapel" data-k="stapel" title="Auf welchem Stapel liegt das Blatt?"><option value="">Unsortiert</option>${st.map(x => `<option value="${x.id}"${stapelVon(r) === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  const blatt = (r, mitStapel) => {
+    const m = r.meta || {}, sx = st.find(x => x.id === stapelVon(r));
+    return `<div class="karte blatt" data-id="${r.id}" draggable="true" title="Klicken zum Öffnen · ziehen, um es auf einen Stapel zu legen">
+      <div class="blatt-papier">${mini(r)}</div>
+      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>${esc(m.titel || 'Ohne Titel')}</b><span>${esc([m.la, { arbeitsblatt: 'Arbeitsblatt', infotext: 'Infotext', klassenarbeit: 'Klassenarbeit' }[m.art]].filter(Boolean).join(' · '))} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpblatt-Datei speichern">Datei</button><button class="btn klein" data-k="kopie" title="Kopie anlegen">Kopie</button><button class="btn klein gefahr" data-k="loeschen" title="Vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}</div></div>`;
+  };
+
+  // Übersicht: Stapel als Papierstapel
+  if (S.ansicht === 'alle' && !q) {
+    const pile = (id, name, farbe, rs, extra = '') => {
+      const n = rs.length, plaene = new Set(rs.map(r => r.meta.plan || '')).size, oben = rs[0];
+      const lagen = Math.min(3, Math.max(1, n));
+      return `<div class="stk${extra}" data-st="${id}" style="--sf:${farbe}" title="${esc(name)} öffnen">
+        <div class="stk-papier">${lagen >= 3 ? '<div class="stk-blatt l3"></div>' : ''}${lagen >= 2 ? '<div class="stk-blatt l2"></div>' : ''}<div class="stk-blatt l1">${oben ? mini(oben) : '<div class="stk-leer">leer</div>'}</div><div class="stk-band"><span>${esc(name)}</span></div></div>
+        <div class="stk-info"><b>${esc(name)}</b><span>${n} ${n === 1 ? 'Blatt' : 'Blätter'}${n ? ` · ${plaene} ${plaene === 1 ? 'Plan' : 'Pläne'}` : ''}</span></div></div>`;
+    };
+    const unsortiert = inStapel('');
+    let html = `<div class="tisch">${st.map(x => pile(x.id, x.name, x.farbe, inStapel(x.id))).join('')}${unsortiert.length ? pile('', 'Unsortiert', '#8A8794', unsortiert, ' grau') : ''}
+      <div class="stk neu" data-st="__neu" title="Neuen Stapel anlegen"><div class="stk-papier"><div class="stk-blatt l1"><div class="stk-plus">+</div></div></div><div class="stk-info"><b>Neuer Stapel</b><span>z. B. Fach oder Schulform</span></div></div></div>`;
+    if (S.lib.length) html += `<div class="abschnitt"><h2>Zuletzt bearbeitet</h2><div class="blaetter">${S.lib.slice(0, 6).map(r => blatt(r, true)).join('')}</div></div>`;
+    else html += `<div class="leer-lib" style="margin-top:20px">Noch keine Blätter. Lege oben ein neues an, öffne eine Datei oder füge ein Blatt aus Claude ein.</div>`;
+    box.innerHTML = html;
+    return;
+  }
+
+  // Stapel geöffnet (oder Suche): Pläne als Mappen
+  let liste = inStapel(q ? 'alle' : S.ansicht);
+  if (q) liste = liste.filter(r => (S.ansicht === 'alle' || stapelVon(r) === S.ansicht) && [r.meta.titel, r.meta.plan, r.meta.la, r.meta.fach, r.meta.thema, r.meta.lernaufgabe].join(' ').toLowerCase().includes(q));
   if (!liste.length) { box.innerHTML = `<div class="leer-lib">${q ? 'Keine Blätter gefunden.' : S.ansicht === '' ? 'Alles einsortiert – hier liegt nichts.' : 'Dieser Stapel ist noch leer. Lege oben ein neues Blatt an oder zieh Blätter links auf den Stapel.'}</div>`; return; }
   const gruppen = {};
   liste.forEach(r => { const g = r.meta.plan || 'Ohne Plan'; (gruppen[g] ||= []).push(r); });
-  const stapelWahl = r => `<select class="karte-stapel" data-k="stapel" title="Auf welchem Stapel liegt das Blatt?"><option value="">Unsortiert</option>${st.map(x => `<option value="${x.id}"${stapelVon(r) === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
-  box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `<div class="gruppe" data-plan="${esc(g)}"><div class="plan-kopf"><h2>${esc(g)}</h2><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span><button class="btn klein ghost" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button>${g !== 'Ohne Plan' ? '<button class="btn klein ghost" data-plan-ren title="Plan umbenennen">✎ Umbenennen</button>' : ''}</div><div class="karten">${rs.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => {
-    const m = r.meta, f = String(m.fach || ''), k = ACCENT[m.art] || ACCENT.arbeitsblatt;
-    const sx = st.find(x => x.id === stapelVon(r));
-    return `<div class="karte" data-id="${r.id}" draggable="true" style="--k:${k}">
-      <div class="vorschau"><div class="bar"></div><div class="wm2">${esc(f.slice(0, -1))}<span style="color:${k}">${esc(f.slice(-1))}</span></div>${m.la ? `<div class="bd">${esc(m.la)}</div>` : ''}
-        <div class="ln" style="top:52px;width:60%"></div><div class="ln" style="top:64px"></div><div class="ln" style="top:76px;width:45%"></div></div>
-      <div class="inh">${S.ansicht === 'alle' && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>${esc(m.titel || 'Ohne Titel')}</b><span>${esc({ arbeitsblatt: 'Arbeitsblatt', infotext: 'Infotext', klassenarbeit: 'Klassenarbeit' }[m.art] || '')} · geändert ${new Date(r.geaendert).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
-      <div class="fuss2"><button class="btn klein" data-k="oeffnen">Öffnen</button><button class="btn klein" data-k="datei">Als Datei</button><button class="btn klein" data-k="kopie">Kopie</button><button class="btn klein gefahr" data-k="loeschen">Löschen</button>${stapelWahl(r)}</div></div>`;
-  }).join('')}</div></div>`).join('');
+  box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `
+    <section class="gruppe mappe" data-plan="${esc(g)}">
+      <div class="mappe-reiter"><span class="mappe-ic"></span><b>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span><button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}</div>
+      <div class="mappe-inhalt"><div class="blaetter">${rs.sort((x, y) => String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true })).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>
+    </section>`).join('');
 }
 $('#lib').addEventListener('click', async e => {
   if (e.target.closest('select')) return;
+  const stk = e.target.closest('.stk');
+  if (stk) { if (stk.dataset.st === '__neu') $('#stapelNeu').click(); else { S.ansicht = stk.dataset.st; renderStart(); $('#start').scrollTop = 0; } return; }
   const pk = e.target.closest('[data-plan-neu],[data-plan-ren]');
   if (pk) {
     const plan = pk.closest('.gruppe').dataset.plan, echt = plan === 'Ohne Plan' ? '' : plan;
@@ -2676,6 +2781,10 @@ $('#saNeu').onclick = () => neuesBlatt();
 $('#lib').addEventListener('change', e => { const sel = e.target.closest('.karte-stapel'); if (sel) blattVerschieben(sel.closest('.karte').dataset.id, sel.value); });
 $('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
 $('#lib').addEventListener('dragend', e => e.target.closest?.('.karte')?.classList.remove('zieht'));
+$('#lib').addEventListener('dragover', e => { const k = e.target.closest('.stk'); if (!k || k.dataset.st === '__neu' || !e.dataTransfer.types.includes('text/x-help-blatt')) return; e.preventDefault(); $$('.stk.drop').forEach(x => x !== k && x.classList.remove('drop')); k.classList.add('drop'); });
+$('#lib').addEventListener('dragleave', e => { const k = e.target.closest('.stk'); if (k && !k.contains(e.relatedTarget)) k.classList.remove('drop'); });
+$('#lib').addEventListener('drop', e => { const k = e.target.closest('.stk'); $$('.stk.drop').forEach(x => x.classList.remove('drop')); if (!k || k.dataset.st === '__neu') return; e.preventDefault(); const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, k.dataset.st); });
+$('#schPfad').addEventListener('click', e => { if (e.target.closest('[data-zurueck]')) { e.preventDefault(); S.ansicht = 'alle'; renderStart(); } });
 $('#schSuche').addEventListener('input', () => renderStart());
 const stLeiste = $('#stapelListe');
 stLeiste.addEventListener('click', e => {
