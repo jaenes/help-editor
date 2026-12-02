@@ -21,6 +21,16 @@ Zum Überarbeiten durch Claude: im Editor unter **?** auf *Aktuelles Blatt für 
 
 Ohne installierten Skill: unter **?** auf *Format für Claude kopieren* klicken und den Text in einen beliebigen Claude-Chat einfügen.
 
+## Schreibtisch: Stapel, Pläne, Blätter
+
+Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“).
+
+- **Stapel** links, z. B. ein Fach oder eine Schulform: „+ Neuer Stapel“, ✎ umbenennen, ✕ auflösen (die Blätter kommen dann nach „Unsortiert“, gelöscht wird nichts).
+- **Pläne:** Im Stapel sind die Blätter automatisch nach ihrem HeLP-Plan gruppiert. Pro Plan: „+ Blatt“ legt ein neues Blatt mit diesem Plan an, „✎ Umbenennen“ benennt den Plan bei allen Blättern um.
+- **Einsortieren:** Blatt-Karte links auf einen Stapel ziehen oder unten auf der Karte den Stapel auswählen. Neue Blätter landen automatisch im gerade geöffneten Stapel.
+- **Suchen:** Suchfeld über den Plänen durchsucht Titel, Plan, LA, Fach und Lernaufgabe.
+- Stapel und Zuordnung gelten für dich persönlich in diesem Browser; in den .helpblatt-Dateien stehen sie nicht.
+
 ## Kopf, Formeln, QR-Codes
 
 - **Kopf ändern:** Doppelklick direkt auf Fach, HeLP-Plan, LA-Badge, Thema-Reiter oder Fußzeile. Ein einfacher Klick auf den Kopf öffnet rechts alle Kopf-Einstellungen inklusive Symbol (Mathe, Deutsch, Sprachen, Wirtschaft, Naturwiss., Geschichte, Informatik, Kunst/Musik, Allgemein, HeLP-Baum, ohne oder eigenes Bild).

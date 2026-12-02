@@ -7,7 +7,7 @@
 <meta name="help-webapp" content="1">
 <meta name="help-feedback-github" content="jaenes/help-editor">
 <meta name="help-feedback-mail" content="jan.peters@bbs2.edukl.net">
-<meta name="help-version" content="8a0d26f98c61">
+<meta name="help-version" content="9412e49520a7">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -470,7 +470,35 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 
 /* ---------------------------------------------------------------- Startseite & Dialoge */
 #start{position:fixed;inset:0;z-index:30;background:var(--ui-bg);overflow:auto}
-.start-in{max-width:1080px;margin:0 auto;padding:34px 28px 60px}
+.start-in{max-width:1080px;margin:0 auto;padding:34px 28px 60px;width:100%}
+#start .sch{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.sch-leiste{background:#fff;border-right:1px solid var(--ui-line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.sch-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:0 6px 24px}
+.sch-logo img{height:26px;display:block}
+.st{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;margin-bottom:2px;border:2px solid transparent}
+.st:hover{background:#F4F3F7}
+.st.on{background:#FFE6F1;color:#C8005C}
+.st .pkt{width:11px;height:11px;border-radius:3px;flex:none}
+.st .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st .anz{font-size:11px;color:var(--ui-muted);font-weight:600}
+.st.drop{border-color:var(--ui-pink);border-style:dashed;background:#FFF5FA}
+.st-akt{display:none;gap:1px}
+.st:hover .st-akt{display:flex}
+.st-akt button{border:0;background:none;color:var(--ui-muted);font-size:12px;padding:0 3px;border-radius:4px}
+.st-akt button:hover{background:#fff;color:var(--ui-text)}
+.st-trenn{height:1px;background:var(--ui-line);margin:8px 4px}
+.sch-tipp{margin:18px 4px 0;font-size:11.5px;color:var(--ui-muted);line-height:1.45}
+.sch-pfad{font-size:12px;color:var(--ui-muted);font-weight:600;margin-bottom:2px}
+.sch-suche{margin:-14px 0 22px}
+.sch-suche input{width:min(420px,100%);border:1px solid var(--ui-line);border-radius:9px;padding:8px 12px;background:#fff}
+.plan-kopf{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.plan-kopf h2{margin:0}
+.plan-kopf .anz{font-size:11.5px;color:var(--ui-muted)}
+.plan-kopf .btn{padding:2px 8px}
+.karte[draggable=true]{cursor:grab}
+.karte .chip{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;margin-bottom:4px}
+.karte .karte-stapel{font-size:11px;border:1px solid var(--ui-line);border-radius:6px;padding:2px 4px;background:#fff;max-width:100%}
+.karte.zieht{opacity:.45}
 .start-kopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .start-kopf h1{margin:0;font-size:26px;letter-spacing:-.4px;display:flex;align-items:center;gap:12px}
 .start-kopf h1 .mk{width:38px;height:38px;border-radius:10px;font-size:19px}
@@ -539,8 +567,8 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 
 <div id="app">
   <header id="top">
-    <div class="logo" id="zurStart" title="Übersicht aller Blätter"><img data-logo alt="HeLP">Editor</div>
-    <button class="btn ghost" id="btnStart" title="Übersicht aller Blätter">☰ Übersicht</button>
+    <div class="logo" id="zurStart" title="Zum Schreibtisch"><img data-logo alt="HeLP">Editor</div>
+    <button class="btn ghost" id="btnStart" title="Zum Schreibtisch mit allen Stapeln, Plänen und Blättern">🗂 Schreibtisch</button>
     <select class="doc-wahl" id="docWahl" title="Zu einem anderen Blatt wechseln"></select>
     <div class="sep"></div>
     <button class="btn icon ghost" id="btnUndo" title="Rückgängig (⌘/Strg + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -607,21 +635,28 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 <div id="mess"></div>
 
 <div id="start" class="hidden">
-  <div class="start-in">
-    <div class="start-kopf">
-      <div>
-        <h1><img data-logo alt="HeLP – Empower Students">Editor</h1>
-        <p>Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p>
+  <div class="sch">
+    <aside class="sch-leiste">
+      <div class="sch-logo" title="HeLP-Editor"><img data-logo alt="HeLP – Empower Students"><span>Editor</span></div>
+      <div class="h3">Stapel</div>
+      <div id="stapelListe"></div>
+      <button class="btn klein" id="stapelNeu" style="width:100%;justify-content:center;margin-top:8px">+ Neuer Stapel</button>
+      <div class="sch-tipp">Ein <b>Stapel</b> ist z. B. ein Fach oder eine Schulform. Darin liegen deine <b>Pläne</b>, darin die <b>Arbeitsblätter</b>. Blätter einfach auf einen Stapel ziehen.</div>
+    </aside>
+    <main class="start-in">
+      <div class="start-kopf">
+        <div><div class="sch-pfad" id="schPfad">Schreibtisch</div><h1 id="schTitel">Schreibtisch</h1><p id="schUnter">Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p></div>
+        <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
       </div>
-      <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
-    </div>
-    <div class="start-aktionen">
+      <div class="start-aktionen">
       <button class="sa" id="saNeu"><div class="ic" style="background:#FFE6F1;color:#C8005C">＋</div><b>Neues Blatt</b><span>Leere Seite mit HeLP-Kopf und Fußzeile.</span></button>
       <button class="sa" id="saOeffnen"><div class="ic" style="background:#EEF1FE;color:#3A4FC4">⤒</div><b>Datei öffnen</b><span>Eine .helpblatt-Datei laden – auch von Kolleg:innen.</span></button>
       <button class="sa" id="saKI"><div class="ic" style="background:#E3FBF8;color:#0E7C8B">✦</div><b>Aus Claude einfügen</b><span>Von Claude erzeugtes Blatt einfügen und weiterbearbeiten.</span></button>
       <button class="sa" id="saBeispiel"><div class="ic" style="background:#EAF8EE;color:#1B7F4B">◐</div><b>Beispielblatt</b><span>„Brüche darstellen“ mit Lösungsseite ansehen.</span></button>
     </div>
-    <div id="lib"></div>
+      <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
+      <div id="lib"></div>
+    </main>
   </div>
 </div>
 
@@ -2458,7 +2493,7 @@ function autosave(sofort) {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     if (!S.doc || !DB.db) return;
-    await DB.put({ id: S.doc.id, meta: clone(S.doc.meta), geaendert: Date.now(), json: serialize(), original: S.original });
+    await DB.put({ id: S.doc.id, meta: clone(S.doc.meta), geaendert: Date.now(), json: serialize(), original: S.original, stapel: S.docStapel });
     ladeLib();
   }, sofort ? 0 : 700);
 }
@@ -2519,6 +2554,7 @@ async function importieren(txt, { handle, alsNeu } = {}) {
   const alt = DB.db ? await DB.get(doc.id) : null;
   for (const k in (alt ? JSON.parse(alt.json).assets || {} : {})) if (!doc.assets[k]) doc.assets[k] = JSON.parse(alt.json).assets[k];
   await layoutFlow(doc);
+  S.docStapel = alt ? alt.stapel : aktuellerStapel();
   oeffneDoc(doc, { original: alt?.original, handle });
   return doc;
 }
@@ -2533,11 +2569,12 @@ function oeffneDoc(doc, { original, handle } = {}) {
 }
 async function oeffneRecord(r) {
   const doc = normDoc(JSON.parse(r.json)); await layoutFlow(doc);
+  S.docStapel = r.stapel;
   oeffneDoc(doc, { original: r.original }); S.dateiStand = true; updStatus();
 }
 function vorgaben() { try { return JSON.parse(localStorage.getItem('help-vorgaben') || '{}'); } catch { return {}; } }
-function neuesBlatt() {
-  const v = { ...DEF_META, icon: 'mathe', ...vorgaben() };
+function neuesBlatt(vor = {}) {
+  const v = { ...DEF_META, icon: 'mathe', ...vorgaben(), ...vor };
   let icon = v.icon;
   const bg = modal('Neues Blatt', `
     ${feld('art', 'Materialart', 'sel', [['arbeitsblatt', 'Arbeitsblatt (Antwortfeld)'], ['infotext', 'Infotext (Petrol)'], ['klassenarbeit', 'Klassenarbeit (Name/Punkte)']], v.art, 'data-n')}
@@ -2551,6 +2588,7 @@ function neuesBlatt() {
       if (!m.titel) m.titel = [m.la, m.thema].filter(Boolean).join(' ') || 'Neues Arbeitsblatt';
       m.palette = v.palette || (PALETTEN[icon] ? [...PALETTEN[icon][1]] : null);
       try { localStorage.setItem('help-vorgaben', JSON.stringify({ ...vorgaben(), art: m.art, fach: m.fach, plan: m.plan, la: m.la, thema: m.thema, autor: m.autor, icon })); } catch { }
+      S.docStapel = aktuellerStapel();
       oeffneDoc(normDoc({ meta: { ...DEF_META, ...m }, seiten: [{ typ: 'material', kopf: 'voll', elemente: [] }] }));
     }]]);
   bg.addEventListener('click', e => { const b = e.target.closest('[data-nicon]'); if (!b) return; icon = b.dataset.nicon; $$('[data-nicon]', bg).forEach(x => x.classList.toggle('on', x === b)); });
@@ -2567,31 +2605,99 @@ async function beispiel() {
    Startseite / Übersicht
    ===================================================================== */
 function zeigeStart() { if (S.editing) stopEdit(); $('#start').classList.remove('hidden'); ladeLib(); renderStart(); }
+/* Stapel (z. B. Fach oder Schulform) – persönlich, in diesem Browser gespeichert */
+const STAPEL_FARBEN = ['#FE0176', '#0E7C8B', '#3B5BDB', '#2F9E44', '#F08C00', '#7048E8', '#E03131', '#1098AD'];
+const stapelListe = () => { try { return JSON.parse(localStorage.getItem('help-stapel') || '[]'); } catch { return []; } };
+const stapelSpeichern = l => { try { localStorage.setItem('help-stapel', JSON.stringify(l)); } catch { } };
+S.ansicht = 'alle';
+const aktuellerStapel = () => S.ansicht && S.ansicht !== 'alle' && stapelListe().some(x => x.id === S.ansicht) ? S.ansicht : undefined;
+async function blattVerschieben(id, stapel) {
+  const rec = await DB.get(id); if (!rec) return;
+  rec.stapel = stapel || undefined; await DB.put(rec);
+  if (S.doc?.id === id) S.docStapel = rec.stapel;
+  const st = stapelListe().find(x => x.id === stapel);
+  toast(`„${rec.meta.titel || 'Blatt'}“ liegt jetzt ${st ? 'auf dem Stapel „' + st.name + '“' : 'bei „Unsortiert“'}.`);
+  ladeLib();
+}
+function stapelNameDialog(titel, vorgabe, ok) {
+  const bg = modal(titel, `<label class="f"><span>Name des Stapels (z. B. Mathe, BBS Wirtschaft, Klasse 7)</span><input type="text" id="stName" value="${esc(vorgabe || '')}"></label>`,
+    [['Abbrechen', '', null], ['Speichern', 'prim', b => { const n = $('#stName', b).value.trim(); if (!n) { toast('Bitte einen Namen eingeben.'); return false; } ok(n); }]]);
+  const i = $('#stName', bg); setTimeout(() => { i.focus(); i.select(); }, 30);
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') $('footer .prim', bg).click(); });
+}
 function renderStart() {
   const box = $('#lib');
+  const st = stapelListe(), ids = new Set(st.map(x => x.id)), stapelVon = r => ids.has(r.stapel) ? r.stapel : '';
+  if (S.ansicht !== 'alle' && S.ansicht !== '' && !ids.has(S.ansicht)) S.ansicht = 'alle';
+  const zaehl = id => S.lib.filter(r => id === 'alle' || stapelVon(r) === id).length;
+  const eintrag = (id, name, farbe, eigen) => `<div class="st${S.ansicht === id ? ' on' : ''}" data-st="${id}"><span class="pkt" style="background:${farbe}"></span><span class="nm">${esc(name)}</span><span class="anz">${zaehl(id)}</span>${eigen ? `<span class="st-akt"><button data-st-ren title="Umbenennen">✎</button><button data-st-del title="Stapel auflösen">✕</button></span>` : ''}</div>`;
+  $('#stapelListe').innerHTML = eintrag('alle', 'Alle Blätter', '#8A8794') + '<div class="st-trenn"></div>' + st.map(x => eintrag(x.id, x.name, x.farbe, true)).join('') + (st.length ? '<div class="st-trenn"></div>' : '') + eintrag('', 'Unsortiert', '#C9C7D0');
+  const aktiv = st.find(x => x.id === S.ansicht);
+  $('#schTitel').textContent = S.ansicht === 'alle' ? 'Schreibtisch' : aktiv ? aktiv.name : 'Unsortiert';
+  $('#schPfad').textContent = S.ansicht === 'alle' ? 'HeLP-Editor' : 'Schreibtisch ›';
+  $('#schUnter').textContent = S.ansicht === 'alle' ? 'Alle deine Arbeitsblätter, sortiert nach Plänen. Links legst du Stapel an – z. B. für ein Fach oder eine Schulform.' : aktiv ? 'Pläne und Arbeitsblätter auf diesem Stapel. Neue Blätter landen automatisch hier.' : 'Blätter, die noch auf keinem Stapel liegen. Zieh sie links auf einen Stapel.';
   if (!DB.db) { box.innerHTML = `<div class="leer-lib">Die Übersicht ist in diesem Browser nicht verfügbar (kein lokaler Speicher). Speichere deine Blätter als Datei.</div>`; return; }
   if (!S.lib.length) { box.innerHTML = `<div class="gruppe"><h2>Deine Blätter</h2><div class="leer-lib">Noch keine Blätter. Lege ein neues an, öffne eine Datei oder füge ein Blatt aus Claude ein.</div></div>`; return; }
+  const q = ($('#schSuche').value || '').trim().toLowerCase();
+  let liste = S.lib.filter(r => S.ansicht === 'alle' || stapelVon(r) === S.ansicht);
+  if (q) liste = liste.filter(r => [r.meta.titel, r.meta.plan, r.meta.la, r.meta.fach, r.meta.thema, r.meta.lernaufgabe].join(' ').toLowerCase().includes(q));
+  if (!liste.length) { box.innerHTML = `<div class="leer-lib">${q ? 'Keine Blätter gefunden.' : S.ansicht === '' ? 'Alles einsortiert – hier liegt nichts.' : 'Dieser Stapel ist noch leer. Lege oben ein neues Blatt an oder zieh Blätter links auf den Stapel.'}</div>`; return; }
   const gruppen = {};
-  S.lib.forEach(r => { const g = r.meta.plan || 'Ohne Plan'; (gruppen[g] ||= []).push(r); });
-  box.innerHTML = Object.entries(gruppen).map(([g, rs]) => `<div class="gruppe"><h2>${esc(g)}</h2><div class="karten">${rs.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => {
+  liste.forEach(r => { const g = r.meta.plan || 'Ohne Plan'; (gruppen[g] ||= []).push(r); });
+  const stapelWahl = r => `<select class="karte-stapel" data-k="stapel" title="Auf welchem Stapel liegt das Blatt?"><option value="">Unsortiert</option>${st.map(x => `<option value="${x.id}"${stapelVon(r) === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `<div class="gruppe" data-plan="${esc(g)}"><div class="plan-kopf"><h2>${esc(g)}</h2><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span><button class="btn klein ghost" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button>${g !== 'Ohne Plan' ? '<button class="btn klein ghost" data-plan-ren title="Plan umbenennen">✎ Umbenennen</button>' : ''}</div><div class="karten">${rs.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => {
     const m = r.meta, f = String(m.fach || ''), k = ACCENT[m.art] || ACCENT.arbeitsblatt;
-    return `<div class="karte" data-id="${r.id}" style="--k:${k}">
+    const sx = st.find(x => x.id === stapelVon(r));
+    return `<div class="karte" data-id="${r.id}" draggable="true" style="--k:${k}">
       <div class="vorschau"><div class="bar"></div><div class="wm2">${esc(f.slice(0, -1))}<span style="color:${k}">${esc(f.slice(-1))}</span></div>${m.la ? `<div class="bd">${esc(m.la)}</div>` : ''}
         <div class="ln" style="top:52px;width:60%"></div><div class="ln" style="top:64px"></div><div class="ln" style="top:76px;width:45%"></div></div>
-      <div class="inh"><b>${esc(m.titel || 'Ohne Titel')}</b><span>${esc({ arbeitsblatt: 'Arbeitsblatt', infotext: 'Infotext', klassenarbeit: 'Klassenarbeit' }[m.art] || '')} · geändert ${new Date(r.geaendert).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
-      <div class="fuss2"><button class="btn klein" data-k="oeffnen">Öffnen</button><button class="btn klein" data-k="datei">Als Datei</button><button class="btn klein" data-k="kopie">Kopie</button><button class="btn klein gefahr" data-k="loeschen">Löschen</button></div></div>`;
+      <div class="inh">${S.ansicht === 'alle' && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>${esc(m.titel || 'Ohne Titel')}</b><span>${esc({ arbeitsblatt: 'Arbeitsblatt', infotext: 'Infotext', klassenarbeit: 'Klassenarbeit' }[m.art] || '')} · geändert ${new Date(r.geaendert).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
+      <div class="fuss2"><button class="btn klein" data-k="oeffnen">Öffnen</button><button class="btn klein" data-k="datei">Als Datei</button><button class="btn klein" data-k="kopie">Kopie</button><button class="btn klein gefahr" data-k="loeschen">Löschen</button>${stapelWahl(r)}</div></div>`;
   }).join('')}</div></div>`).join('');
 }
 $('#lib').addEventListener('click', async e => {
+  if (e.target.closest('select')) return;
+  const pk = e.target.closest('[data-plan-neu],[data-plan-ren]');
+  if (pk) {
+    const plan = pk.closest('.gruppe').dataset.plan, echt = plan === 'Ohne Plan' ? '' : plan;
+    if (pk.hasAttribute('data-plan-neu')) return neuesBlatt(echt ? { plan: echt } : {});
+    return stapelNameDialog('Plan umbenennen', echt, async neu => {
+      const st = stapelListe(), ids = new Set(st.map(x => x.id));
+      const betroffen = S.lib.filter(r => (r.meta.plan || '') === echt && (S.ansicht === 'alle' || (ids.has(r.stapel) ? r.stapel : '') === S.ansicht));
+      for (const r of betroffen) { const o = JSON.parse(r.json); o.meta.plan = neu; r.meta.plan = neu; r.json = JSON.stringify(o); await DB.put(r); if (S.doc?.id === r.id) S.doc.meta.plan = neu; }
+      toast(`${betroffen.length} ${betroffen.length === 1 ? 'Blatt' : 'Blätter'} umbenannt.`); ladeLib();
+    });
+  }
   const kt = e.target.closest('.karte'); if (!kt) return;
   const r = S.lib.find(x => x.id === kt.dataset.id); if (!r) return;
   const k = e.target.closest('[data-k]')?.dataset.k || 'oeffnen';
   if (k === 'oeffnen') return oeffneRecord(r);
   if (k === 'loeschen') { if (confirm(`„${r.meta.titel}“ aus der Übersicht entfernen?\n\nDas löscht nur die Kopie in diesem Browser. Gespeicherte .helpblatt-Dateien bleiben erhalten.`)) { await DB.del(r.id); if (S.doc?.id === r.id) S.doc = null; ladeLib(); } return; }
-  if (k === 'kopie') { const o = JSON.parse(r.json); o.id = uid(); o.meta.titel = (o.meta.titel || '') + ' (Kopie)'; await DB.put({ id: o.id, meta: o.meta, geaendert: Date.now(), json: JSON.stringify(o), original: r.original }); return ladeLib(); }
+  if (k === 'kopie') { const o = JSON.parse(r.json); o.id = uid(); o.meta.titel = (o.meta.titel || '') + ' (Kopie)'; await DB.put({ id: o.id, meta: o.meta, geaendert: Date.now(), json: JSON.stringify(o), original: r.original, stapel: r.stapel }); return ladeLib(); }
   if (k === 'datei') { await oeffneRecord(r); speichern(true); }
 });
-$('#saNeu').onclick = neuesBlatt;
+$('#saNeu').onclick = () => neuesBlatt();
+$('#lib').addEventListener('change', e => { const sel = e.target.closest('.karte-stapel'); if (sel) blattVerschieben(sel.closest('.karte').dataset.id, sel.value); });
+$('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
+$('#lib').addEventListener('dragend', e => e.target.closest?.('.karte')?.classList.remove('zieht'));
+$('#schSuche').addEventListener('input', () => renderStart());
+const stLeiste = $('#stapelListe');
+stLeiste.addEventListener('click', e => {
+  const it = e.target.closest('.st'); if (!it) return;
+  const id = it.dataset.st, l = stapelListe(), x = l.find(y => y.id === id);
+  if (e.target.closest('[data-st-ren]')) return stapelNameDialog('Stapel umbenennen', x.name, n => { x.name = n; stapelSpeichern(l); renderStart(); });
+  if (e.target.closest('[data-st-del]')) {
+    const n = S.lib.filter(r => r.stapel === id).length;
+    if (!confirm(`Stapel „${x.name}“ auflösen?\n\n${n ? `Die ${n} ${n === 1 ? 'Blatt kommt' : 'Blätter kommen'} nach „Unsortiert“. ` : ''}Es wird kein Arbeitsblatt gelöscht.`)) return;
+    (async () => { for (const r of S.lib.filter(r => r.stapel === id)) { r.stapel = undefined; await DB.put(r); } stapelSpeichern(l.filter(y => y.id !== id)); if (S.ansicht === id) S.ansicht = 'alle'; ladeLib(); })();
+    return;
+  }
+  S.ansicht = id; $('#schSuche').value = ''; renderStart();
+});
+stLeiste.addEventListener('dragover', e => { const it = e.target.closest('.st'); if (!it || it.dataset.st === 'alle' || !e.dataTransfer.types.includes('text/x-help-blatt')) return; e.preventDefault(); $$('.st.drop').forEach(x => x !== it && x.classList.remove('drop')); it.classList.add('drop'); });
+stLeiste.addEventListener('dragleave', e => { const it = e.target.closest('.st'); if (it && !it.contains(e.relatedTarget)) it.classList.remove('drop'); });
+stLeiste.addEventListener('drop', e => { const it = e.target.closest('.st'); $$('.st.drop').forEach(x => x.classList.remove('drop')); if (!it || it.dataset.st === 'alle') return; e.preventDefault(); const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, it.dataset.st); });
+$('#stapelNeu').onclick = () => stapelNameDialog('Neuer Stapel', '', n => { const l = stapelListe(); const x = { id: 's' + uid(), name: n, farbe: STAPEL_FARBEN[l.length % STAPEL_FARBEN.length] }; l.push(x); stapelSpeichern(l); S.ansicht = x.id; renderStart(); });
 $('#saOeffnen').onclick = oeffnenDialog;
 $('#saKI').onclick = kiDialog;
 $('#saBeispiel').onclick = beispiel;
