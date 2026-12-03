@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "HeLP-Editor",
-  "short_name": "HeLP-Editor",
+  "name": "HeLP Desk",
+  "short_name": "HeLP Desk",
   "description": "Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline.",
   "lang": "de",
   "start_url": "./",

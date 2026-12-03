@@ -1,4 +1,4 @@
-# HeLP-Editor + Claude-Skill
+# HeLP Desk + Claude-Skill
 
 ## Was ist drin
 

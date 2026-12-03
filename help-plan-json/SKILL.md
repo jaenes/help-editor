@@ -30,7 +30,7 @@ Dieser Skill macht aus einem HeLP-Plan eine importierbare JSON-Datei und prüft 
 5. **Validieren:** `python3 scripts/validate_and_render.py plan.json --html vorschau.html`
    Bei ✖ korrigieren oder nachfragen, nie still ändern.
 6. **Ausgeben:** die JSON-Datei, bei Bedarf die HTML-Vorschau.
-7. **Weiter im HeLP-Editor:** Die Lehrkraft fügt das JSON im HeLP-Editor über „Plan aus KI einfügen“ ein (oder öffnet die .json-Datei). Der Editor prüft es mit denselben Regeln, zeigt den Plan als HeLP-Tabelle und legt ihn als Entwurf auf den Schreibtisch. Weise am Ende darauf hin.
+7. **Weiter im HeLP Desk:** Die Lehrkraft fügt das JSON im HeLP Desk über „Plan aus KI einfügen“ ein (oder öffnet die .json-Datei). Der Editor prüft es mit denselben Regeln, zeigt den Plan als HeLP-Tabelle und legt ihn als Entwurf auf den Schreibtisch. Weise am Ende darauf hin.
 
 ## Darstellungsregeln (für jede Vorschau / Neuimplementierung)
 

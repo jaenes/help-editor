@@ -1,11 +1,11 @@
 ---
 name: help-arbeitsblatt
-description: Erstellt und überarbeitet HeLP-Arbeitsblätter (Lernaufgaben mit MERKE, Arbeitsauftrag, Karofeldern, Rechenkästen, Bruch-Gittern, Kreisen, Prozentbalken, Lösungsseiten) als .helpblatt-Datei für den HeLP-Editor. Verwenden, wenn eine Lehrkraft ein Arbeitsblatt, eine Lernaufgabe (LA), ein Übungs-, Info- oder Lösungsblatt im HeLP-Stil möchte, eine Klassenarbeit im HeLP-Layout braucht oder eine .helpblatt-Datei bzw. einen helpblatt-JSON-Block verändern will.
+description: Erstellt und überarbeitet HeLP-Arbeitsblätter (Lernaufgaben mit MERKE, Arbeitsauftrag, Karofeldern, Rechenkästen, Bruch-Gittern, Kreisen, Prozentbalken, Lösungsseiten) als .helpblatt-Datei für den HeLP Desk. Verwenden, wenn eine Lehrkraft ein Arbeitsblatt, eine Lernaufgabe (LA), ein Übungs-, Info- oder Lösungsblatt im HeLP-Stil möchte, eine Klassenarbeit im HeLP-Layout braucht oder eine .helpblatt-Datei bzw. einen helpblatt-JSON-Block verändern will.
 ---
 
-# HeLP-Arbeitsblatt für den HeLP-Editor
+# HeLP-Arbeitsblatt für den HeLP Desk
 
-Du erzeugst **keine** Word- oder PDF-Datei, sondern eine `.helpblatt`-Datei (JSON). Die Lehrkraft öffnet sie im **HeLP-Editor** (eine Offline-HTML-Datei), passt sie per Maus an und druckt dort das PDF. Kopf, Fußzeile, Heftrand, Farben, Schriften und Schatten setzt der Editor automatisch – du lieferst nur **Inhalt und Reihenfolge**.
+Du erzeugst **keine** Word- oder PDF-Datei, sondern eine `.helpblatt`-Datei (JSON). Die Lehrkraft öffnet sie im **HeLP Desk** (eine Offline-HTML-Datei), passt sie per Maus an und druckt dort das PDF. Kopf, Fußzeile, Heftrand, Farben, Schriften und Schatten setzt der Editor automatisch – du lieferst nur **Inhalt und Reihenfolge**.
 
 ## Ablauf
 
@@ -14,8 +14,8 @@ Du erzeugst **keine** Word- oder PDF-Datei, sondern eine `.helpblatt`-Datei (JSO
 3. **JSON schreiben** nach dem Format unten. Möglichst im **Fluss** (ohne `x`/`y`) – der Editor setzt dann automatisch.
 4. **Prüfen**, wenn du Code ausführen kannst: `python3 scripts/pruefen.py <datei>.helpblatt`. Fehler beheben, Warnungen zum Seitenbudget ernst nehmen.
 5. **Ausliefern.**
-   - Mit Dateizugriff (Claude Code, claude.ai mit Code-Ausführung): Datei `LA<n>_<Thema>.helpblatt` schreiben und bereitstellen. Hinweis: „Im HeLP-Editor über **Datei öffnen** laden.“
-   - Ohne Dateizugriff: den kompletten JSON-Block in **einem** ```json-Codeblock ausgeben. Hinweis: „Im HeLP-Editor auf **Aus Claude einfügen** klicken und den Block einfügen.“
+   - Mit Dateizugriff (Claude Code, claude.ai mit Code-Ausführung): Datei `LA<n>_<Thema>.helpblatt` schreiben und bereitstellen. Hinweis: „Im HeLP Desk über **Datei öffnen** laden.“
+   - Ohne Dateizugriff: den kompletten JSON-Block in **einem** ```json-Codeblock ausgeben. Hinweis: „Im HeLP Desk auf **Aus Claude einfügen** klicken und den Block einfügen.“
    - Danach in 2–4 Zeilen sagen, was auf dem Blatt ist und was die Lehrkraft eventuell noch anpassen will (z. B. Bild ergänzen).
 
 ## Überarbeiten eines vorhandenen Blatts

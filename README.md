@@ -1,4 +1,4 @@
-# HeLP-Editor
+# HeLP Desk
 
 Arbeitsblätter und tabellarische HeLP-Pläne im HeLP-Stil anpassen und druckfertig als PDF ausgeben – offline, im Browser oder als installierte App. Dazu Skills, mit denen Claude HeLP-Arbeitsblätter und HeLP-Pläne für den Editor erstellt.
 

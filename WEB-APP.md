@@ -1,4 +1,4 @@
-# HeLP-Editor als Web-App
+# HeLP Desk als Web-App
 
 **Veröffentlicht unter: https://jaenes.github.io/help-editor/** (Projekt: https://github.com/jaenes/help-editor)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | Adresse | `…/help-editor/` | `…/help-editor/beta/` |
 | Branch | `main` | `beta` |
-| App-Name / Symbol | HeLP-Editor | HeLP-Editor Beta, Symbol mit rosa BETA-Band |
+| App-Name / Symbol | HeLP Desk | HeLP Desk Beta, Symbol mit rosa BETA-Band |
 | Speicher im Browser | eigener | eigener (Knopf „Blätter aus der normalen Version übernehmen“ kopiert einmalig) |
 
 Bei jedem Push auf `main` **oder** `beta` baut GitHub beide Versionen neu (`.github/workflows/web-app.yml`) und veröffentlicht sie gemeinsam (ca. 1–2 Minuten). Der Ordner `web-app/` wird nicht mehr eingecheckt – er entsteht beim Bauen.

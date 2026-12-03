@@ -41,7 +41,7 @@ if os.path.exists(pfad_fb):
 
 with open(os.path.join(basis, 'HeLP-Editor.html'), encoding='utf-8') as f:
     seite = f.read()
-titel = '<title>HeLP-Editor</title>'
+titel = '<title>HeLP Desk</title>'
 assert titel in seite
 metas = ['<meta name="help-webapp" content="1">', f'<meta name="help-kanal" content="{kanal}">']
 for schluessel, name in (('github', 'help-feedback-github'), ('mail', 'help-feedback-mail')):
@@ -58,9 +58,9 @@ for zip_name in ('help-arbeitsblatt.zip', 'help-plan-json.zip'):
 with open(os.path.join(web, 'manifest.webmanifest'), encoding='utf-8') as f:
     manifest = json.load(f)
 if arg.beta:
-    manifest['name'] = 'HeLP-Editor Beta'
+    manifest['name'] = 'HeLP Desk Beta'
     manifest['short_name'] = 'HeLP Beta'
-    manifest['description'] = 'Beta-Version des HeLP-Editors zum Testen neuer Funktionen.'
+    manifest['description'] = 'Beta-Version von HeLP Desk zum Testen neuer Funktionen.'
 manifest_txt = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
 with open(os.path.join(ziel, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
     f.write(manifest_txt)
