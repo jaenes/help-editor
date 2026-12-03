@@ -593,7 +593,14 @@ body.zieht-blatt .mappe.nur-ziehen{display:block}
 .sch-pfad a{color:inherit}
 .st .pkt{width:11px;height:13px;border-radius:2px;background:var(--c);box-shadow:3px -3px 0 -1.5px #fff,3px -3px 0 0 var(--c)}
 .start-in{max-width:1080px;margin:0 auto;padding:34px 28px 60px;width:100%}
-#start .sch{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+/* Deko auf dem Schreibtisch: Kugelschreiber, Kaffeeflecken (erscheinen, wenn die App lange offen ist) */
+.tisch-deko{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deko-stift{position:absolute;right:3vw;bottom:5vh;width:min(440px,34vw);transform:rotate(-14deg);transform-origin:center}
+.deko-kaffee{position:absolute;width:200px;opacity:0;transition:opacity 6s ease}
+.deko-kaffee:not(.zwei){right:7vw;top:16vh}
+.deko-kaffee.zwei{width:170px;right:22vw;bottom:18vh;transform:rotate(130deg)}
+#start.kaffee1 .deko-kaffee:not(.zwei),#start.kaffee2 .deko-kaffee{opacity:1}
+#start .sch{position:relative;z-index:1;display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .sch-leiste{background:#fff;border-right:1px solid var(--ui-line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .sch-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:0 6px 24px}
 .sch-logo img{height:26px;display:block}
@@ -966,6 +973,46 @@ html.beta .beta-banner{display:flex}
 <div id="mess"></div>
 
 <div id="start" class="hidden">
+  <div class="tisch-deko" aria-hidden="true"><svg class="deko-stift" viewBox="0 0 680 92" aria-hidden="true">
+  <defs>
+    <linearGradient id="dsWeiss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F4F5"/><stop offset="1" stop-color="#DCDCDF"/></linearGradient>
+    <linearGradient id="dsGrau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6D6D9"/><stop offset=".55" stop-color="#C4C4C8"/><stop offset="1" stop-color="#A9A9AE"/></linearGradient>
+    <linearGradient id="dsHolz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD2A6"/><stop offset="1" stop-color="#C9A673"/></linearGradient>
+    <filter id="dsSchatten" x="-5%" y="-40%" width="110%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="350" cy="66" rx="300" ry="9" fill="rgba(60,40,20,.22)" filter="url(#dsSchatten)"/>
+  <path d="M14 46 L40 40 L40 54 Z" fill="#2A2A2E"/>
+  <path d="M40 34 C70 30 100 28 140 28 L262 28 L262 64 L140 64 C100 64 70 62 40 58 Z" fill="url(#dsGrau)"/>
+  <rect x="258" y="26" width="372" height="40" rx="6" fill="url(#dsWeiss)"/>
+  <rect x="626" y="30" width="40" height="32" rx="7" fill="url(#dsHolz)"/>
+  <path d="M640 30v32M650 30v32" stroke="rgba(120,85,40,.25)" stroke-width="1"/>
+  <rect x="430" y="12" width="210" height="16" rx="3" fill="url(#dsWeiss)" stroke="#E2E2E6"/>
+  <path d="M430 26 h210" stroke="rgba(0,0,0,.08)"/>
+  <text x="372" y="56" font-family="'Gill Sans','Gill Sans MT','Segoe UI',Helvetica,Arial,sans-serif" font-size="27" fill="#2A2A2E" letter-spacing="-.5">BBS</text>
+  <rect x="434" y="33" width="24" height="24" fill="#E6326E"/>
+  <path d="M441 54 L449 36 M447 54 L455 36" stroke="#fff" stroke-width="2"/>
+  <g font-family="'Gill Sans','Gill Sans MT','Segoe UI',Helvetica,Arial,sans-serif" font-size="6.6" fill="#2A2A2E">
+    <text x="463" y="40">Berufsbildende Schule II</text><text x="463" y="48">Wirtschaft &amp; Soziales</text><text x="463" y="56">Kaiserslautern</text>
+  </g>
+</svg><div class="deko-flecken"><svg class="deko-kaffee" viewBox="0 0 240 240" aria-hidden="true">
+  <defs><filter id="dkRand"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter></defs>
+  <g filter="url(#dkRand)">
+    <circle cx="120" cy="120" r="84" fill="rgba(150,95,45,.06)"/>
+    <circle cx="120" cy="120" r="84" fill="none" stroke="rgba(115,68,28,.22)" stroke-width="6"/>
+    <circle cx="120" cy="120" r="80" fill="none" stroke="rgba(115,68,28,.08)" stroke-width="3"/>
+    <path d="M60 64 a84 84 0 0 1 40 -26" fill="none" stroke="rgba(115,68,28,.18)" stroke-width="4"/>
+  </g>
+  <circle cx="214" cy="168" r="5" fill="rgba(115,68,28,.16)"/><circle cx="224" cy="186" r="2.6" fill="rgba(115,68,28,.14)"/>
+</svg><svg class="deko-kaffee zwei" viewBox="0 0 240 240" aria-hidden="true">
+  <defs><filter id="dkRand2"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="23"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter></defs>
+  <g filter="url(#dkRand2)">
+    <circle cx="120" cy="120" r="84" fill="rgba(150,95,45,.06)"/>
+    <circle cx="120" cy="120" r="84" fill="none" stroke="rgba(115,68,28,.22)" stroke-width="6"/>
+    <circle cx="120" cy="120" r="80" fill="none" stroke="rgba(115,68,28,.08)" stroke-width="3"/>
+    <path d="M60 64 a84 84 0 0 1 40 -26" fill="none" stroke="rgba(115,68,28,.18)" stroke-width="4"/>
+  </g>
+  <circle cx="214" cy="168" r="5" fill="rgba(115,68,28,.16)"/><circle cx="224" cy="186" r="2.6" fill="rgba(115,68,28,.14)"/>
+</svg></div></div>
   <div class="sch">
     <aside class="sch-leiste">
       <div class="sch-logo" title="HeLP Desk"><img data-logo alt="HeLP – Empower Students"><i class="desk-schrift" role="img" aria-label="Desk"></i><span class="beta-schild">Beta</span></div>
@@ -4444,6 +4491,14 @@ function sicherungStatus() {
   if (sl) { sl.innerHTML = `💾 ${letzte ? `Gesichert: ${tageSeit(letzte) === 0 ? 'heute' : tageSeit(letzte) === 1 ? 'gestern' : `vor ${tageSeit(letzte)} Tagen`}` : 'Noch nie gesichert'}`; sl.classList.toggle('warn', !letzte || tageSeit(letzte) >= SICHERUNG_TAGE); }
 }
 $('#btnSicherung').onclick = sicherungDialog;
+// Kaffeeflecken: nach 45 Minuten der erste, nach 2 Stunden der zweite (#kaffee zeigt sie sofort)
+const APP_START = Date.now();
+function kaffeePruefen() {
+  const min = /kaffee/.test(location.hash) ? 999 : (Date.now() - APP_START) / 6e4;
+  $('#start').classList.toggle('kaffee1', min >= 45);
+  $('#start').classList.toggle('kaffee2', min >= 120);
+}
+setInterval(kaffeePruefen, 60e3); kaffeePruefen();
 $('#schSicherung').onclick = sicherungDialog;
 $('#sicherungJetzt').onclick = () => sicherungErstellen();
 $('#sicherungSpaeter').onclick = () => { localStorage.setItem(LS('help-sicherung-spaeter'), String(Date.now() + 3 * 864e5)); sicherungStatus(); };
