@@ -551,7 +551,11 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .blatt-akt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;opacity:0;transition:opacity .15s}
 .blatt:hover .blatt-akt,.blatt:focus-within .blatt-akt{opacity:1}
 .blatt-akt .btn{padding:2px 7px}
-.blatt-akt .karte-stapel{flex:1;min-width:70px}
+.blatt-akt .karte-stapel,.blatt-akt .karte-plan{flex:1 1 100%;min-width:70px}
+.mappe.nur-ziehen{display:none}
+body.zieht-blatt .mappe.nur-ziehen{display:block}
+.mappe.drop .mappe-inhalt{outline:3px dashed var(--sf);outline-offset:3px;background:color-mix(in srgb,var(--sf) 12%,#fff)}
+.mappe-leer{color:var(--ui-muted);font-size:13px;text-align:center;padding:26px 0;border:2px dashed #D9D5CC;border-radius:10px}
 .blatt.zieht{opacity:.4}
 .titel-pkt{display:inline-block;width:16px;height:20px;border-radius:3px;background:var(--sf);margin-right:12px;vertical-align:-1px;box-shadow:4px -4px 0 -2px #EEEAE3,4px -4px 0 0 var(--sf)}
 .sch-pfad a{color:inherit}
@@ -2939,6 +2943,16 @@ const stapelListe = () => { try { return JSON.parse(localStorage.getItem(LS('hel
 const stapelSpeichern = l => { try { localStorage.setItem(LS('help-stapel'), JSON.stringify(l)); } catch { } };
 S.ansicht = 'alle';
 const aktuellerStapel = () => S.ansicht && S.ansicht !== 'alle' && stapelListe().some(x => x.id === S.ansicht) ? S.ansicht : undefined;
+async function blattPlanSetzen(id, plan, planId) {
+  const rec = await DB.get(id); if (!rec || rec.typ === 'plan') return;
+  const o = JSON.parse(rec.json);
+  o.meta.plan = plan || ''; rec.meta.plan = plan || '';
+  if (planId) { o.meta.planId = planId; rec.meta.planId = planId; } else { delete o.meta.planId; delete rec.meta.planId; }
+  rec.json = JSON.stringify(o); await DB.put(rec);
+  if (S.doc?.id === id) { S.doc.meta.plan = plan || ''; if (planId) S.doc.meta.planId = planId; else delete S.doc.meta.planId; }
+  toast(plan ? `„${rec.meta.titel || 'Blatt'}“ gehört jetzt zum Plan „${plan}“.` : `„${rec.meta.titel || 'Blatt'}“ gehört zu keinem Plan mehr.`);
+  ladeLib();
+}
 async function blattVerschieben(id, stapel) {
   const rec = await DB.get(id); if (!rec) return;
   rec.stapel = stapel || undefined; await DB.put(rec);
@@ -3009,12 +3023,19 @@ function renderStart() {
       <div class="m-titel">${esc(m.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-box"></div><div class="m-z"></div><div class="m-z k"></div>${m.thema ? '<div class="m-reiter"></div>' : ''}</div>`;
   };
   const stapelWahl = r => `<select class="karte-stapel" data-k="stapel" title="Auf welchem Stapel liegt das Blatt?"><option value="">Unsortiert</option>${st.map(x => `<option value="${x.id}"${stapelVon(r) === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  const planWahl = r => {
+    const sv = stapelVon(r), namen = new Map();
+    S.plaene.filter(x => stapelVon(x) === sv && x.meta.plan).forEach(x => namen.set(x.meta.plan, x.id));
+    S.lib.filter(x => stapelVon(x) === sv && x.meta.plan).forEach(x => { if (!namen.has(x.meta.plan)) namen.set(x.meta.plan, ''); });
+    const akt = r.meta.plan || '';
+    return `<select class="karte-plan" title="Zu welchem Plan (welcher Mappe) gehört das Blatt?"><option value="">Ohne Plan</option>${[...namen.keys()].sort((a, b) => a.localeCompare(b, 'de', { numeric: true })).map(n => `<option value="${esc(n)}" data-pid="${namen.get(n)}"${n === akt ? ' selected' : ''}>📋 ${esc(n)}</option>`).join('')}<option value="__neu">＋ Neuer Plan …</option></select>`;
+  };
   const blatt = (r, mitStapel) => {
     const m = r.meta || {}, sx = st.find(x => x.id === stapelVon(r));
-    return `<div class="karte blatt" data-id="${r.id}" draggable="true" title="Klicken zum Öffnen · ziehen, um es auf einen Stapel zu legen">
+    return `<div class="karte blatt" data-id="${r.id}" draggable="true" title="Klicken zum Öffnen · ziehen, um es auf einen Stapel oder in eine andere Mappe zu legen">
       <div class="blatt-papier">${mini(r)}</div>
       <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>${esc(m.titel || 'Ohne Titel')}</b><span>${esc([m.la, { arbeitsblatt: 'Arbeitsblatt', infotext: 'Infotext', klassenarbeit: 'Klassenarbeit' }[m.art]].filter(Boolean).join(' · '))} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
-      <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpblatt-Datei speichern">Datei</button><button class="btn klein" data-k="kopie" title="Kopie anlegen">Kopie</button><button class="btn klein gefahr" data-k="loeschen" title="Vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}</div></div>`;
+      <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpblatt-Datei speichern">Datei</button><button class="btn klein" data-k="kopie" title="Kopie anlegen">Kopie</button><button class="btn klein gefahr" data-k="loeschen" title="Vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}${planWahl(r)}</div></div>`;
   };
 
   // Plan als quer liegendes Deckblatt
@@ -3057,10 +3078,12 @@ function renderStart() {
   const planVon = {};
   const planListe = {};
   plaene.forEach(r => { const g = r.meta.plan || 'Neuer HeLP-Plan'; gruppen[g] ||= []; planVon[g] ||= r; (planListe[g] ||= []).push(r); });
+  const ohneLeer = !gruppen['Ohne Plan'];
+  if (ohneLeer) gruppen['Ohne Plan'] = [];
   box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `
-    <section class="gruppe mappe" data-plan="${esc(g)}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
+    <section class="gruppe mappe${g === 'Ohne Plan' && ohneLeer ? ' nur-ziehen' : ''}" data-plan="${esc(g)}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
       <div class="mappe-reiter"><span class="mappe-ic"></span><b>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}</div>
-      <div class="mappe-inhalt"><div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${rs.sort((x, y) => String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true })).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>
+      <div class="mappe-inhalt">${!rs.length && !(planListe[g] || []).length ? '<div class="mappe-leer">Blatt hierher ziehen</div>' : ''}<div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${rs.sort((x, y) => String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true })).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>
     </section>`).join('');
 }
 $('#lib').addEventListener('click', async e => {
@@ -3100,9 +3123,27 @@ $('#lib').addEventListener('click', async e => {
   if (k === 'datei') { await oeffneRecord(r); speichern(true); }
 });
 $('#saNeu').onclick = () => neuesBlatt();
+$('#lib').addEventListener('change', e => {
+  const pw = e.target.closest('.karte-plan'); if (!pw) return;
+  const id = pw.closest('.karte').dataset.id;
+  if (pw.value === '__neu') return stapelNameDialog('Neuer Plan für dieses Blatt', '', n => blattPlanSetzen(id, n, null));
+  blattPlanSetzen(id, pw.value, pw.selectedOptions[0]?.dataset.pid || null);
+});
 $('#lib').addEventListener('change', e => { const sel = e.target.closest('.karte-stapel'); if (sel) blattVerschieben(sel.closest('.karte').dataset.id, sel.value); });
 $('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
-$('#lib').addEventListener('dragend', e => e.target.closest?.('.karte')?.classList.remove('zieht'));
+$('#lib').addEventListener('dragend', e => { e.target.closest?.('.karte')?.classList.remove('zieht'); document.body.classList.remove('zieht-blatt'); $$('.mappe.drop').forEach(x => x.classList.remove('drop')); });
+$('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (k && S.lib.some(r => r.id === k.dataset.id)) document.body.classList.add('zieht-blatt'); });
+// Blatt auf eine Mappe ziehen = dem Plan zuordnen; auf „Ohne Plan“ = aus dem Plan nehmen
+$('#lib').addEventListener('dragover', e => { const m = e.target.closest('.mappe'); if (!m || !document.body.classList.contains('zieht-blatt')) return; e.preventDefault(); $$('.mappe.drop').forEach(x => x !== m && x.classList.remove('drop')); m.classList.add('drop'); });
+$('#lib').addEventListener('dragleave', e => { const m = e.target.closest('.mappe'); if (m && !m.contains(e.relatedTarget)) m.classList.remove('drop'); });
+$('#lib').addEventListener('drop', e => {
+  const m = e.target.closest('.mappe'); if (!m) return;
+  e.preventDefault(); m.classList.remove('drop'); document.body.classList.remove('zieht-blatt');
+  const id = e.dataTransfer.getData('text/x-help-blatt'), r = S.lib.find(x => x.id === id); if (!r) return;
+  const plan = m.dataset.plan === 'Ohne Plan' ? '' : m.dataset.plan;
+  if ((r.meta.plan || '') === plan) return;
+  blattPlanSetzen(id, plan, m.dataset.planid || null);
+});
 $('#lib').addEventListener('dragover', e => { const k = e.target.closest('.stk'); if (!k || k.dataset.st === '__neu' || !e.dataTransfer.types.includes('text/x-help-blatt')) return; e.preventDefault(); $$('.stk.drop').forEach(x => x !== k && x.classList.remove('drop')); k.classList.add('drop'); });
 $('#lib').addEventListener('dragleave', e => { const k = e.target.closest('.stk'); if (k && !k.contains(e.relatedTarget)) k.classList.remove('drop'); });
 $('#lib').addEventListener('drop', e => { const k = e.target.closest('.stk'); $$('.stk.drop').forEach(x => x.classList.remove('drop')); if (!k || k.dataset.st === '__neu') return; e.preventDefault(); const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, k.dataset.st); });
