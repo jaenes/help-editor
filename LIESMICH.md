@@ -36,11 +36,13 @@ Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“)
 Ein HeLP-Plan ist die tabellarische Übersicht einer Einheit: Plankopf (Planname · Fach · Kurs · Zeitraum · Schuljahr), übergeordnete Lernsituation und die Tabelle *Lernaufgabe | Beschreibung | Sozialform | Ressourcen | Arbeitszeit* mit Basis (grün), Vertiefung 1 (blau) und Vertiefung 2 (pink).
 
 - **Neuer HeLP-Plan** auf dem Schreibtisch legt einen leeren Plan an. Auf eine Zeile klicken → rechts bearbeiten (Titel, Sozialform, Input, Aufträge mit Operator, Profi-Variante, Ressourcen, Arbeitszeit, Konsolidierungsfrage). „+ Vertiefung“, ↑/↓ und Löschen ordnen die Lernaufgaben; die Nummern ergeben sich von selbst.
-- **Plan aus KI einfügen:** JSON im Format `help-plan/1` einfügen → **Prüfen** → **Importieren**. Der Plan wird immer als *Entwurf* angelegt; Kompetenzcodes vergibt die KI nie, sie werden in der HeLP-App gemäß Handlungskompetenzraster gesetzt.
+- **Plan aus KI einfügen:** JSON im Format `help-plan/1` einfügen → **Prüfen** → **Importieren**. Der Plan wird immer als *Entwurf* angelegt; Kompetenzcodes vergibt die KI nie – die setzt du danach selbst aus dem Raster.
   - Claude: Skill `help-plan-json` (Download im Import-Dialog) installieren.
   - ChatGPT/Gemini: im Import-Dialog „Begriffe & Regeln kopieren“ als erste Nachricht einfügen, am Ende „JSON-Prompt kopieren“.
+- **Kompetenzcodes:** Im Plankopf „▦ Handlungskompetenzraster öffnen“ und bis zu 8 Kompetenzen anklicken (Fach, Methoden, Personal, Sozial). Sie stehen im Plankopf und im Ausdruck. Nach einem KI-Import kommt der Knopf direkt im gelben Hinweis.
+- **Links als QR-Code:** Bei einer Ressource einen Link eintragen und „Link als QR-Code im Plan zeigen“ anhaken – bei YouTube/Vimeo mit Video-Symbol.
 - **Arbeitsblatt erstellen:** bei einer Ressource vom Typ *Arbeitsblatt* – Plan, LA-Nummer, Fach und die Lernaufgabe als Frage im Antwortfeld sind schon eingetragen. Im Arbeitsblatt führt **📋 Plan** oben zurück zum Plan.
-- **Exportieren:** als `.helpplan` (alles, zum Weitergeben) oder streng für die HeLP-App (`help-plan/1`). Abweichungen (z. B. Zeitraum „1 HJ“ statt „12.1“, Links, Ressourcentypen wie GeoGebra) werden vorher aufgelistet.
+- **Exportieren:** als `.helpplan` (alles, zum Weitergeben) oder streng für die HeLP-App (`help-plan/1`). Abweichungen (z. B. Zeitraum „1 HJ“ statt „12.1“, Links, Ressourcentypen wie GeoGebra) werden vorher aufgelistet. Kompetenzcodes lässt das Format `help-plan/1` nicht zu – sie müssen in der HeLP-App erneut gesetzt werden.
 - **PDF / Drucken** gibt den Plan quer auf A4 aus, im gewohnten HeLP-Layout mit Logo.
 
 Auf dem Schreibtisch liegt der Plan als quer liegendes Deckblatt vorne in seiner Mappe.

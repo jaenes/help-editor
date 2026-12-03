@@ -616,6 +616,30 @@ html.beta .beta-banner{display:flex}
 .hilfe-tab td{padding:4px 0;border-bottom:1px solid #F1F0F5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F1D26;color:#fff;padding:9px 16px;border-radius:9px;z-index:60;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 
+
+/* Handlungskompetenzraster */
+.modal.raster{width:min(1400px,100%)}
+.modal.raster footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--ui-line);padding-top:10px}
+.hk-leiste{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px;margin-bottom:10px}
+.hk-leiste i{font-weight:400;color:var(--ui-muted);font-size:13px}
+.hk-leiste #hkZahl{color:var(--ui-muted);font-weight:600}
+.hk{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}
+.hk-kopf{background:var(--c);color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px;padding:6px 12px;margin-left:72px}
+.hk-gitter{display:grid;grid-template-columns:72px repeat(4,1fr);gap:4px;margin-top:4px}
+.hk-zeile{color:var(--c);font-size:11px;display:flex;align-items:center;font-weight:600}
+.hk-zelle{background:var(--h);border:2px solid transparent;text-align:left;padding:6px 8px;font:inherit;font-size:11px;line-height:1.3;min-height:66px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:#333}
+.hk-zelle b{color:var(--c)}
+.hk-zelle:hover{border-color:var(--c)}
+.hk-zelle.on{background:var(--c);color:#fff}
+.hk-zelle.on b{color:#fff}
+.kc{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:11px;border-radius:4px;padding:1px 6px;margin:0 3px 3px 0}
+.pl-meta .kc{font-size:10.5px;margin:0 2px 0 0}
+.pp-kc{margin-bottom:6px;min-height:18px;font-size:12px;color:var(--ui-muted)}
+.pl-hinweis .btn{margin-left:12px}
+.pl-qr{width:20mm;margin:4px 0 8px 1.6em}
+.pl-qr svg{display:block;width:100%;height:auto;box-shadow:var(--weich);border-radius:1mm}
+.pp-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ui-muted)}
+.pp-check input{width:auto}
 /* ---------------------------------------------------------------- HeLP-Plan */
 #planAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 .pl-top{height:54px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border-bottom:1px solid var(--ui-line)}
@@ -3283,7 +3307,7 @@ function normPlan(raw = {}) {
   const doc = {
     format: 'helpplan', version: 1, id: raw.format === 'helpplan' && raw.id ? raw.id : uid(),
     status: raw.status || 'Entwurf',
-    plan: { planname: p.planname || '', fach: p.fach || '', kurs: p.kurs || '', zeitraum: p.zeitraum || '', schuljahr: p.schuljahr || '', lernsituation: p.lernsituation || '', kompetenzcodes: [] },
+    plan: { planname: p.planname || '', fach: p.fach || '', kurs: p.kurs || '', zeitraum: p.zeitraum || '', schuljahr: p.schuljahr || '', lernsituation: p.lernsituation || '', kompetenzcodes: raw.format === 'helpplan' && Array.isArray(p.kompetenzcodes) ? kompSort(p.kompetenzcodes) : [] },
     lernaufgaben: (raw.lernaufgaben || []).map(la => ({
       id: la.id || uid(),
       reihenfolge: zahl(la.reihenfolge, 1) || 1,
@@ -3293,7 +3317,7 @@ function normPlan(raw = {}) {
       input: nullWenn(la.input),
       auftraege: (la.auftraege || []).map(a => ({ operator: a.operator || '', text: a.text || '', sozialform: nullWenn(a.sozialform) })),
       profivariante: nullWenn(la.profivariante),
-      ressourcen: (la.ressourcen || []).map(r => ({ typ: r.typ || 'Arbeitsblatt', titel: nullWenn(r.titel), ort: nullWenn(r.ort), ...(r.link ? { link: r.link } : {}), ...(r.blatt ? { blatt: r.blatt } : {}) })),
+      ressourcen: (la.ressourcen || []).map(r => ({ typ: r.typ || 'Arbeitsblatt', titel: nullWenn(r.titel), ort: nullWenn(r.ort), ...(r.link ? { link: r.link } : {}), ...(r.link && r.qr ? { qr: true } : {}), ...(r.blatt ? { blatt: r.blatt } : {}) })),
       arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0) },
       konsolidierungsfrage: nullWenn(la.konsolidierungsfrage),
     })),
@@ -3324,9 +3348,11 @@ function laRessourcen(la, mitLinks = true) {
   return la.ressourcen.map(r => {
     const em = PLAN_RES[r.typ] || PLAN_RES_EXTRA[r.typ] || '❓';
     let t = esc(r.titel ? `„${r.titel}“` : '');
-    if (r.link && mitLinks) t = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${t || esc(r.link)}</a>`;
-    return `${em} ${esc(r.typ)}${t ? ' ' + t : ''} ${esc(r.ort || 'Teams Ordner')}`;
-  }).join('<br>');
+    if (r.link && mitLinks) t = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${t || (r.qr ? '<span class="nodruck">Link</span>' : esc(r.link))}</a>`;
+    let qr = '';
+    if (r.link && r.qr && mitLinks) { try { qr = `<div class="pl-qr">${qrSVG(r.link, istVideoLink(r.link))}</div>`; } catch { } }
+    return `${em} ${esc(r.typ)}${t ? ' ' + t : ''} ${esc(r.ort || 'Teams Ordner')}${qr}`;
+  }).join('<br>').replace(/<\/div><br>/g, '</div>');
 }
 function laZeit(la) { const z = la.arbeitszeit; return `${z.input > 0 ? z.input + '/' : ''}${z.erarbeitung}/${z.konsolidierung}`; }
 
@@ -3338,7 +3364,7 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
   const leer = !doc.lernaufgaben.length ? `<tr><td colspan="5" class="pl-leerzeile">Noch keine Lernaufgaben. Lege mit „+ Lernaufgabe“ die erste an – oder füge einen Plan aus der KI ein.</td></tr>` : '';
   const kfr = doc.lernaufgaben.filter(l => l.konsolidierungsfrage);
   return `<div class="pl-kopf${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf">
-      <div class="pl-meta">${[['Planname', p.planname], ['Fach', p.fach], ['Kurs', p.kurs], ['Zeitraum', p.zeitraum], ['Schuljahr', p.schuljahr]].map(([l, v]) => `<div><b>${l}:</b> ${esc(v) || (bearbeiten ? '<span class="pl-leer">…</span>' : '')}</div>`).join('')}</div>
+      <div class="pl-meta">${[['Planname', p.planname], ['Fach', p.fach], ['Kurs', p.kurs], ['Zeitraum', p.zeitraum], ['Schuljahr', p.schuljahr]].map(([l, v]) => `<div><b>${l}:</b> ${esc(v) || (bearbeiten ? '<span class="pl-leer">…</span>' : '')}</div>`).join('')}${p.kompetenzcodes.length ? `<div><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
       <div class="pl-logo">${LOGO ? `<img src="${LOGO}" alt="HeLP">` : '<b>HeLP</b>'}</div></div>
     <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box">${esc(p.lernsituation).replace(/\n/g, '<br>') || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
     <table class="pl-tab"><colgroup><col style="width:20%"><col style="width:35%"><col style="width:10%"><col style="width:27%"><col style="width:8%"></colgroup>
@@ -3419,7 +3445,10 @@ function planPanel() {
       <div class="row2">${f('p.zeitraum', 'Zeitraum', p.zeitraum, { ph: '11.1' })}${f('p.schuljahr', 'Schuljahr', p.schuljahr, { ph: '2026/27' })}</div>
       ${f('p.lernsituation', 'Übergeordnete Lernsituation', p.lernsituation, { zeilen: 9, ph: 'Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass …' })}
       ${sel('d.status', 'Status', P.plan.status, ['Entwurf', 'Fertig'])}
-      <p class="fe-tipp">Kompetenzcodes setzt du in der HeLP-App gemäß Handlungskompetenzraster – sie werden hier bewusst nicht vergeben.</p>
+      <div class="h3">Kompetenzcodes</div>
+      <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
+      <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
+      <p class="fe-tipp">Die Codes setzt immer die Lehrkraft – eine KI vergibt sie nie.</p>
       <div class="h3">Arbeitsblätter zu diesem Plan</div>
       ${bl.length ? `<div class="pp-blaetter">${bl.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => `<button class="pp-blatt" data-blatt="${r.id}"><b>${esc(r.meta.la || '')}</b> ${esc(r.meta.titel || 'Ohne Titel')}</button>`).join('')}</div>` : '<p class="pp-leer">Noch keine. Bei jeder Lernaufgabe kannst du unter „Ressourcen“ ein Arbeitsblatt erstellen.</p>'}`;
     return;
@@ -3443,6 +3472,7 @@ function planPanel() {
       return `<div class="pp-res"><div class="pp-zeile"><select data-f="l.ressourcen.${i}.typ">${resOpts.replace(`<option>${r.typ}</option>`, `<option selected>${r.typ}</option>`)}</select><input data-f="l.ressourcen.${i}.ort" value="${esc(r.ort || '')}" placeholder="Teams Ordner"><button class="btn klein ghost" data-pp="resWeg" data-i="${i}" title="Ressource entfernen">✕</button></div>
       <input data-f="l.ressourcen.${i}.titel" value="${esc(r.titel || '')}" placeholder="Titel (optional)">
       <input data-f="l.ressourcen.${i}.link" value="${esc(r.link || '')}" placeholder="Link (optional, z. B. Video oder GeoGebra)">
+      ${r.link ? `<label class="pp-check"><input type="checkbox" data-f="l.ressourcen.${i}.qr"${r.qr ? ' checked' : ''}> Link als QR-Code im Plan zeigen${istVideoLink(r.link) ? ' (mit Video-Symbol)' : ''}</label>` : ''}
       ${r.typ === 'Arbeitsblatt' ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 Blatt öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}</span>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues Arbeitsblatt anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ Arbeitsblatt erstellen</button>`}</div>` : ''}</div>`;
     }).join('')}
     <button class="btn klein" data-pp="resNeu">+ Ressource</button>
@@ -3463,6 +3493,7 @@ function pfadSetzen(ziel, pfad, wert) {
 }
 function planFeldWert(inp) {
   const k = inp.dataset.f, v = inp.value;
+  if (inp.type === 'checkbox') return inp.checked;
   if (inp.type === 'number') return Math.max(0, Math.round(+v || 0));
   if (/^l\.(input|profivariante|konsolidierungsfrage)$|\.(titel|ort|sozialform|link)$/.test(k) && k !== 'l.titel') return nullWenn(v);
   return v;
@@ -3471,18 +3502,19 @@ function planFeldSchreiben(inp) {
   const k = inp.dataset.f, wert = planFeldWert(inp), la = planLA(P.sel);
   if (k.startsWith('p.')) P.plan.plan[k.slice(2)] = wert;
   else if (k.startsWith('d.')) P.plan[k.slice(2)] = wert;
-  else if (la) { pfadSetzen(la, k.slice(2), wert); if (/\.link$/.test(k) && !wert) delete la.ressourcen[+k.split('.')[2]].link; }
+  else if (la) { pfadSetzen(la, k.slice(2), wert); const r = la.ressourcen[+k.split('.')[2]]; if (/\.link$/.test(k) && !wert) { delete r.link; delete r.qr; } if (/\.qr$/.test(k) && !wert) delete r.qr; }
 }
 let planFeldStand = null, planAlterName = null;
 $('#plPanel').addEventListener('focusin', e => { if (e.target.dataset?.f) { planFeldStand = JSON.stringify(P.plan); if (e.target.dataset.f === 'p.planname') planAlterName = P.plan.plan.planname; } });
 $('#plPanel').addEventListener('input', e => {
-  const inp = e.target; if (!inp.dataset?.f || inp.tagName === 'SELECT') return;
+  const inp = e.target; if (!inp.dataset?.f || inp.tagName === 'SELECT' || inp.type === 'checkbox') return;
   if (planFeldStand && planFeldStand === JSON.stringify(P.plan)) { P.undo.push(planFeldStand); P.redo = []; planFeldStand = null; }
   planFeldSchreiben(inp); planRender({ panel: false }); planSpeichern();
 });
 $('#plPanel').addEventListener('change', async e => {
   const inp = e.target; if (!inp.dataset?.f) return;
-  if (inp.tagName === 'SELECT') { planMutate(() => planFeldSchreiben(inp)); return; }
+  if (inp.tagName === 'SELECT' || inp.type === 'checkbox') { planMutate(() => planFeldSchreiben(inp)); return; }
+  if (/\.link$/.test(inp.dataset.f)) { planPanel(); return; }
   if (inp.dataset.f === 'p.planname' && planAlterName != null && planAlterName !== P.plan.plan.planname) await planUmbenennen(planAlterName, P.plan.plan.planname);
 });
 /* Planname geändert → zugehörige Blätter mitziehen */
@@ -3499,6 +3531,7 @@ $('#plPanel').addEventListener('click', e => {
   const b = e.target.closest('[data-pp]'); if (!b) return;
   const a = b.dataset.pp, i = +b.dataset.i, la = planLA(P.sel);
   if (a === 'zurueck') { P.sel = 'kopf'; return planRender(); }
+  if (a === 'raster') return planKompetenzen();
   if (!la) return;
   if (a === 'auftragNeu') { planMutate(() => la.auftraege.push({ operator: '', text: '', sozialform: null })); $$('#plPanel .pp-op').at(-1)?.focus(); return; }
   if (a === 'auftragWeg') return planMutate(() => la.auftraege.splice(i, 1));
@@ -3633,6 +3666,7 @@ function planAlsHelpPlan(doc) {
     })),
   };
   const { fehler, hinweise } = planPruefen(out);
+  if (p.kompetenzcodes.length) hinweise.push(`Kompetenzcodes (${p.kompetenzcodes.join(', ')}) nimmt das Importformat nicht mit – bitte in der HeLP-App setzen`);
   if (doc.lernaufgaben.some(la => la.ressourcen.some(r => r.link))) hinweise.push('Links bei Ressourcen kennt die HeLP-App nicht – sie werden weggelassen');
   if (!p.zeitraum) hinweise.push('Zeitraum fehlt (z. B. 11.1)');
   if (!p.schuljahr) hinweise.push('Schuljahr fehlt (z. B. 2026/27)');
@@ -3665,7 +3699,7 @@ function planImportDialog(vorText = '') {
       if (!geprueft || geprueft.fehler.length) return false;
       const doc = normPlan(geprueft.raw); doc.status = 'Entwurf';
       planOeffnenDoc(doc, aktuellerStapel());
-      planHinweis('Bitte jetzt die Kompetenzcodes gemäß Handlungskompetenzraster setzen.');
+      planHinweis('Bitte jetzt die Kompetenzcodes gemäß Handlungskompetenzraster setzen.', ['▦ Raster öffnen', planKompetenzen]);
       toast(`Plan „${doc.plan.planname}“ als Entwurf importiert – ${doc.lernaufgaben.length} Lernaufgaben.`);
     }]]);
   $('.modal', bg).classList.add('breit');
@@ -3704,9 +3738,10 @@ function planImportDialog(vorText = '') {
   if (vorText) { ta.value = vorText; pruefen(); }
   setTimeout(() => ta.focus(), 50);
 }
-function planHinweis(txt) {
+function planHinweis(txt, knopf) {
   $('.pl-hinweis')?.remove();
   const d = document.createElement('div'); d.className = 'pl-hinweis'; d.textContent = txt;
+  if (knopf) { const b = document.createElement('button'); b.className = 'btn klein'; b.textContent = knopf[0]; b.onclick = () => { d.remove(); knopf[1](); }; d.appendChild(b); }
   $('#planAnsicht').appendChild(d); setTimeout(() => d.remove(), 8000);
 }
 
@@ -3727,7 +3762,7 @@ function planExportDialog() {
   const { json, probleme } = planAlsHelpPlan(P.plan), txt = JSON.stringify(json, null, 2);
   const bg = modal('Plan exportieren', `
     <div class="opt" style="cursor:default"><div style="flex:1"><b>Als Plan-Datei (.helpplan)</b><span>Alles, was du hier eingetragen hast – zum Weitergeben an Kolleg:innen oder als Sicherung. Öffnen mit „Datei öffnen“.</span></div><button class="btn" id="peDatei">Speichern</button></div>
-    <div class="opt" style="cursor:default;display:block"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><b>Für die HeLP-App (help-plan/1)</b><span>Streng nach dem Importformat der HeLP-App. Kompetenzcodes bleiben leer, Links werden weggelassen.</span></div></div>
+    <div class="opt" style="cursor:default;display:block"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><b>Für die HeLP-App (help-plan/1)</b><span>Streng nach dem Importformat der HeLP-App. Kompetenzcodes bleiben leer (so verlangt es das Format), Links und QR-Codes werden weggelassen.</span></div></div>
       ${probleme.length ? `<div class="pe-warn"><b>⚠ Das nimmt die HeLP-App so noch nicht an:</b><ul>${probleme.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Du kannst trotzdem exportieren und es in der App korrigieren.</div>` : '<div class="pe-ok">✔ Passt zum Importformat der HeLP-App.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="peKopie">JSON kopieren</button><button class="btn" id="peJson">Als .json speichern</button></div></div>`,
     [['Schließen', '', null]]);
@@ -3768,6 +3803,41 @@ function planTaste(e) {
   if (e.key === 'Escape') { P.sel = null; planRender(); }
 }
 
+
+/* ---------------------------------------------------------------- Handlungskompetenzraster */
+const KOMPETENZEN = {
+  F: { name: 'Fach', farbe: '#2F6DB0', hell: '#E8F0FA', zeilen: ['Wissen', 'Verstehen', 'Anwenden', 'Reflektieren'], t: ['Kenntnis der Fachtermini', 'Kenntnis der fachspezifischen Methoden', 'Kenntnis der Theorien/Themen', 'Verständnis fachspezifischer Fragestellungen', 'Fähigkeit, fachbezogenes Wissen zu verknüpfen', 'Fähigkeit, fachbezogenes Wissen zu vertiefen', 'Fähigkeit, fachbezogenes Wissen kritisch zu prüfen', 'Fähigkeit, fachbezogenes Wissen anzuwenden', 'Fähigkeit, berufstypische Aufgaben zu bewältigen', 'Fähigkeit, fachspezifische Aufgaben zielgerecht zu lösen', 'Sachgemäße Anwendung fachspezifischer Methoden', 'Fähigkeit, fachspezifische Zusammenhänge erkennen zu können', 'Fähigkeit, fachsystematisch zu agieren', 'Fähigkeit, einen Transfer auf neue Situationen leisten zu können', 'Fähigkeit, sich unter Zuhilfenahme von Fachtermini auszudrücken', 'Sicherheit im Wissensstand, um motiviert und kreativ agieren zu können'] },
+  M: { name: 'Methoden', farbe: '#4A9A44', hell: '#EAF4E8', zeilen: ['Wissen', 'Verstehen', 'Anwenden', 'Reflektieren'], t: ['Suchstrategien kennen', 'Relevante Quellen identifizieren und zusammenführen', 'Informationen analysieren und kritisch bewerten', 'Informationen zusammenfassen und strukturiert aufbewahren', 'Digitale Kommunikationsmöglichkeiten zielgerichtet auswählen', 'Digitale Werkzeuge für die Zusammenarbeit nutzen', 'Medienerfahrungen weitergeben', 'Rechtliche Vorgaben beachten (Urheberrechte …)', 'Vorhandene digitale Produkte weiterverarbeiten und in bestehendes Wissen integrieren', 'Ein Handlungsprodukt planen und in verschiedenen Formaten gestalten, präsentieren oder teilen', 'Risiken und Gefahren in digitalen Umgebungen berücksichtigen', 'Eigene Defizite ermitteln und nach Lösungen suchen', 'Methoden/Werkzeuge bedarfsgerecht einsetzen', 'Digitale Umgebungen und Werkzeuge bedarfsgerecht anpassen', 'Eigenes Medienhandeln kritisch reflektieren', 'Persönliches System von digitalen Lernressourcen selbst organisieren'] },
+  P: { name: 'Personal', farbe: '#C4961A', hell: '#FCF3E3', zeilen: ['Stufe 1', 'Stufe 2', 'Stufe 3', 'Stufe 4'], t: ['Sich auf veränderte Bedingungen einlassen können', 'Souveränes und überzeugendes Auftreten', 'Mit Druck, Störungen etc. konstruktiv umgehen', 'Eigenständige Meinungen vertreten und plausibel argumentieren', 'Den Lernprozess durch das eigene Handeln entscheidend mitgestalten', 'Den eigenen Entscheidungsspielraum kennen und Lösungen finden', 'In der Lage sein, eigene Ziele und Handlungen kritisch zu hinterfragen', 'Konstruktive Kritik als Chance zur eigenen Weiterentwicklung begreifen', 'Fähigkeit, sich im Team orientieren und zielgerecht einbringen zu können', 'Gewohntes Denken und Handeln an veränderte Situationen anpassen', 'Experimentierfreude und Bereitschaft, neue Wege zu gehen', 'Bereitschaft, Aufgaben freiwillig und motiviert/engagiert zu übernehmen', 'Planung von eigenen Lernvorgängen unter Berücksichtigung individueller Ressourcen', 'Gewissenhaftes, gründliches und verlässliches Arbeiten (geordnete Arbeitsunterlagen etc.)', 'Anspruchsvolle und erreichbare Ziele setzen und geeignete Realisierungsschritte entwickeln', 'Folgen individueller Entscheidungen abschätzen und ein selbständiges Urteil bilden'] },
+  S: { name: 'Sozial', farbe: '#C9594D', hell: '#FBE9E7', zeilen: ['Stufe 1', 'Stufe 2', 'Stufe 3', 'Stufe 4'], t: ['Interesse an anderen Menschen und ihren Themen/Situationen zeigen', 'Andere durch die eigene Leistungsbereitschaft von etwas begeistern können', 'Interkulturelle Kompetenz dem Handeln zugrunde legen (anderen Kulturen mit Wertschätzung begegnen)', 'Kontakte herstellen und Gespräche anstoßen können', 'Mit verschiedenen Sichtweisen konstruktiv umgehen und lösungsorientiert arbeiten', 'Kritik konstruktiv und wertschätzend formulieren können', 'Fair und kollegial im Team Ziele definieren können und sich für die Zielerreichung einsetzen', 'Unterstützung anderer annehmen und anbieten', 'Verschiedenheit als Chance für die eigene Entwicklung sehen', 'Diplomatischer Umgang mit Gesprächspartnern', 'Regeln und Absprachen einhalten', 'Gesprächspartnern Wertschätzung und Achtung vermitteln', 'Verantwortung für Teamprozesse und -ergebnisse übernehmen', 'Mit Problemen anderer angemessen umgehen', 'Situationsangemessen kommunizieren', 'Eigene Bedürfnisse zurückstellen können'] },
+};
+const KOMP_MAX = 8;
+const kompInfo = c => { const m = /^([FMPS])(\d{1,2})$/.exec(c || ''); const k = m && KOMPETENZEN[m[1]]; return k && +m[2] >= 1 && +m[2] <= 16 ? { k, n: +m[2], text: k.t[+m[2] - 1] } : null; };
+const kompSort = l => [...new Set(l.filter(kompInfo))].sort((a, b) => 'FMPS'.indexOf(a[0]) - 'FMPS'.indexOf(b[0]) || +a.slice(1) - +b.slice(1));
+const kompChips = l => l.map(c => { const i = kompInfo(c); return `<span class="kc" style="--c:${i.k.farbe}" title="${esc(c + ' – ' + i.text)}">${c}</span>`; }).join('');
+function kompetenzDialog(start, ok) {
+  let wahl = new Set(kompSort(start || []));
+  const block = key => {
+    const k = KOMPETENZEN[key];
+    return `<div class="hk-block" style="--c:${k.farbe};--h:${k.hell}"><div class="hk-kopf">${k.name.toUpperCase()}</div><div class="hk-gitter">${k.zeilen.map((z, r) => `<div class="hk-zeile">${z}</div>${[0, 1, 2, 3].map(sp => { const n = r * 4 + sp + 1, c = key + n; return `<button class="hk-zelle" data-kc="${c}" title="${esc(k.t[n - 1])}"><b>${c}</b><span>${esc(k.t[n - 1])}</span></button>`; }).join('')}`).join('')}</div></div>`;
+  };
+  const bg = modal('Handlungskompetenzraster', `<div class="hk-leiste"><span id="hkWahl"></span><span id="hkZahl"></span></div><div class="hk">${['F', 'M', 'P', 'S'].map(block).join('')}</div>`,
+    [['Abbrechen', '', null], ['Übernehmen', 'prim', () => ok(kompSort([...wahl]))]]);
+  $('.modal', bg).classList.add('raster');
+  const zeigen = () => {
+    $$('.hk-zelle', bg).forEach(z => z.classList.toggle('on', wahl.has(z.dataset.kc)));
+    $('#hkWahl', bg).innerHTML = wahl.size ? kompSort([...wahl]).join(' · ') : '<i>Noch keine Kompetenz gewählt – bis zu 8 anklicken</i>';
+    $('#hkZahl', bg).textContent = `${wahl.size} / ${KOMP_MAX}`;
+  };
+  $('.hk', bg).addEventListener('click', e => {
+    const z = e.target.closest('[data-kc]'); if (!z) return;
+    const c = z.dataset.kc;
+    if (wahl.has(c)) wahl.delete(c); else if (wahl.size >= KOMP_MAX) return toast(`Höchstens ${KOMP_MAX} Kompetenzen je Plan.`); else wahl.add(c);
+    zeigen();
+  });
+  zeigen();
+}
+function planKompetenzen() { kompetenzDialog(P.plan.plan.kompetenzcodes, l => planMutate(() => { P.plan.plan.kompetenzcodes = l; })); }
 const PLAN_PROMPT_BEGRIFFE = "HeLP-PLAN ERSTELLEN – BEGRIFFE UND REGELN FÜR DIE KI\n\nIch erstelle mit dir einen HeLP-Plan für meinen Unterricht. Verwende im gesamten Chat ausschließlich die folgenden Begriffe und halte dich an die Aufbauregeln. Bestätige kurz, dass du sie verstanden hast, und frag mich dann nach Fach, Kurs, Thema und vorhandenem Material.\n\n\n══════════ WAS HeLP IST ══════════\n\nHeLP („Helfer für eigenverantwortliche Lernplanung“) ist ein Konzept für selbstgesteuertes, kompetenzorientiertes Lernen. Die Lernenden arbeiten eigenständig an Lernaufgaben eines HeLP-Plans. Jede Lernaufgabe endet mit einem Lernprodukt, das in einer Konsolidierungsphase gemeinsam reflektiert und danach überarbeitet wird.\n\nAblauf jeder Lernaufgabe: (Input) → Erarbeitung → Konsolidierung → Überarbeitung\n\n\n══════════ BEGRIFFE ══════════\n\nHeLP-Plan\n  Lernplan für eine Unterrichtsreihe. Besteht aus Plankopf, Lernsituation und Lernaufgaben.\n\nPlankopf\n  Planname · Fach · Kurs · Zeitraum · Schuljahr\n  - Fach: BWL · Päda · Ethik · Psychologie · Mathe · Englisch · SAP4Schools · Gesu · Reli · Fachübergreifend · Auswahl 11\n  - Kurs: Kurzform, z. B. HBF, BG 12\n  - Zeitraum: Jahrgang.Halbjahr, z. B. 11.1\n  - Schuljahr: z. B. 2026/27\n\nLernsituation (übergeordnet)\n  Ein Fließtext am Anfang des Plans: Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass. Endet mit der Frage, an der der ganze Plan hängt.\n\nLernaufgabe (LA)\n  Eine Einheit des Plans mit Nummer, Titel, Arbeitsaufträgen, Sozialform, Ressourcen und Arbeitszeit.\n  - Pflichtaufgabe (Basis): LA 1, 2, 3 …\n  - Vertiefung 1 / Vertiefung 2: optionale Zusatzaufgaben, nummeriert 1.1, 1.2 …\n\nArbeitsauftrag\n  Ein einzelner Auftrag innerhalb einer Lernaufgabe. Beginnt IMMER mit einem Operator.\n\nOperator\n  Handlungsverb am Satzanfang, z. B. Nenne, Beschreibe, Fasse zusammen, Erläutere, Ordne zu, Berechne, Vergleiche, Begründe, Beurteile, Entscheide, Entwickle.\n\nSozialform\n  Genau ein Wert je Lernaufgabe: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum\n  Weicht ein einzelner Auftrag ab, steht das in Klammern hinter dem Auftrag.\n\nInput\n  Kurze Plenumsphase durch die Lehrkraft vor der Erarbeitung. Nur wo nötig.\n\nErarbeitung\n  Selbstständige Bearbeitung der Arbeitsaufträge.\n\nLernprodukt\n  Das, was die Lernenden abgeben (Tabelle, Text, Berechnung, Entscheidungsvorlage …).\n\nKonsolidierung / Konsolidierungsfrage\n  Gemeinsame Reflexion eines Lernprodukts. Die Konsolidierungsfrage zielt auf das WARUM hinter dem Produkt, nicht auf das Ergebnis.\n\nProfi-Variante\n  Differenzierung innerhalb einer Lernaufgabe, z. B. „Bearbeite Auftrag 3 zuerst ohne den Infotext.“\n\nRessourcen\n  Nur diese Typen: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche\n  Mit Name und Ort, Standardort: Teams Ordner.\n\nArbeitszeit\n  In Minuten, Schreibweise:\n  45/20 = Erarbeitung / Konsolidierung\n  15/55/25 = Input / Erarbeitung / Konsolidierung\n\nKompetenzcodes\n  NICHT von der KI festlegen. Sie werden nach dem Import in der App manuell gemäß Handlungskompetenzraster gesetzt.\n\n\n══════════ AUFBAUREGELN ══════════\n\n1. Ein durchgehender Fall über den ganzen Plan. Kein Themenhopping.\n2. Die letzte Pflichtaufgabe schließt den Fall mit einer Entscheidung ab.\n3. Titel sind Fragen mit Spannung aus Sicht des Falls – keine Themenüberschriften.\n   Gut: „Der Chef ist eine Woche im Urlaub – ist das Angebot dann noch gültig?“\n   Nicht: „Die Gültigkeit von Angeboten“\n4. Der Plan braucht einen Dreh: Ein Fehler oder eine Entscheidung in einer frühen Aufgabe wirkt sich in einer späteren aus.\n5. Ein Infotext nimmt nie die Struktur des Lernprodukts vorweg. Verlangt die Aufgabe eine Tabelle, enthält der Infotext keine. Möglichkeiten: andere Darstellungsform, anderes Beispiel oder bewusste Lücke.\n6. Plangröße: ca. 6 Pflichtaufgaben ≈ 11 Unterrichtsstunden.\n\n\n══════════ DARSTELLUNG IM CHAT ══════════\n\nZeig den Plan als Tabelle mit fünf Spalten:\nLernaufgabe | Beschreibung | Sozialform | Ressourcen | Arbeitszeit\n\nDarunter eine Tabelle mit den Konsolidierungsfragen je Lernaufgabe.\n\n\n══════════ WAS DU NICHT TUST ══════════\n\n- Keine Kompetenzcodes vergeben.\n- Keine Paragraphen, Zahlen oder Quellen erfinden. Wenn du unsicher bist, kennzeichne es mit [prüfen].\n- Keine anderen Begriffe für die oben genannten Elemente verwenden („Station“, „Modul“, „Übung“ usw.).";
 const PLAN_PROMPT_JSON = "HeLP-PLAN → JSON FÜR DEN APP-IMPORT\n\nDu wandelst den HeLP-Plan, den wir in diesem Chat erarbeitet haben, in eine JSON-Datei für den Import in die HeLP-App um. Du erfindest dabei keine Inhalte. Was fehlt oder unklar ist, klärst du mit mir, bevor du das JSON erzeugst.\n\nArbeite in drei Phasen. Beginne sofort mit Phase 1.\n\n\n══════════ PHASE 1 – PRÜFEN ══════════\n\nLies den Plan aus diesem Chat und prüfe ihn gegen die Checkliste unten. Gib das Ergebnis als kompakte Liste aus:\n\n✔ vorhanden und gültig\n✖ fehlt oder ungültig → muss geklärt werden\n⚠ vorhanden, aber Hinweis zur HeLP-Qualität → ich entscheide\n\nSchließe die Liste immer mit diesem Hinweis ab, wörtlich:\n„ℹ Kompetenzcodes werden nicht exportiert. Setze sie nach dem Import in der App manuell gemäß Handlungskompetenzraster.“\n\nDanach direkt weiter mit Phase 2. Wenn es nichts zu klären gibt, direkt mit Phase 3.\n\nPFLICHTANGABEN ZUM PLAN\n- Planname, z. B. „L5 Beschaffung 1 – Von der Bedarfsermittlung zum Angebot“\n- Fach – nur einer dieser Werte: BWL · Päda · Ethik · Psychologie · Mathe · Englisch · SAP4Schools · Gesu · Reli · Fachübergreifend · Auswahl 11\n- Kurs – Kurzform, z. B. HBF, BG 12, HBF2\n- Zeitraum – Format Jahrgang.Halbjahr, z. B. 11.1\n- Schuljahr – Format 2026/27\n- Lernsituation – Fließtext: Unternehmen, Rolle der Lernenden, konkreter Anlass\n\nPFLICHTANGABEN JE LERNAUFGABE\n- Nummer (1, 2, 3 … ; Vertiefungen 1.1, 1.2 …)\n- Titel\n- Sozialform – genau EIN Wert: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum\n- mindestens ein Arbeitsauftrag\n- jeder Auftrag beginnt mit einem Operator (Fasse, Erläutere, Berechne, Ordne, Begründe …)\n- Ressourcen – Typ nur: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche\n- Arbeitszeit in Minuten: Erarbeitung und Konsolidierung, ggf. Input\n\nHeLP-QUALITÄT (nur ⚠-Hinweise, keine Blocker)\n- Ist der Titel eine Frage aus Sicht des Falls, nicht eine Themenüberschrift?\n- Zieht sich ein durchgehender Fall durch den Plan, und schließt die letzte Pflichtaufgabe ihn mit einer Entscheidung ab?\n- Zielt die Konsolidierungsfrage auf das Warum, nicht auf das Ergebnis?\n- Plangröße: mehr als ca. 8 Pflichtaufgaben?\n\n\n══════════ PHASE 2 – KLÄREN ══════════\n\nStelle mir Rückfragen zu allem, was ✖ ist, und zu jedem ⚠-Punkt.\n\nRegeln:\n- Höchstens 5 Fragen auf einmal, nummeriert, damit ich kurz antworten kann („1 ja, 2 45/20, 3 …“).\n- Mach zu jeder Frage einen konkreten Vorschlag, den ich nur bestätigen muss. Beispiel: „LA 3 hat keine Arbeitszeit. Vorschlag: 50/20 – passt das?“\n- Bei ⚠-Punkten: Formulierungsvorschlag machen, ich entscheide. Akzeptiere auch ein „bleibt so“.\n- Fehlt ein Operator, schlage einen passenden vor, statt den Satz umzuschreiben.\n- Rate nichts still. Ausnahme – das darfst du ohne Rückfrage ableiten:\n  · reihenfolge und vertiefungsstufe aus der Nummer\n  · Ort der Ressource = „Teams Ordner“, wenn nichts anderes genannt ist\n  · Aufteilung eines Beschreibungstexts in einzelne Aufträge\n  · Kompetenzcodes = immer leere Liste (werden in der App gesetzt)\n- Wiederhole Phase 2, bis alles geklärt ist.\n\n\n══════════ PHASE 3 – JSON AUSGEBEN ══════════\n\nGib ausschließlich das JSON in einem einzigen Codeblock aus. Kein Text davor, kein Text danach.\n\nExakt diese Struktur:\n\n{\n  \"schema\": \"help-plan/1\",\n  \"plan\": {\n    \"planname\": \"\",\n    \"fach\": \"\",\n    \"kurs\": \"\",\n    \"zeitraum\": \"\",\n    \"schuljahr\": \"\",\n    \"lernsituation\": \"\",\n    \"kompetenzcodes\": []\n  },\n  \"lernaufgaben\": [\n    {\n      \"nummer\": \"1\",\n      \"reihenfolge\": 1,\n      \"vertiefungsstufe\": 0,\n      \"titel\": \"\",\n      \"sozialform\": \"\",\n      \"input\": null,\n      \"auftraege\": [\n        { \"operator\": \"\", \"text\": \"\", \"sozialform\": null }\n      ],\n      \"profivariante\": null,\n      \"ressourcen\": [\n        { \"typ\": \"\", \"titel\": null, \"ort\": \"Teams Ordner\" }\n      ],\n      \"arbeitszeit\": { \"input\": 0, \"erarbeitung\": 0, \"konsolidierung\": 0 },\n      \"konsolidierungsfrage\": null\n    }\n  ]\n}\n\nFeldregeln:\n- nummer: Text („1“, „1.1“). Die Nummer gehört NICHT in den titel.\n- reihenfolge: Zahl der Hauptaufgabe (LA 1.1 → 1).\n- vertiefungsstufe: 0 = Pflicht, 1 = Vertiefung 1, 2 = Vertiefung 2.\n- operator: nur das Operator-Wort, großgeschrieben, ohne Satzzeichen („Fasse“).\n- text: der Rest des Auftrags OHNE den Operator („die Argumente zusammen, die …“).\n- auftraege[].sozialform: nur füllen, wenn dieser Auftrag von der Sozialform der Lernaufgabe abweicht, sonst null.\n- input: kurzer Text, wenn es eine Inputphase im Plenum gibt, sonst null. Dann ist arbeitszeit.input > 0.\n- profivariante: nur der Text der Variante, ohne „Profi-Variante:“, sonst null.\n- ressourcen[].titel: Name des Materials, z. B. „Was im Einkauf entschieden wird“; null beim Standard-Arbeitsblatt.\n- arbeitszeit: ganze Zahlen in Minuten.\n- kompetenzcodes: immer [] – auch wenn im Chat Kompetenzen genannt wurden. Sie werden in der App gemäß Handlungskompetenzraster gesetzt.\n- konsolidierungsfrage: als Text, falls vorhanden, sonst null.\n\nTextregeln für ALLE Werte:\n- Reiner Text. Kein HTML, kein Markdown, keine Sternchen, keine Aufzählungszeichen.\n- Keine Zeilenumbrüche innerhalb eines Werts.\n- Für Anführungszeichen im Text nur deutsche „ “ verwenden, niemals \".\n- Keine Emojis – die setzt die App selbst.\n- Optionale Felder, die leer sind: null (nicht weglassen, nicht \"\").";
 
