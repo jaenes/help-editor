@@ -159,14 +159,14 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
 .folie-fuss{position:absolute;left:36mm;right:12mm;bottom:5mm;display:flex;justify-content:space-between;gap:10mm;font:9pt/1.2 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#8A8794;border-top:.25mm solid #E4E2EA;padding-top:2mm}
 .folie-fuss [data-meta]{cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .folie-text [data-meta]{cursor:text}
-.mini-quer{display:flex;padding:0}
+.blatt-papier .mini-quer,.stk-blatt .mini-quer{display:flex;padding:0}
 .mq-balken{width:8.5%;background:#EBEBEB;position:relative;flex:none}
 .mq-beamer{position:absolute;left:8%;top:4%;width:84%;color:#1F1D26}
 .mq-beamer svg{display:block;width:100%}
 .mq-text{position:absolute;bottom:14%;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:5.5px;white-space:nowrap;color:#333;max-height:70%;overflow:hidden}
 .mq-inhalt{flex:1;padding:8% 7% 0}
 .blatt-papier.quer{aspect-ratio:1.414/1;margin-top:auto}
-.mini-pdf{padding:14% 10% 0}
+.blatt-papier .mini-pdf,.stk-blatt .mini-pdf{padding:14% 10% 0}
 .pdf-ecke{position:absolute;right:0;top:0;background:#D8352A;color:#fff;font:800 8px/1 Arial,sans-serif;padding:4px 6px;border-radius:0 3px 0 5px;letter-spacing:.04em}
 .pdf-seiten{position:absolute;left:8%;bottom:6%;font-size:7px;color:#999}
 .pdf-ansicht{position:fixed;inset:0;z-index:50;background:rgba(25,20,40,.55);display:flex;flex-direction:column;padding:18px}
@@ -546,7 +546,7 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .stk-leer{position:absolute;inset:0;display:grid;place-items:center;color:#C9C2B6;font-size:12px}
 .abschnitt h2,.tisch-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#7D7768;margin:0 0 14px}
 /* Mini-Arbeitsblatt */
-.mini{position:absolute;inset:0;padding:9% 9% 0;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+.blatt-papier .mini,.stk-blatt .mini{position:absolute;inset:0;padding:9% 9% 0;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
 .m-kopf{display:flex;align-items:flex-end;gap:5%;height:9%}
 .m-wm{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:9px;color:#1A1A1A;white-space:nowrap}
 .m-wm i{font-style:normal;color:var(--k)}
@@ -2404,7 +2404,9 @@ function neueSeite(typ) {
   mutate(() => {
     const hat = S.doc.seiten.some(p => p.typ === typ);
     const p = { id: uid(), typ, kopf: istQuer() ? 'keiner' : hat ? 'schmal' : 'voll', elemente: [] };
-    const i = typ === 'loesung' ? S.doc.seiten.length - 1 : Math.max(S.doc.seiten.findLastIndex(q => q.typ === 'material'), S.doc.seiten.findIndex(q => q.id === S.cur));
+    const ci = S.doc.seiten.findIndex(q => q.id === S.cur);
+    // Material hinter die aktuelle Materialseite, sonst hinter die letzte – nie hinter die Lösungen
+    const i = typ === 'loesung' ? S.doc.seiten.length - 1 : S.doc.seiten[ci]?.typ === 'material' ? ci : S.doc.seiten.findLastIndex(q => q.typ === 'material');
     S.doc.seiten.splice(i + 1, 0, p); S.cur = p.id;
   });
   $(`#pages .page-wrap[data-pid="${S.cur}"]`)?.scrollIntoView({ behavior: 'smooth' });
