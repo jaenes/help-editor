@@ -39,6 +39,7 @@ Ein HeLP-Plan ist die tabellarische Übersicht einer Einheit: Plankopf (Planname
 - **Plan aus KI einfügen:** JSON im Format `help-plan/1` einfügen → **Prüfen** → **Importieren**. Der Plan wird immer als *Entwurf* angelegt; Kompetenzcodes vergibt die KI nie – die setzt du danach selbst aus dem Raster.
   - Claude: Skill `help-plan-json` (Download im Import-Dialog) installieren.
   - ChatGPT/Gemini: im Import-Dialog „Begriffe & Regeln kopieren“ als erste Nachricht einfügen, am Ende „JSON-Prompt kopieren“.
+- **Formatierter Text:** Lernsituation, Input, Aufträge, Profi-Variante und Konsolidierungsfrage können fett, kursiv, unterstrichen, mit Aufzählungen und Links gestaltet werden (Leiste über dem Feld oder ⌘B/⌘I/⌘U). Text aus Word oder Teams lässt sich einfügen – nur diese Formatierungen werden übernommen. Für die HeLP-App (`help-plan/1`) wird reiner Text exportiert.
 - **Kompetenzcodes:** Im Plankopf „▦ Handlungskompetenzraster öffnen“ und bis zu 8 Kompetenzen anklicken (Fach, Methoden, Personal, Sozial). Sie stehen im Plankopf und im Ausdruck. Nach einem KI-Import kommt der Knopf direkt im gelben Hinweis.
 - **Links als QR-Code:** Bei einer Ressource einen Link eintragen und „Link als QR-Code im Plan zeigen“ anhaken – bei YouTube/Vimeo mit Video-Symbol.
 - **Arbeitsblatt erstellen:** bei einer Ressource vom Typ *Arbeitsblatt* – Plan, LA-Nummer, Fach und die Lernaufgabe als Frage im Antwortfeld sind schon eingetragen. Im Arbeitsblatt führt **📋 Plan** oben zurück zum Plan.

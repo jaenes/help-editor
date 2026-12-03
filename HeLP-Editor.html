@@ -641,6 +641,18 @@ html.beta .beta-banner{display:flex}
 .pp-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ui-muted)}
 .pp-check input{width:auto}
 /* ---------------------------------------------------------------- HeLP-Plan */
+.pp-rleiste{display:flex;gap:2px;margin-bottom:-1px;position:relative;z-index:1}
+.pp-rleiste button{border:1px solid var(--ui-line);border-bottom:0;background:#F7F6FA;border-radius:6px 6px 0 0;min-width:26px;height:22px;font-size:12px;cursor:pointer;padding:0 5px}
+.pp-rleiste button:hover{background:#fff;color:var(--ui-pink)}
+.pp-rich{border:1px solid var(--ui-line);border-radius:0 7px 7px 7px;padding:6px 8px;font-size:13px;line-height:1.45;min-height:2.9em;background:#fff;outline:none;overflow-wrap:break-word}
+.pp-rich.gross{min-height:12em;max-height:26em;overflow:auto}
+.pp-rich:focus{border-color:var(--ui-sel);box-shadow:0 0 0 2px rgba(76,110,245,.15)}
+.pp-rich:empty::before{content:attr(data-ph);color:#aaa}
+.pp-rich p,.pl-box p,.pl-tab td p{margin:0 0 .5em}
+.pp-rich p:last-child,.pl-box p:last-child,.pl-tab td p:last-child{margin-bottom:0}
+.pp-rich ul,.pp-rich ol,.pl-box ul,.pl-box ol,.pl-tab td ul,.pl-tab td ol{margin:.2em 0;padding-left:1.4em}
+.pp-auftrag .f{margin-bottom:0}
+.pp-auftrag .f>span:empty{display:none}
 #planAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 .pl-top{height:54px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border-bottom:1px solid var(--ui-line)}
 .pl-top .pl-titel{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:14px}
@@ -3295,6 +3307,33 @@ const PLAN_ZEIT_HINWEIS = 'Arbeitszeit: 45/20 = Erarbeitung/Konsolidierung · 15
 const P = { plan: null, sel: null, undo: [], redo: [], stapel: undefined, saveT: null };
 S.plaene = [];
 
+
+/* Rich Text in Plänen: erlaubt fett, kursiv, unterstrichen, Listen, Absätze, Links. inline = Absätze werden zu Zeilenumbrüchen */
+function richSauber(html, inline = false) {
+  const t = document.createElement('template'); t.innerHTML = String(html ?? '');
+  const TAG = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'p', UL: 'ul', OL: 'ol', LI: 'li', A: 'a' };
+  const raus = n => [...n.childNodes].map(k => {
+    if (k.nodeType === 3) return esc(k.textContent);
+    if (k.nodeType !== 1) return '';
+    if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|META|LINK|TITLE)$/.test(k.tagName)) return '';
+    const innen = raus(k);
+    let tag = TAG[k.tagName];
+    if (!tag && k.tagName === 'SPAN') { const st = k.getAttribute('style') || ''; if (/font-weight:\s*(bold|[6-9]00)/.test(st)) tag = 'b'; else if (/font-style:\s*italic/.test(st)) tag = 'i'; }
+    if (!tag) return innen;
+    if (tag === 'br') return '<br>';
+    if (tag === 'p') return innen.replace(/(<br>)+$/, '') ? (inline ? innen + '<br>' : `<p>${innen}</p>`) : (inline ? '<br>' : '');
+    if (tag === 'a') { const h = k.getAttribute('href') || ''; return /^(https?:|mailto:)/i.test(h) ? `<a href="${esc(h)}" target="_blank" rel="noopener">${innen}</a>` : innen; }
+    return innen ? `<${tag}>${innen}</${tag}>` : '';
+  }).join('');
+  return raus(t.content).replace(/^(<br>)+|(<br>)+$/g, '').replace(/(<br>){3,}/g, '<br><br>');
+}
+function richText(html) {
+  const t = document.createElement('template');
+  t.innerHTML = String(html ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li)>/gi, '\n</$1>').replace(/<li>/gi, '<li>– ');
+  return t.content.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+}
+const textAlsRich = v => v == null ? null : esc(String(v)).replace(/\r?\n/g, '<br>');
+const richLeer = h => !richText(h);
 const planOffen = () => !$('#planAnsicht').classList.contains('hidden');
 function schuljahrJetzt() { const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return `${y}/${String((y + 1) % 100).padStart(2, '0')}`; }
 const nullWenn = v => (v == null || String(v).trim() === '') ? null : v;
@@ -3304,22 +3343,24 @@ function neueLA(r, stufe = 0) {
 /* Ein Plan aus .helpplan oder help-plan/1 → Editor-Struktur */
 function normPlan(raw = {}) {
   const p = raw.plan || {}, zahl = (v, d) => Number.isFinite(+v) && v !== '' && v != null ? Math.max(0, Math.round(+v)) : d;
+  const rich = raw.format === 'helpplan' && raw.version >= 2;
+  const rt = (v, inline = true) => { if (v == null || v === '') return null; const h = rich ? richSauber(v, inline) : textAlsRich(v); return richLeer(h) ? null : h; };
   const doc = {
-    format: 'helpplan', version: 1, id: raw.format === 'helpplan' && raw.id ? raw.id : uid(),
+    format: 'helpplan', version: 2, id: raw.format === 'helpplan' && raw.id ? raw.id : uid(),
     status: raw.status || 'Entwurf',
-    plan: { planname: p.planname || '', fach: p.fach || '', kurs: p.kurs || '', zeitraum: p.zeitraum || '', schuljahr: p.schuljahr || '', lernsituation: p.lernsituation || '', kompetenzcodes: raw.format === 'helpplan' && Array.isArray(p.kompetenzcodes) ? kompSort(p.kompetenzcodes) : [] },
+    plan: { planname: p.planname || '', fach: p.fach || '', kurs: p.kurs || '', zeitraum: p.zeitraum || '', schuljahr: p.schuljahr || '', lernsituation: rt(p.lernsituation, false) || '', kompetenzcodes: raw.format === 'helpplan' && Array.isArray(p.kompetenzcodes) ? kompSort(p.kompetenzcodes) : [] },
     lernaufgaben: (raw.lernaufgaben || []).map(la => ({
       id: la.id || uid(),
       reihenfolge: zahl(la.reihenfolge, 1) || 1,
       vertiefungsstufe: Math.min(2, zahl(la.vertiefungsstufe, 0)),
       titel: String(la.titel || '').replace(/^\s*\d+(\.\d+)?\.?\s+/, ''),
       sozialform: la.sozialform || 'frei',
-      input: nullWenn(la.input),
-      auftraege: (la.auftraege || []).map(a => ({ operator: a.operator || '', text: a.text || '', sozialform: nullWenn(a.sozialform) })),
-      profivariante: nullWenn(la.profivariante),
+      input: rt(la.input),
+      auftraege: (la.auftraege || []).map(a => ({ operator: a.operator || '', text: rt(a.text) || '', sozialform: nullWenn(a.sozialform) })),
+      profivariante: rt(la.profivariante),
       ressourcen: (la.ressourcen || []).map(r => ({ typ: r.typ || 'Arbeitsblatt', titel: nullWenn(r.titel), ort: nullWenn(r.ort), ...(r.link ? { link: r.link } : {}), ...(r.link && r.qr ? { qr: true } : {}), ...(r.blatt ? { blatt: r.blatt } : {}) })),
       arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0) },
-      konsolidierungsfrage: nullWenn(la.konsolidierungsfrage),
+      konsolidierungsfrage: rt(la.konsolidierungsfrage),
     })),
   };
   planSortieren(doc);
@@ -3339,10 +3380,10 @@ const laNummer = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertief
 const laKurz = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertiefungsstufe}` : `${la.reihenfolge}`;
 function laBeschreibung(la) {
   const teile = [];
-  if (la.input) teile.push(`🖊 INPUT: ${esc(la.input)}<br><br>`);
-  teile.push(la.auftraege.filter(a => a.operator || a.text).map(a => `<b>${esc(a.operator)}</b> ${esc(a.text)}${a.sozialform ? ` (${esc(a.sozialform)})` : ''}`).join('<br><br>'));
-  if (la.profivariante) teile.push(`<br><br><i>Profi-Variante: ${esc(la.profivariante)}</i>`);
-  return teile.join('');
+  if (la.input) teile.push(`🖊 INPUT: ${la.input}<br><br>`);
+  teile.push(la.auftraege.filter(a => a.operator || !richLeer(a.text)).map(a => `<b>${esc(a.operator)}</b> ${a.text}${a.sozialform ? ` (${esc(a.sozialform)})` : ''}`).join('<br><br>'));
+  if (la.profivariante) teile.push(`<br><br><i>Profi-Variante: ${la.profivariante}</i>`);
+  return teile.join('').replace(/(<\/[uo]l>)<br>/g, '$1');
 }
 function laRessourcen(la, mitLinks = true) {
   return la.ressourcen.map(r => {
@@ -3366,13 +3407,13 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
   return `<div class="pl-kopf${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf">
       <div class="pl-meta">${[['Planname', p.planname], ['Fach', p.fach], ['Kurs', p.kurs], ['Zeitraum', p.zeitraum], ['Schuljahr', p.schuljahr]].map(([l, v]) => `<div><b>${l}:</b> ${esc(v) || (bearbeiten ? '<span class="pl-leer">…</span>' : '')}</div>`).join('')}${p.kompetenzcodes.length ? `<div><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
       <div class="pl-logo">${LOGO ? `<img src="${LOGO}" alt="HeLP">` : '<b>HeLP</b>'}</div></div>
-    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box">${esc(p.lernsituation).replace(/\n/g, '<br>') || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
+    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
     <table class="pl-tab"><colgroup><col style="width:20%"><col style="width:35%"><col style="width:10%"><col style="width:27%"><col style="width:8%"></colgroup>
       <thead><tr><th>Lernaufgabe</th><th>Beschreibung</th><th>Sozialform</th><th>Ressourcen</th><th>Arbeitszeit</th></tr></thead>
       <tbody>${zeilen}${leer}</tbody></table>
     ${bearbeiten ? '<div class="pl-plus nodruck"><button class="btn" data-pl-neu>+ Lernaufgabe</button></div>' : ''}
     <div class="pl-zeit">${PLAN_ZEIT_HINWEIS}</div>
-    ${kfr.length && bearbeiten ? `<div class="pl-kfr nodruck"><div class="pl-h">Konsolidierungsfragen <span>(nur im Editor, nicht im Ausdruck)</span></div><table class="pl-tab"><tbody>${kfr.map(l => `<tr data-la="${l.id}"><td style="width:12%"><b>${laNummer(l)}</b></td><td>${esc(l.konsolidierungsfrage)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    ${kfr.length && bearbeiten ? `<div class="pl-kfr nodruck"><div class="pl-h">Konsolidierungsfragen <span>(nur im Editor, nicht im Ausdruck)</span></div><table class="pl-tab"><tbody>${kfr.map(l => `<tr data-la="${l.id}"><td style="width:12%"><b>${laNummer(l)}</b></td><td>${l.konsolidierungsfrage}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 
 /* ---------------------------------------------------------------- Öffnen, Speichern, Rückgängig */
@@ -3406,13 +3447,13 @@ function planSpeichern(sofort) {
   }, sofort ? 0 : 600);
 }
 function planMutate(fn, { panel = true } = {}) {
-  P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = [];
+  P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = []; planFeldAktiv = null;
   fn(); planRender({ panel }); planSpeichern();
 }
 function planUndo(zurueck = true) {
   const von = zurueck ? P.undo : P.redo, nach = zurueck ? P.redo : P.undo;
   if (!von.length) return;
-  nach.push(JSON.stringify(P.plan)); P.plan = JSON.parse(von.pop());
+  nach.push(JSON.stringify(P.plan)); P.plan = JSON.parse(von.pop()); planFeldAktiv = null;
   if (P.sel && P.sel !== 'kopf' && !P.plan.lernaufgaben.some(l => l.id === P.sel)) P.sel = null;
   planRender(); planSpeichern();
 }
@@ -3436,6 +3477,7 @@ function planBlaetter() {
 function planPanel() {
   const box = $('#plPanel'), la = planLA(P.sel);
   const f = (k, label, wert, { typ = 'text', ph = '', liste = '', zeilen = 0, hilfe = '' } = {}) => `<label class="f"><span>${label}</span>${zeilen ? `<textarea data-f="${k}" rows="${zeilen}" placeholder="${esc(ph)}">${esc(wert ?? '')}</textarea>` : `<input type="${typ}" data-f="${k}" value="${esc(wert ?? '')}" placeholder="${esc(ph)}"${liste ? ` list="${liste}"` : ''}>`}${hilfe ? `<small>${hilfe}</small>` : ''}</label>`;
+  const rich = (k, label, wert, { ph = '', gross = false, inline = true } = {}) => `<div class="f"><span>${label}</span><div class="pp-rleiste">${[['bold', '<b>F</b>', 'Fett (⌘B)'], ['italic', '<i>K</i>', 'Kursiv (⌘I)'], ['underline', '<u>U</u>', 'Unterstrichen (⌘U)'], ['insertUnorderedList', '•', 'Aufzählung'], ['insertOrderedList', '1.', 'Nummerierung'], ['link', '🔗', 'Link einfügen'], ['removeFormat', '⌫', 'Formatierung entfernen']].map(([c, t, ti]) => `<button type="button" data-rcmd="${c}" title="${ti}">${t}</button>`).join('')}</div><div class="pp-rich${gross ? ' gross' : ''}" contenteditable="true" data-f="${k}" data-rich="${inline ? 1 : 0}" data-ph="${esc(ph)}">${wert || ''}</div></div>`;
   const sel = (k, label, wert, opts) => `<label class="f"><span>${label}</span><select data-f="${k}">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(wert ?? '') === String(v) ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select></label>`;
   if (!la) {
     const p = P.plan.plan, bl = planBlaetter();
@@ -3443,7 +3485,7 @@ function planPanel() {
       ${f('p.planname', 'Planname', p.planname, { ph: 'z. B. Produktionstheorie 1' })}
       <div class="row2">${f('p.fach', 'Fach', p.fach, { liste: 'plFaecher' })}${f('p.kurs', 'Kurs', p.kurs, { ph: 'z. B. HBF, BG 12' })}</div>
       <div class="row2">${f('p.zeitraum', 'Zeitraum', p.zeitraum, { ph: '11.1' })}${f('p.schuljahr', 'Schuljahr', p.schuljahr, { ph: '2026/27' })}</div>
-      ${f('p.lernsituation', 'Übergeordnete Lernsituation', p.lernsituation, { zeilen: 9, ph: 'Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass …' })}
+      ${rich('p.lernsituation', 'Übergeordnete Lernsituation', p.lernsituation, { gross: true, inline: false, ph: 'Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass …' })}
       ${sel('d.status', 'Status', P.plan.status, ['Entwurf', 'Fertig'])}
       <div class="h3">Kompetenzcodes</div>
       <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
@@ -3460,12 +3502,12 @@ function planPanel() {
   box.innerHTML = `<div class="pp-kopf"><span class="pp-badge" style="background:${st.farbe}">${st.k}</span><b>Lernaufgabe ${laKurz(la)}</b><span>${st.name}</span><button class="btn klein ghost" data-pp="zurueck" title="Zum Plankopf">Plankopf</button></div>
     ${f('l.titel', 'Titel (als Frage aus Sicht des Falls, ohne Nummer)', la.titel, { zeilen: 2 })}
     ${sel('l.sozialform', 'Sozialform', la.sozialform, PLAN_SOZ)}
-    ${f('l.input', 'Input im Plenum (optional)', la.input, { zeilen: 2, ph: 'Kurzer Impuls durch die Lehrkraft' })}
+    ${rich('l.input', 'Input im Plenum (optional)', la.input, { ph: 'Kurzer Impuls durch die Lehrkraft' })}
     <div class="h3">Arbeitsaufträge</div>
     ${la.auftraege.map((a, i) => `<div class="pp-auftrag"><div class="pp-zeile"><input data-f="l.auftraege.${i}.operator" value="${esc(a.operator)}" placeholder="Operator" class="pp-op" list="plOperatoren"><select data-f="l.auftraege.${i}.sozialform" title="Nur wenn dieser Auftrag von der Sozialform der Lernaufgabe abweicht"><option value="">wie LA</option>${PLAN_SOZ.map(s => `<option${a.sozialform === s ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="btn klein ghost" data-pp="auftragWeg" data-i="${i}" title="Auftrag entfernen">✕</button></div>
-      <textarea data-f="l.auftraege.${i}.text" rows="2" placeholder="Rest des Auftrags, z. B. „die drei Produktionsfaktoren mit je einem Beispiel.“">${esc(a.text)}</textarea></div>`).join('')}
+      ${rich(`l.auftraege.${i}.text`, '', a.text, { ph: 'Rest des Auftrags, z. B. „die drei Produktionsfaktoren mit je einem Beispiel.“' }).replace('<span></span>', '')}</div>`).join('')}
     <button class="btn klein" data-pp="auftragNeu">+ Auftrag</button>
-    ${f('l.profivariante', 'Profi-Variante (optional)', la.profivariante, { zeilen: 2, ph: 'z. B. Bearbeite Auftrag 2 zuerst ohne den Infotext.' })}
+    ${rich('l.profivariante', 'Profi-Variante (optional)', la.profivariante, { ph: 'z. B. Bearbeite Auftrag 2 zuerst ohne den Infotext.' })}
     <div class="h3">Ressourcen</div>
     ${la.ressourcen.map((r, i) => {
       const blatt = r.blatt && S.lib.find(x => x.id === r.blatt);
@@ -3478,7 +3520,7 @@ function planPanel() {
     <button class="btn klein" data-pp="resNeu">+ Ressource</button>
     <div class="h3">Arbeitszeit (Minuten)</div>
     <div class="row3">${f('l.arbeitszeit.input', 'Input', la.arbeitszeit.input, { typ: 'number' })}${f('l.arbeitszeit.erarbeitung', 'Erarbeitung', la.arbeitszeit.erarbeitung, { typ: 'number' })}${f('l.arbeitszeit.konsolidierung', 'Konsolidierung', la.arbeitszeit.konsolidierung, { typ: 'number' })}</div>
-    ${f('l.konsolidierungsfrage', 'Konsolidierungsfrage (zielt auf das Warum)', la.konsolidierungsfrage, { zeilen: 2 })}
+    ${rich('l.konsolidierungsfrage', 'Konsolidierungsfrage (zielt auf das Warum)', la.konsolidierungsfrage)}
     <div class="pp-akt">
       ${basis ? `<button class="btn klein" data-pp="hoch"${bi <= 0 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach oben">↑</button><button class="btn klein" data-pp="runter"${bi >= basen.length - 1 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach unten">↓</button>` : ''}
       ${basis && vert.length < 2 ? `<button class="btn klein" data-pp="vertiefung">+ Vertiefung</button>` : ''}
@@ -3493,6 +3535,7 @@ function pfadSetzen(ziel, pfad, wert) {
 }
 function planFeldWert(inp) {
   const k = inp.dataset.f, v = inp.value;
+  if (inp.isContentEditable) { const h = richSauber(inp.innerHTML, inp.dataset.rich === '1'); return !richLeer(h) ? h : (k === 'p.lernsituation' || /\.text$/.test(k) ? '' : null); }
   if (inp.type === 'checkbox') return inp.checked;
   if (inp.type === 'number') return Math.max(0, Math.round(+v || 0));
   if (/^l\.(input|profivariante|konsolidierungsfrage)$|\.(titel|ort|sozialform|link)$/.test(k) && k !== 'l.titel') return nullWenn(v);
@@ -3504,11 +3547,35 @@ function planFeldSchreiben(inp) {
   else if (k.startsWith('d.')) P.plan[k.slice(2)] = wert;
   else if (la) { pfadSetzen(la, k.slice(2), wert); const r = la.ressourcen[+k.split('.')[2]]; if (/\.link$/.test(k) && !wert) { delete r.link; delete r.qr; } if (/\.qr$/.test(k) && !wert) delete r.qr; }
 }
-let planFeldStand = null, planAlterName = null;
-$('#plPanel').addEventListener('focusin', e => { if (e.target.dataset?.f) { planFeldStand = JSON.stringify(P.plan); if (e.target.dataset.f === 'p.planname') planAlterName = P.plan.plan.planname; } });
+let planFeldStand = null, planAlterName = null, planFeldAktiv = null;
+// Rich-Text-Leiste: Befehl auf das Feld darunter anwenden, Fokus bleibt im Text
+$('#plPanel').addEventListener('mousedown', e => { if (e.target.closest('[data-rcmd]')) e.preventDefault(); });
+$('#plPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-rcmd]'); if (!b) return;
+  const feld = b.closest('.f').querySelector('.pp-rich');
+  if (document.activeElement !== feld) { feld.focus(); const r = document.createRange(); r.selectNodeContents(feld); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  const c = b.dataset.rcmd;
+  if (c === 'link') { const url = prompt('Link-Adresse (https://…)', 'https://'); if (!url || url === 'https://') return; if (getSelection().isCollapsed) document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url)}</a>`); else document.execCommand('createLink', false, url); }
+  else document.execCommand(c, false, null);
+  feld.dispatchEvent(new Event('input', { bubbles: true }));
+});
+// Einfügen aus Word, Teams, Webseiten: nur erlaubte Formatierungen übernehmen
+$('#plPanel').addEventListener('paste', e => {
+  const feld = e.target.closest?.('.pp-rich'); if (!feld) return;
+  e.preventDefault();
+  const html = e.clipboardData.getData('text/html'), txt = e.clipboardData.getData('text/plain');
+  document.execCommand('insertHTML', false, html ? richSauber(html, feld.dataset.rich === '1') : textAlsRich(txt));
+});
+// Beim Verlassen das Feld aufräumen (gleiches HTML wie gespeichert)
+$('#plPanel').addEventListener('focusout', e => {
+  const feld = e.target.closest?.('.pp-rich'); if (!feld) return;
+  const h = richSauber(feld.innerHTML, feld.dataset.rich === '1'); if (feld.innerHTML !== h) feld.innerHTML = richLeer(h) ? '' : h;
+});
+$('#plPanel').addEventListener('focusin', e => { if (e.target.dataset?.f) { planFeldAktiv = null; planFeldStand = JSON.stringify(P.plan); if (e.target.dataset.f === 'p.planname') planAlterName = P.plan.plan.planname; } });
 $('#plPanel').addEventListener('input', e => {
   const inp = e.target; if (!inp.dataset?.f || inp.tagName === 'SELECT' || inp.type === 'checkbox') return;
-  if (planFeldStand && planFeldStand === JSON.stringify(P.plan)) { P.undo.push(planFeldStand); P.redo = []; planFeldStand = null; }
+  // erster Tastendruck in einem Feld = ein Rückgängig-Schritt (P.plan ist hier noch der Stand vor der Eingabe)
+  if (planFeldAktiv !== inp) { P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = []; planFeldAktiv = inp; }
   planFeldSchreiben(inp); planRender({ panel: false }); planSpeichern();
 });
 $('#plPanel').addEventListener('change', async e => {
@@ -3654,18 +3721,21 @@ function planPruefen(raw) {
 /* Editor-Plan → help-plan/1 (streng) + Liste der Abweichungen */
 function planAlsHelpPlan(doc) {
   const flach = v => v == null ? null : String(v).replace(/\s*\n\s*/g, ' ').trim() || null;
+  const rtx = v => v == null ? null : flach(richText(v));
   const p = doc.plan;
   const out = {
     schema: 'help-plan/1',
-    plan: { planname: flach(p.planname) || '', fach: p.fach, kurs: flach(p.kurs) || '', zeitraum: p.zeitraum, schuljahr: p.schuljahr, lernsituation: flach(p.lernsituation) || '', kompetenzcodes: [] },
+    plan: { planname: flach(p.planname) || '', fach: p.fach, kurs: flach(p.kurs) || '', zeitraum: p.zeitraum, schuljahr: p.schuljahr, lernsituation: rtx(p.lernsituation) || '', kompetenzcodes: [] },
     lernaufgaben: doc.lernaufgaben.map(la => ({
       nummer: laKurz(la), reihenfolge: la.reihenfolge, vertiefungsstufe: la.vertiefungsstufe, titel: flach(la.titel) || '', sozialform: la.sozialform,
-      input: flach(la.input), auftraege: la.auftraege.filter(a => a.operator || a.text).map(a => ({ operator: (a.operator || '').trim(), text: flach(a.text) || '', sozialform: a.sozialform || null })),
-      profivariante: flach(la.profivariante), ressourcen: la.ressourcen.map(r => ({ typ: r.typ, titel: flach(r.titel), ort: flach(r.ort) || 'Teams Ordner' })),
-      arbeitszeit: { input: la.arbeitszeit.input || 0, erarbeitung: la.arbeitszeit.erarbeitung || 0, konsolidierung: la.arbeitszeit.konsolidierung || 0 }, konsolidierungsfrage: flach(la.konsolidierungsfrage),
+      input: rtx(la.input), auftraege: la.auftraege.filter(a => a.operator || !richLeer(a.text)).map(a => ({ operator: (a.operator || '').trim(), text: rtx(a.text) || '', sozialform: a.sozialform || null })),
+      profivariante: rtx(la.profivariante), ressourcen: la.ressourcen.map(r => ({ typ: r.typ, titel: flach(r.titel), ort: flach(r.ort) || 'Teams Ordner' })),
+      arbeitszeit: { input: la.arbeitszeit.input || 0, erarbeitung: la.arbeitszeit.erarbeitung || 0, konsolidierung: la.arbeitszeit.konsolidierung || 0 }, konsolidierungsfrage: rtx(la.konsolidierungsfrage),
     })),
   };
   const { fehler, hinweise } = planPruefen(out);
+  const formatiert = [p.lernsituation, ...doc.lernaufgaben.flatMap(la => [la.input, la.profivariante, la.konsolidierungsfrage, ...la.auftraege.map(a => a.text)])].some(h => /<(b|i|u|ul|ol|a|p)\b/.test(h || ''));
+  if (formatiert) hinweise.push('Formatierungen (fett, kursiv, Listen, Absätze, Links) kennt das Importformat nicht – es wird reiner Text exportiert');
   if (p.kompetenzcodes.length) hinweise.push(`Kompetenzcodes (${p.kompetenzcodes.join(', ')}) nimmt das Importformat nicht mit – bitte in der HeLP-App setzen`);
   if (doc.lernaufgaben.some(la => la.ressourcen.some(r => r.link))) hinweise.push('Links bei Ressourcen kennt die HeLP-App nicht – sie werden weggelassen');
   if (!p.zeitraum) hinweise.push('Zeitraum fehlt (z. B. 11.1)');
@@ -3794,7 +3864,7 @@ $('#btnZumPlan').onclick = zumPlan;
 $('#saPlan').onclick = () => planNeu();
 $('#saPlanKI').onclick = () => planImportDialog();
 function planTaste(e) {
-  const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), inFeld = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), inFeld = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
   if (mod && k === 'p') { e.preventDefault(); planDrucken(); return; }
   if (mod && k === 's') { e.preventDefault(); planDatei(); return; }
   if ($('.modal-bg') || inFeld) return;
