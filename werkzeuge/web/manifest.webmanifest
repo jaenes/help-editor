@@ -42,6 +42,9 @@
         ],
         "application/x-helpplan": [
           ".helpplan"
+        ],
+        "application/x-helpdesk": [
+          ".helpdesk"
         ]
       }
     }

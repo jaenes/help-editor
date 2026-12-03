@@ -31,6 +31,15 @@ Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“)
 - **Suchen:** Suchfeld über den Plänen durchsucht Titel, Plan, LA, Fach und Lernaufgabe.
 - Stapel und Zuordnung gelten für dich persönlich in diesem Browser; in den .helpblatt-Dateien stehen sie nicht.
 
+## Sicherung
+
+Blätter, Pläne, PDFs und Stapel liegen **nur im Browser dieses Geräts**. „Browserdaten löschen“, ein neuer Rechner oder eine Deinstallation mit Datenlöschung lassen sie verschwinden.
+
+- **💾 Sicherung** (oben auf dem Schreibtisch oder links unter den Stapeln): **Jetzt sichern** schreibt alles – Blätter, Pläne, PDFs, Stapel mit Farben, Vorgaben – in **eine** Datei `HeLP-Desk-Sicherung_<Datum>.helpdesk`. Am besten in OneDrive oder Teams ablegen.
+- **Wiederherstellen:** im Sicherungs-Dialog, über „Datei öffnen“ oder Datei auf den Schreibtisch ziehen. *Zusammenführen* ergänzt Fehlendes (die neuere Fassung gewinnt, nichts wird gelöscht), *Ersetzen* setzt den Schreibtisch auf den Stand der Sicherung zurück. So kommt auch alles auf einen anderen Rechner.
+- **Erinnerung:** Ist die letzte Sicherung 14 Tage her und hat sich seitdem etwas geändert, erscheint ein gelber Hinweis.
+- Beim Start bittet HeLP Desk den Browser um **dauerhaften Speicher**, damit er die Daten nicht von selbst verwirft (z. B. bei vollem Speicher). Installierte Apps bekommen ihn in der Regel automatisch.
+
 ## Präsentationsfolien und PDFs
 
 - **Präsentationsfolie:** Beim neuen Blatt als Materialart „Präsentationsfolie (quer, für Inputs)“ wählen. Die Folie ist A4 quer, links steht ein grauer Balken mit Beamer-Symbol sowie Plan und LA (Doppelklick zum Ändern). Alle Bausteine funktionieren wie auf dem Arbeitsblatt; gedruckt bzw. als PDF quer.
