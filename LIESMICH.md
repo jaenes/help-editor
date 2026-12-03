@@ -42,7 +42,7 @@ Blätter, Pläne, PDFs und Stapel liegen **nur im Browser dieses Geräts**. „B
 
 ## Präsentationsfolien und PDFs
 
-- **Präsentationsfolie:** Beim neuen Blatt als Materialart „Präsentationsfolie (quer, für Inputs)“ wählen. Die Folie ist A4 quer, links steht ein grauer Balken mit Beamer-Symbol sowie Plan und LA (Doppelklick zum Ändern). Alle Bausteine funktionieren wie auf dem Arbeitsblatt; gedruckt bzw. als PDF quer.
+- **Präsentationsfolie:** Beim neuen Blatt als Materialart „Präsentationsfolie (quer, für Inputs)“ wählen. Die Folie ist A4 quer, links steht ein grauer Balken mit Beamer-Symbol und der LA, unten eine schmale Fußzeile mit dem Plannamen und der Foliennummer (beides per Doppelklick änderbar). Weitere Folien mit „+ Folie“ über der Folie oder im Reiter „Seiten“. Alle Bausteine funktionieren wie auf dem Arbeitsblatt; gedruckt bzw. als PDF quer.
 - **PDFs:** Über „Datei öffnen“, durch Ziehen auf den Schreibtisch oder mit „+ PDF“ an einer Mappe. PDFs liegen wie Blätter auf Stapeln und in Plänen, lassen sich zuordnen, ansehen und herunterladen. Im Plan kann jede Ressource mit einer PDF verknüpft werden („📎 PDF verknüpfen …“); in der Plantabelle öffnet ein Klick darauf die PDF.
 
 ## HeLP-Pläne

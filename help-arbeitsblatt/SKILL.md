@@ -52,7 +52,7 @@ Die Lehrkraft schickt dir ein Blatt (Datei oder JSON aus „Aktuelles Blatt für
 
 | Feld | Bedeutung |
 |---|---|
-| `art` | `arbeitsblatt` (Kopf mit Antwortfeld „Beantworte die Lernaufgabe / Datum“, Akzent Magenta) · `infotext` (Akzent Petrol, kein Antwortfeld) · `klassenarbeit` (Kopf mit Name/Klasse/Datum/Punkte) · `praesentation` (Präsentationsfolie für Inputs: **A4 quer** 297 × 210 mm, links grauer Balken mit Beamer-Symbol, Plan und LA; kein Kopf, keine Fußzeile; Inhalt x 36–285 mm, y 12–198 mm; große Schrift ab 16 pt) |
+| `art` | `arbeitsblatt` (Kopf mit Antwortfeld „Beantworte die Lernaufgabe / Datum“, Akzent Magenta) · `infotext` (Akzent Petrol, kein Antwortfeld) · `klassenarbeit` (Kopf mit Name/Klasse/Datum/Punkte) · `praesentation` (Präsentationsfolie für Inputs: **A4 quer** 297 × 210 mm, links grauer Balken mit Beamer-Symbol und LA, unten schmale Fußzeile mit dem Plannamen und der Foliennummer; kein HeLP-Kopf; Inhalt x 36–285 mm, y 12–194 mm; große Schrift ab 16 pt) |
 | `fach` | Wortmarke oben links, letzter Buchstabe farbig. Kurz halten: `Mathe`, `Deutsch`, `BWL` |
 | `plan` | Text neben der Wortmarke, z. B. `HeLP-Plan 03 – Prozentrechnung` |
 | `la` | Text im Pinsel-Badge oben rechts, z. B. `LA 1`. Leer = kein Badge |

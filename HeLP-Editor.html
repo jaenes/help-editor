@@ -156,6 +156,8 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
 .folie-text{left:50%;width:auto;transform:translateX(-50%) rotate(180deg);font:300 25pt/1 'Helvetica Neue',Helvetica,Arial,sans-serif;white-space:nowrap;letter-spacing:-.01em}
 .folie-trenn{margin:5mm 0;letter-spacing:-.12em;font-weight:200}
 .folie-loes{color:#1B7F4B}
+.folie-fuss{position:absolute;left:36mm;right:12mm;bottom:5mm;display:flex;justify-content:space-between;gap:10mm;font:9pt/1.2 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#8A8794;border-top:.25mm solid #E4E2EA;padding-top:2mm}
+.folie-fuss [data-meta]{cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .folie-text [data-meta]{cursor:text}
 .mini-quer{display:flex;padding:0}
 .mq-balken{width:8.5%;background:#EBEBEB;position:relative;flex:none}
@@ -1037,7 +1039,7 @@ html.beta .beta-banner{display:flex}
 const MM = 96 / 25.4;
 const L = { left: 22, right: 198, cw: 176, bottom: 272, fussY: 276, pw: 210, ph: 297 };
 // Präsentationsfolien: A4 quer, links ein 25 mm breiter Balken mit Beamer-Symbol, Plan und LA
-const GEO = { hoch: { pw: 210, ph: 297, left: 22, right: 198, cw: 176, bottom: 272, fussY: 276 }, quer: { pw: 297, ph: 210, left: 36, right: 285, cw: 249, bottom: 198, fussY: 202 } };
+const GEO = { hoch: { pw: 210, ph: 297, left: 22, right: 198, cw: 176, bottom: 272, fussY: 276 }, quer: { pw: 297, ph: 210, left: 36, right: 285, cw: 249, bottom: 194, fussY: 198 } };
 const istQuer = (doc = S.doc) => doc?.meta?.art === 'praesentation';
 function geoSetzen(doc = S.doc) { Object.assign(L, GEO[istQuer(doc) ? 'quer' : 'hoch']); }
 const BEAMER_SVG = '<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 3v10M13 9l6 7M47 9l-6 7"/><rect x="4" y="24" width="92" height="40" rx="10"/><circle cx="30" cy="44" r="14"/><circle cx="30" cy="44" r="6"/><path d="M56 36h32M56 44h32M56 52h32"/><path d="M14 64v9h11v-9M75 64v9h11v-9"/></svg>';
@@ -1907,16 +1909,17 @@ function pageHTML(p, nr, gesamt) {
   </div></div>`;
 }
 function folieHTML(p, nr) {
-  const m = S.doc.meta, loes = p.typ === 'loesung';
+  const m = S.doc.meta, loes = p.typ === 'loesung', gesamt = S.doc.seiten.filter(q => q.typ === p.typ).length;
   return `<div class="page-wrap quer ${p.typ}${p.id === S.cur ? ' aktiv' : ''}" data-pid="${p.id}">
   <div class="page-bar"><span class="tag">${loes ? 'Lösung ' + nr : 'Folie ' + nr}<i>${loes ? 'Lösungsfolie' : 'Präsentation'}</i></span>
-    <span><button class="btn klein" data-pa="dup" title="Folie duplizieren">Duplizieren</button> ${loes ? '' : '<button class="btn klein" data-pa="loes" title="Identische Kopie dieser Folie als Lösungsfolie anlegen">→ Lösungskopie</button>'} <button class="btn klein gefahr" data-pa="del" title="Folie löschen">Löschen</button></span></div>
+    <span><button class="btn klein" data-pa="neu" title="Leere Folie dahinter einfügen">+ Folie</button> <button class="btn klein" data-pa="dup" title="Folie duplizieren">Duplizieren</button> ${loes ? '' : '<button class="btn klein" data-pa="loes" title="Identische Kopie dieser Folie als Lösungsfolie anlegen">→ Lösungskopie</button>'} <button class="btn klein gefahr" data-pa="del" title="Folie löschen">Löschen</button></span></div>
   <div class="page">
-    <div class="folie-balken" title="Doppelklick auf Plan oder LA: direkt ändern">
+    <div class="folie-balken" title="Doppelklick auf die LA: direkt ändern">
       <div class="folie-beamer">${BEAMER_SVG}</div>
-      <div class="folie-text"><span data-meta="plan">${esc(m.plan || 'HeLP-Plan')}</span><span class="folie-trenn">|||</span><span data-meta="la">${esc(m.la || 'LA')}</span>${loes ? '<span class="folie-trenn">|||</span><span class="folie-loes">Lösung</span>' : ''}</div>
+      <div class="folie-text"><span data-meta="la">${esc(m.la || 'LA')}</span>${loes ? '<span class="folie-trenn">|||</span><span class="folie-loes">Lösung</span>' : ''}</div>
     </div>
-    <div class="guide" style="top:${L.left - 24}mm;left:${L.left}mm;width:${L.cw}mm;height:${L.bottom - 12}mm"></div>
+    <div class="folie-fuss" title="Doppelklick auf den Plannamen: direkt ändern"><span data-meta="plan">${esc(m.plan || 'HeLP-Plan')}</span><span>${loes ? 'Lösung' : 'Folie'} ${nr}${gesamt > 1 ? ' / ' + gesamt : ''}</span></div>
+    <div class="guide" style="top:12mm;left:${L.left}mm;width:${L.cw}mm;height:${L.bottom - 12}mm"></div>
     <div class="els">${p.elemente.map(e => elHTML(e)).join('')}</div>
   </div></div>`;
 }
@@ -2373,12 +2376,14 @@ const lockRatio = el => el.typ === 'kreis' || el.typ === 'qr' || (el.typ === 'bi
    ===================================================================== */
 function renderSeiten() {
   if (!S.doc) return;
+  $('#pgNeuM').textContent = istQuer() ? '+ Folie' : '+ Materialseite';
+  $('#pgNeuL').textContent = istQuer() ? '+ Lösungsfolie' : '+ Lösungsseite';
   let iM = 0, iL = 0;
   $('#pgList').innerHTML = S.doc.seiten.map((p, i) => {
     const loes = p.typ === 'loesung', nr = loes ? 'L' + (++iL) : ++iM;
     return `<div class="pg-item ${p.typ}${p.id === S.cur ? ' on' : ''}" data-pid="${p.id}">
       <div class="nr">${nr}</div>
-      <div class="info"><b>${loes ? 'Lösungsseite' : 'Materialseite'}</b><span>${p.elemente.length} Elemente · Kopf: <select data-kopf="${p.id}" style="border:0;background:none;font-size:11px;color:inherit;padding:0">${[['voll', 'voll'], ['schmal', 'schmal'], ['keiner', 'ohne']].map(([v, l]) => `<option value="${v}"${p.kopf === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span></div>
+      <div class="info"><b>${istQuer() ? (loes ? 'Lösungsfolie' : 'Folie') : loes ? 'Lösungsseite' : 'Materialseite'}</b><span>${p.elemente.length} Elemente${istQuer() ? '' : ` · Kopf: <select data-kopf="${p.id}" style="border:0;background:none;font-size:11px;color:inherit;padding:0">${[['voll', 'voll'], ['schmal', 'schmal'], ['keiner', 'ohne']].map(([v, l]) => `<option value="${v}"${p.kopf === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}</span></div>
       <div class="mini"><button data-mv="-1" title="Nach oben"${i === 0 ? ' disabled' : ''}>▲</button><button data-mv="1" title="Nach unten"${i === S.doc.seiten.length - 1 ? ' disabled' : ''}>▼</button></div></div>`;
   }).join('');
 }
@@ -2417,6 +2422,7 @@ function loesungsDialog() {
 }
 function seitenAktion(pid, a) {
   const a_ = S.doc.seiten, i = a_.findIndex(p => p.id === pid), p = a_[i];
+  if (a === 'neu') { const q = { id: uid(), typ: p.typ, kopf: 'keiner', elemente: [] }; mutate(() => { a_.splice(i + 1, 0, q); S.cur = q.id; }); return $(`#pages .page-wrap[data-pid="${q.id}"]`)?.scrollIntoView({ behavior: 'smooth' }); }
   if (a === 'del') {
     if (a_.length === 1) return toast('Die letzte Seite kann nicht gelöscht werden.');
     if (p.elemente.length && !confirm('Diese Seite mit ' + p.elemente.length + ' Elementen löschen?\n(Rückgängig ist möglich.)')) return;
@@ -3105,7 +3111,7 @@ function renderStart() {
   const mini = r => {
     const m = r.meta || {}, f = String(m.fach || ''), k = farbeVon(m.akzent, ACCENT[m.art] || ACCENT.arbeitsblatt);
     if (r.typ === 'pdf') return pdfMini(r);
-    if (m.art === 'praesentation') return `<div class="mini mini-quer"><div class="mq-balken"><span class="mq-beamer">${BEAMER_SVG}</span><span class="mq-text">${esc([m.plan, m.la].filter(Boolean).join(' ||| '))}</span></div><div class="mq-inhalt"><div class="m-titel">${esc(m.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-box"></div></div></div>`;
+    if (m.art === 'praesentation') return `<div class="mini mini-quer"><div class="mq-balken"><span class="mq-beamer">${BEAMER_SVG}</span><span class="mq-text">${esc(m.la || '')}</span></div><div class="mq-inhalt"><div class="m-titel">${esc(m.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-box"></div></div></div>`;
     return `<div class="mini" style="--k:${k}"><div class="m-kopf"><span class="m-wm">${esc(f.slice(0, -1))}<i>${esc(f.slice(-1))}</i></span><span class="m-plan"></span>${m.la && m.art !== 'klassenarbeit' ? `<span class="m-badge">${esc(m.la)}</span>` : ''}</div>
       <div class="m-antw">${m.art === 'infotext' ? '<b>INFOTEXT</b>' : m.lernaufgabe ? `<b>${esc(m.lernaufgabe)}</b>` : ''}</div>
       <div class="m-titel">${esc(m.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-box"></div><div class="m-z"></div><div class="m-z k"></div>${m.thema ? '<div class="m-reiter"></div>' : ''}</div>`;
@@ -3345,7 +3351,7 @@ function kiDialog() {
 }
 const KI_FORMAT = `Erzeuge ein HeLP-Arbeitsblatt als JSON im Format "helpblatt" (Version 1). Gib NUR den JSON-Block aus.
 Aufbau: {"format":"helpblatt","version":1,"meta":{...},"seiten":[{"typ":"material"|"loesung","elemente":[...]}]}
-meta: art ("arbeitsblatt"|"infotext"|"klassenarbeit"|"praesentation" = Folie A4 quer für Inputs, Inhalt x 36–285 mm, y 12–198 mm), fach (z. B. "Mathe"), plan ("HeLP-Plan 03 – Prozentrechnung"), la ("LA 1"), thema (Reiter rechts), titel, fusszeile, lernaufgabe (die Lernaufgabe aus dem HeLP-Plan, steht oben im Antwortfeld), laAntwort (Musterantwort, erscheint grün auf den Lösungsseiten), antwortHoehe (mm, Standard 20, größer bei längeren Lernaufgaben), autor (Name der Lehrkraft, falls bekannt), quellen (kurze Quellenangabe), ki (\"ki\" = mit KI erstellt – bei Claude-Blättern immer setzen), punkte (nur Klassenarbeit), icon ("mathe"|"deutsch"|"sprachen"|"wirtschaft"|"natur"|"geschichte"|"informatik"|"kunst"|"allgemein"|"help"|"keins"), akzent (#RRGGBB, Badge/MERKE), reiterFarbe (#RRGGBB), palette (["#RRGGBB", …] Farben zur Auswahl).\nFarben: auftrag, merke, rechenkasten, text haben rahmenfarbe; karo.rahmen, karo.linien, infobox.farbe, notiz.farbe, pfeil.farbe, raster.farbe, kreis.farbe akzeptieren auch #RRGGBB.
+meta: art ("arbeitsblatt"|"infotext"|"klassenarbeit"|"praesentation" = Folie A4 quer für Inputs: links Balken mit Beamer und LA, unten Fußzeile mit Plan; Inhalt x 36–285 mm, y 12–194 mm), fach (z. B. "Mathe"), plan ("HeLP-Plan 03 – Prozentrechnung"), la ("LA 1"), thema (Reiter rechts), titel, fusszeile, lernaufgabe (die Lernaufgabe aus dem HeLP-Plan, steht oben im Antwortfeld), laAntwort (Musterantwort, erscheint grün auf den Lösungsseiten), antwortHoehe (mm, Standard 20, größer bei längeren Lernaufgaben), autor (Name der Lehrkraft, falls bekannt), quellen (kurze Quellenangabe), ki (\"ki\" = mit KI erstellt – bei Claude-Blättern immer setzen), punkte (nur Klassenarbeit), icon ("mathe"|"deutsch"|"sprachen"|"wirtschaft"|"natur"|"geschichte"|"informatik"|"kunst"|"allgemein"|"help"|"keins"), akzent (#RRGGBB, Badge/MERKE), reiterFarbe (#RRGGBB), palette (["#RRGGBB", …] Farben zur Auswahl).\nFarben: auftrag, merke, rechenkasten, text haben rahmenfarbe; karo.rahmen, karo.linien, infobox.farbe, notiz.farbe, pfeil.farbe, raster.farbe, kreis.farbe akzeptieren auch #RRGGBB.
 Elemente werden ohne x/y von oben nach unten gesetzt (Fluss), volle Breite 176 mm, Abstand 4 mm, Seitenumbruch automatisch. Nebeneinander: {"typ":"reihe","elemente":[...]} – Kinder mit "w" (mm) behalten ihre Breite, der Rest teilt sich den Platz.
 Texte als "text" mit Mini-Markdown: **fett**, *kursiv*, ==Lösung grün==, $LaTeX$ für Formeln im Text, Zeilen mit "- " = Liste, Leerzeile = Absatz. Backslashes in JSON doppelt schreiben (\\\\frac).
 Typen und Felder:
