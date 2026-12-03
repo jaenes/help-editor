@@ -31,6 +31,11 @@ Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“)
 - **Suchen:** Suchfeld über den Plänen durchsucht Titel, Plan, LA, Fach und Lernaufgabe.
 - Stapel und Zuordnung gelten für dich persönlich in diesem Browser; in den .helpblatt-Dateien stehen sie nicht.
 
+## Präsentationsfolien und PDFs
+
+- **Präsentationsfolie:** Beim neuen Blatt als Materialart „Präsentationsfolie (quer, für Inputs)“ wählen. Die Folie ist A4 quer, links steht ein grauer Balken mit Beamer-Symbol sowie Plan und LA (Doppelklick zum Ändern). Alle Bausteine funktionieren wie auf dem Arbeitsblatt; gedruckt bzw. als PDF quer.
+- **PDFs:** Über „Datei öffnen“, durch Ziehen auf den Schreibtisch oder mit „+ PDF“ an einer Mappe. PDFs liegen wie Blätter auf Stapeln und in Plänen, lassen sich zuordnen, ansehen und herunterladen. Im Plan kann jede Ressource mit einer PDF verknüpft werden („📎 PDF verknüpfen …“); in der Plantabelle öffnet ein Klick darauf die PDF.
+
 ## HeLP-Pläne
 
 Ein HeLP-Plan ist die tabellarische Übersicht einer Einheit: Plankopf (Planname · Fach · Kurs · Zeitraum · Schuljahr), übergeordnete Lernsituation und die Tabelle *Lernaufgabe | Beschreibung | Sozialform | Ressourcen | Arbeitszeit* mit Basis (grün), Vertiefung 1 (blau) und Vertiefung 2 (pink).
