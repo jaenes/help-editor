@@ -641,6 +641,10 @@ html.beta .beta-banner{display:flex}
 .pp-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ui-muted)}
 .pp-check input{width:auto}
 /* ---------------------------------------------------------------- HeLP-Plan */
+#plBlatt [data-fk]{cursor:text}
+#plBlatt [data-fk="raster"],#plBlatt [data-fk="resNeu"],#plBlatt [data-fk="l.sozialform"]{cursor:pointer}
+.pp-blitz{animation:ppBlitz .7s ease-out}
+@keyframes ppBlitz{0%{box-shadow:0 0 0 4px rgba(254,1,118,.35)}100%{box-shadow:0 0 0 0 rgba(254,1,118,0)}}
 .pp-rleiste{display:flex;gap:2px;margin-bottom:-1px;position:relative;z-index:1}
 .pp-rleiste button{border:1px solid var(--ui-line);border-bottom:0;background:#F7F6FA;border-radius:6px 6px 0 0;min-width:26px;height:22px;font-size:12px;cursor:pointer;padding:0 5px}
 .pp-rleiste button:hover{background:#fff;color:var(--ui-pink)}
@@ -3380,19 +3384,19 @@ const laNummer = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertief
 const laKurz = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertiefungsstufe}` : `${la.reihenfolge}`;
 function laBeschreibung(la) {
   const teile = [];
-  if (la.input) teile.push(`🖊 INPUT: ${la.input}<br><br>`);
-  teile.push(la.auftraege.filter(a => a.operator || !richLeer(a.text)).map(a => `<b>${esc(a.operator)}</b> ${a.text}${a.sozialform ? ` (${esc(a.sozialform)})` : ''}`).join('<br><br>'));
-  if (la.profivariante) teile.push(`<br><br><i>Profi-Variante: ${la.profivariante}</i>`);
-  return teile.join('').replace(/(<\/[uo]l>)<br>/g, '$1');
+  if (la.input) teile.push(`🖊 INPUT: <span data-fk="l.input">${la.input}</span><br><br>`);
+  teile.push(la.auftraege.map((a, i) => [a, i]).filter(([a]) => a.operator || !richLeer(a.text)).map(([a, i]) => `<b data-fk="l.auftraege.${i}.operator">${esc(a.operator)}</b> <span data-fk="l.auftraege.${i}.text">${a.text}</span>${a.sozialform ? ` <span data-fk="l.auftraege.${i}.sozialform">(${esc(a.sozialform)})</span>` : ''}`).join('<br><br>'));
+  if (la.profivariante) teile.push(`<br><br><i>Profi-Variante: <span data-fk="l.profivariante">${la.profivariante}</span></i>`);
+  return teile.join('').replace(/(<\/[uo]l>)(<\/span>)?<br>/g, '$1$2');
 }
 function laRessourcen(la, mitLinks = true) {
-  return la.ressourcen.map(r => {
+  return la.ressourcen.map((r, i) => {
     const em = PLAN_RES[r.typ] || PLAN_RES_EXTRA[r.typ] || '❓';
-    let t = esc(r.titel ? `„${r.titel}“` : '');
+    let t = r.titel ? `„<span data-fk="l.ressourcen.${i}.titel">${esc(r.titel)}</span>“` : '';
     if (r.link && mitLinks) t = `<a href="${esc(r.link)}" target="_blank" rel="noopener">${t || (r.qr ? '<span class="nodruck">Link</span>' : esc(r.link))}</a>`;
     let qr = '';
     if (r.link && r.qr && mitLinks) { try { qr = `<div class="pl-qr">${qrSVG(r.link, istVideoLink(r.link))}</div>`; } catch { } }
-    return `${em} ${esc(r.typ)}${t ? ' ' + t : ''} ${esc(r.ort || 'Teams Ordner')}${qr}`;
+    return `<span data-fk="l.ressourcen.${i}.typ">${em} ${esc(r.typ)}</span>${t ? ' ' + t : ''} <span data-fk="l.ressourcen.${i}.ort">${esc(r.ort || 'Teams Ordner')}</span>${qr ? qr.replace('<div class="pl-qr">', `<div class="pl-qr" data-fk="l.ressourcen.${i}.link">`) : ''}`;
   }).join('<br>').replace(/<\/div><br>/g, '</div>');
 }
 function laZeit(la) { const z = la.arbeitszeit; return `${z.input > 0 ? z.input + '/' : ''}${z.erarbeitung}/${z.konsolidierung}`; }
@@ -3400,20 +3404,20 @@ function laZeit(la) { const z = la.arbeitszeit; return `${z.input > 0 ? z.input 
 function planBlattHTML(doc, { bearbeiten = true } = {}) {
   const p = doc.plan, sel = bearbeiten ? P.sel : null;
   const zeilen = doc.lernaufgaben.map(la => `<tr class="pl-st${la.vertiefungsstufe}${sel === la.id ? ' sel' : ''}" data-la="${la.id}">
-      <td class="pl-la"><b>${laNummer(la)} ${esc(la.titel) || (bearbeiten ? '<span class="pl-leer">Titel der Lernaufgabe …</span>' : '')}</b></td>
-      <td>${laBeschreibung(la)}</td><td>${esc(la.sozialform)}</td><td>${laRessourcen(la)}</td><td>${laZeit(la)}</td></tr>`).join('');
+      <td class="pl-la" data-fk="l.titel"><b>${laNummer(la)} <span data-fk="l.titel">${esc(la.titel)}</span>${la.titel ? '' : bearbeiten ? '<span class="pl-leer">Titel der Lernaufgabe …</span>' : ''}</b></td>
+      <td data-fk="${la.auftraege.length ? 'l.auftraege.0.text' : 'l.input'}">${laBeschreibung(la)}</td><td data-fk="l.sozialform">${esc(la.sozialform)}</td><td data-fk="${la.ressourcen.length ? 'l.ressourcen.0.titel' : 'resNeu'}">${laRessourcen(la)}</td><td data-fk="l.arbeitszeit.erarbeitung">${laZeit(la)}</td></tr>`).join('');
   const leer = !doc.lernaufgaben.length ? `<tr><td colspan="5" class="pl-leerzeile">Noch keine Lernaufgaben. Lege mit „+ Lernaufgabe“ die erste an – oder füge einen Plan aus der KI ein.</td></tr>` : '';
   const kfr = doc.lernaufgaben.filter(l => l.konsolidierungsfrage);
   return `<div class="pl-kopf${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf">
-      <div class="pl-meta">${[['Planname', p.planname], ['Fach', p.fach], ['Kurs', p.kurs], ['Zeitraum', p.zeitraum], ['Schuljahr', p.schuljahr]].map(([l, v]) => `<div><b>${l}:</b> ${esc(v) || (bearbeiten ? '<span class="pl-leer">…</span>' : '')}</div>`).join('')}${p.kompetenzcodes.length ? `<div><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
+      <div class="pl-meta">${[['Planname', p.planname, 'planname'], ['Fach', p.fach, 'fach'], ['Kurs', p.kurs, 'kurs'], ['Zeitraum', p.zeitraum, 'zeitraum'], ['Schuljahr', p.schuljahr, 'schuljahr']].map(([l, v, k]) => `<div data-fk="p.${k}"><b>${l}:</b> <span data-fk="p.${k}">${esc(v)}</span>${v ? '' : bearbeiten ? '<span class="pl-leer">…</span>' : ''}</div>`).join('')}${p.kompetenzcodes.length ? `<div data-fk="raster"><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck" data-fk="raster"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
       <div class="pl-logo">${LOGO ? `<img src="${LOGO}" alt="HeLP">` : '<b>HeLP</b>'}</div></div>
-    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
+    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box" data-fk="p.lernsituation">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
     <table class="pl-tab"><colgroup><col style="width:20%"><col style="width:35%"><col style="width:10%"><col style="width:27%"><col style="width:8%"></colgroup>
       <thead><tr><th>Lernaufgabe</th><th>Beschreibung</th><th>Sozialform</th><th>Ressourcen</th><th>Arbeitszeit</th></tr></thead>
       <tbody>${zeilen}${leer}</tbody></table>
     ${bearbeiten ? '<div class="pl-plus nodruck"><button class="btn" data-pl-neu>+ Lernaufgabe</button></div>' : ''}
     <div class="pl-zeit">${PLAN_ZEIT_HINWEIS}</div>
-    ${kfr.length && bearbeiten ? `<div class="pl-kfr nodruck"><div class="pl-h">Konsolidierungsfragen <span>(nur im Editor, nicht im Ausdruck)</span></div><table class="pl-tab"><tbody>${kfr.map(l => `<tr data-la="${l.id}"><td style="width:12%"><b>${laNummer(l)}</b></td><td>${l.konsolidierungsfrage}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    ${kfr.length && bearbeiten ? `<div class="pl-kfr nodruck"><div class="pl-h">Konsolidierungsfragen <span>(nur im Editor, nicht im Ausdruck)</span></div><table class="pl-tab"><tbody>${kfr.map(l => `<tr data-la="${l.id}" data-fk="l.konsolidierungsfrage"><td style="width:12%"><b>${laNummer(l)}</b></td><td>${l.konsolidierungsfrage}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 
 /* ---------------------------------------------------------------- Öffnen, Speichern, Rückgängig */
@@ -3638,9 +3642,47 @@ $('#plBlatt').addEventListener('click', e => {
   if (e.target.closest('a')) return;
   if (e.target.closest('[data-pl-neu]')) return planNeueLA();
   const tr = e.target.closest('tr[data-la]');
-  if (tr) { P.sel = tr.dataset.la; planRender(); $('#plPanel').scrollTop = 0; return; }
-  if (e.target.closest('[data-pl="kopf"]')) { P.sel = 'kopf'; planRender(); }
+  let fk = e.target.closest('[data-fk]');
+  // Klick in den Leerraum einer Zelle: nächstgelegenes Textstück nehmen
+  if (fk && /^(TD|DIV)$/.test(fk.tagName) && !fk.classList.contains('pl-box')) {
+    let best = null, d = Infinity;
+    $$('[data-fk]', fk).forEach(k => [...k.getClientRects()].forEach(rc => { const dy = e.clientY < rc.top ? rc.top - e.clientY : e.clientY > rc.bottom ? e.clientY - rc.bottom : 0; if (dy < d) { d = dy; best = k; } }));
+    if (best) fk = best;
+  }
+  const ziel = fk?.dataset.fk, pos = fk && fk.tagName === 'SPAN' || fk?.classList.contains('pl-box') || fk?.tagName === 'B' ? klickOffset(fk, e) : null;
+  if (tr) { P.sel = tr.dataset.la; planRender(); $('#plPanel').scrollTop = 0; }
+  else if (e.target.closest('[data-pl="kopf"]')) { P.sel = 'kopf'; planRender(); }
+  else return;
+  if (ziel === 'raster') return planKompetenzen();
+  if (ziel === 'resNeu') return $('#plPanel [data-pp="resNeu"]')?.focus();
+  if (ziel) planFeldFokus(ziel, pos);
 });
+/* Wie viele Zeichen Text stehen im angeklickten Element vor der Klickstelle? */
+function klickOffset(el, e) {
+  const r = document.caretRangeFromPoint?.(e.clientX, e.clientY) || (() => { const p = document.caretPositionFromPoint?.(e.clientX, e.clientY); if (!p) return null; const x = document.createRange(); x.setStart(p.offsetNode, p.offset); return x; })();
+  if (!r || !el.contains(r.startContainer)) return null;
+  const vor = document.createRange(); vor.selectNodeContents(el); vor.setEnd(r.startContainer, r.startOffset);
+  return vor.toString().length;
+}
+/* Feld im Panel fokussieren, Cursor an Zeichenposition pos (sonst ans Ende) */
+function planFeldFokus(key, pos) {
+  const f = $(`#plPanel [data-f="${key}"]`); if (!f) return;
+  f.scrollIntoView({ block: 'center' });
+  f.focus({ preventScroll: true });
+  f.classList.add('pp-blitz'); setTimeout(() => f.classList.remove('pp-blitz'), 700);
+  if (f.tagName === 'SELECT') return;
+  if (f.isContentEditable) {
+    const sel = getSelection(), r = document.createRange();
+    let rest = pos ?? Infinity, gesetzt = false;
+    const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (rest <= n.length) { r.setStart(n, rest); gesetzt = true; break; } rest -= n.length; }
+    if (!gesetzt) { r.selectNodeContents(f); r.collapse(false); }
+    r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    return;
+  }
+  if (f.type === 'number') { f.select(); return; }
+  const n = Math.min(pos ?? f.value.length, f.value.length); try { f.setSelectionRange(n, n); } catch { }
+}
 
 /* ---------------------------------------------------------------- Arbeitsblatt zur Lernaufgabe */
 function planBlattErstellen(la, i) {
