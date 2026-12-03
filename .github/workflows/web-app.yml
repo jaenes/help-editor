@@ -55,8 +55,11 @@ jobs:
             echo "Kein Branch beta – nur die Live-Version wird veröffentlicht."
           fi
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # GitHub braucht manchmal ein paar Sekunden, bis das hochgeladene Paket sichtbar ist
+      - name: Kurz warten
+        run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v4
