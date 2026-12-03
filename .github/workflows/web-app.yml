@@ -14,10 +14,6 @@ permissions:
   id-token: write
   actions: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   # GitHub Pages darf nur von main aus veröffentlichen. Ein Push auf beta stößt deshalb
   # den Lauf auf main an – der baut ohnehin beide Versionen.
@@ -32,6 +28,9 @@ jobs:
   veroeffentlichen:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
