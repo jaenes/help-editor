@@ -595,6 +595,7 @@ body.zieht-blatt .mappe.nur-ziehen{display:block}
 .start-in{max-width:1080px;margin:0 auto;padding:34px 28px 60px;width:100%}
 /* Deko auf dem Schreibtisch: Kugelschreiber, Kaffeeflecken (erscheinen, wenn die App lange offen ist) */
 .tisch-deko{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deko-tasse{position:absolute;left:calc(236px - 34px);top:-30px;width:min(230px,19vw);transform:rotate(-8deg)}
 .deko-stift{position:absolute;right:3vw;bottom:5vh;width:min(440px,34vw);transform:rotate(-14deg);transform-origin:center}
 .deko-kaffee{position:absolute;width:200px;opacity:0;transition:opacity 6s ease}
 .deko-kaffee:not(.zwei){right:7vw;top:16vh}
@@ -973,7 +974,23 @@ html.beta .beta-banner{display:flex}
 <div id="mess"></div>
 
 <div id="start" class="hidden">
-  <div class="tisch-deko" aria-hidden="true"><svg class="deko-stift" viewBox="0 0 680 92" aria-hidden="true">
+  <div class="tisch-deko" aria-hidden="true"><svg class="deko-tasse" viewBox="0 0 260 230" aria-hidden="true">
+  <defs>
+    <radialGradient id="dtKaffee" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#7A4524"/><stop offset=".7" stop-color="#4A2712"/><stop offset="1" stop-color="#2E170A"/></radialGradient>
+    <radialGradient id="dtCrema" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(214,160,104,.55)"/><stop offset="1" stop-color="rgba(214,160,104,0)"/></radialGradient>
+    <linearGradient id="dtRand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3A93"/><stop offset="1" stop-color="#D80065"/></linearGradient>
+    <linearGradient id="dtInnen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E7EE"/></linearGradient>
+    <filter id="dtSchatten" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <g filter="url(#dtSchatten)" fill="rgba(60,40,20,.28)"><circle cx="122" cy="124" r="86"/><rect x="190" y="98" width="56" height="40" rx="20"/></g>
+  <path d="M182 92 h34 a24 24 0 0 1 24 24 v6 a24 24 0 0 1 -24 24 h-34" fill="none" stroke="url(#dtRand)" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="114" cy="114" r="84" fill="url(#dtRand)"/>
+  <circle cx="114" cy="114" r="74" fill="url(#dtInnen)"/>
+  <circle cx="114" cy="114" r="66" fill="url(#dtKaffee)"/>
+  <ellipse cx="104" cy="104" rx="40" ry="34" fill="url(#dtCrema)"/>
+  <path d="M70 84 a52 52 0 0 1 40 -22" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M52 70 a84 84 0 0 1 58 -36" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>
+</svg><svg class="deko-stift" viewBox="0 0 680 92" aria-hidden="true">
   <defs>
     <linearGradient id="dsWeiss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F4F5"/><stop offset="1" stop-color="#DCDCDF"/></linearGradient>
     <linearGradient id="dsGrau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6D6D9"/><stop offset=".55" stop-color="#C4C4C8"/><stop offset="1" stop-color="#A9A9AE"/></linearGradient>
