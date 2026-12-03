@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "help-plan/1",
+  "title": "HeLP-Plan (Import-Format)",
+  "type": "object",
+  "required": ["schema", "plan", "lernaufgaben"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "help-plan/1" },
+    "plan": {
+      "type": "object",
+      "required": ["planname", "fach", "kurs", "zeitraum", "schuljahr", "lernsituation", "kompetenzcodes"],
+      "additionalProperties": false,
+      "properties": {
+        "planname": { "type": "string", "minLength": 1 },
+        "fach": {
+          "enum": ["BWL", "Päda", "Ethik", "Psychologie", "Mathe", "Englisch", "SAP4Schools", "Gesu", "Reli", "Fachübergreifend", "Auswahl 11"]
+        },
+        "kurs": { "type": "string", "minLength": 1 },
+        "zeitraum": { "type": "string", "pattern": "^[0-9]{2}\\.[12]$" },
+        "schuljahr": { "type": "string", "pattern": "^[0-9]{4}/[0-9]{2}$" },
+        "lernsituation": { "type": "string", "minLength": 1 },
+        "kompetenzcodes": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Immer leer. Kompetenzcodes werden nach dem Import manuell gemäß Handlungskompetenzraster gesetzt."
+        }
+      }
+    },
+    "lernaufgaben": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nummer", "reihenfolge", "vertiefungsstufe", "titel", "sozialform", "input", "auftraege", "profivariante", "ressourcen", "arbeitszeit", "konsolidierungsfrage"],
+        "additionalProperties": false,
+        "properties": {
+          "nummer": { "type": "string", "pattern": "^[0-9]+(\\.[12])?$" },
+          "reihenfolge": { "type": "integer", "minimum": 1 },
+          "vertiefungsstufe": { "enum": [0, 1, 2] },
+          "titel": { "type": "string", "minLength": 1 },
+          "sozialform": { "enum": ["frei", "Einzelarbeit", "Partnerarbeit", "Gruppenarbeit", "Plenum"] },
+          "input": { "type": ["string", "null"] },
+          "auftraege": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["operator", "text", "sozialform"],
+              "additionalProperties": false,
+              "properties": {
+                "operator": { "type": "string", "pattern": "^\\S+$" },
+                "text": { "type": "string", "minLength": 1 },
+                "sozialform": { "enum": [null, "frei", "Einzelarbeit", "Partnerarbeit", "Gruppenarbeit", "Plenum"] }
+              }
+            }
+          },
+          "profivariante": { "type": ["string", "null"] },
+          "ressourcen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["typ", "titel", "ort"],
+              "additionalProperties": false,
+              "properties": {
+                "typ": { "enum": ["Arbeitsblatt", "Infotext", "Video", "Podcast", "Online-Recherche"] },
+                "titel": { "type": ["string", "null"] },
+                "ort": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "arbeitszeit": {
+            "type": "object",
+            "required": ["input", "erarbeitung", "konsolidierung"],
+            "additionalProperties": false,
+            "properties": {
+              "input": { "type": "integer", "minimum": 0 },
+              "erarbeitung": { "type": "integer", "minimum": 1 },
+              "konsolidierung": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "konsolidierungsfrage": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

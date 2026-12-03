@@ -2,7 +2,36 @@
 
 **Veröffentlicht unter: https://jaenes.github.io/help-editor/** (Projekt: https://github.com/jaenes/help-editor)
 
-Neue Version veröffentlichen: `python3 werkzeuge/web-app-bauen.py`, dann `git add -A && git commit -m "…" && git push`. GitHub veröffentlicht `web-app/` danach automatisch (ca. 1 Minute); installierte Apps melden beim nächsten Start die neue Version.
+**Beta:** https://jaenes.github.io/help-editor/beta/
+
+## Beta und Freigabe
+
+| | Live | Beta |
+|---|---|---|
+| Adresse | `…/help-editor/` | `…/help-editor/beta/` |
+| Branch | `main` | `beta` |
+| App-Name / Symbol | HeLP-Editor | HeLP-Editor Beta, Symbol mit rosa BETA-Band |
+| Speicher im Browser | eigener | eigener (Knopf „Blätter aus der normalen Version übernehmen“ kopiert einmalig) |
+
+Bei jedem Push auf `main` **oder** `beta` baut GitHub beide Versionen neu (`.github/workflows/web-app.yml`) und veröffentlicht sie gemeinsam (ca. 1–2 Minuten). Der Ordner `web-app/` wird nicht mehr eingecheckt – er entsteht beim Bauen.
+
+**Neue Funktion entwickeln und testen:**
+
+```bash
+git checkout beta
+# … HeLP-Editor.html ändern, lokal prüfen …
+git add -A && git commit -m "…" && git push
+```
+
+**Beta freigeben (geht an alle):**
+
+```bash
+git checkout main && git merge beta && git push && git checkout beta
+```
+
+Installierte Apps melden beim nächsten Start „Eine neue Version des Editors ist da“.
+
+Lokal bauen (zum Ausprobieren): `python3 werkzeuge/web-app-bauen.py` (Live nach `web-app/`) bzw. `python3 werkzeuge/web-app-bauen.py --beta` (nach `web-app/beta/`).
 
 Der Ordner `web-app/` ist die fertige App. Einmal ins Netz hochladen – danach können alle Kolleg:innen den Editor über einen Link öffnen, mit einem Klick als App installieren und ohne Internet benutzen.
 
@@ -11,7 +40,7 @@ Der Ordner `web-app/` ist die fertige App. Einmal ins Netz hochladen – danach 
 - **Eigenes App-Symbol** (HeLP-Baum) im Dock, Startmenü oder auf dem iPad-Homebildschirm, eigenes Fenster ohne Browserleiste.
 - **Offline**: Nach dem ersten Öffnen liegt der ganze Editor auf dem Gerät. Ohne Netz startet er trotzdem.
 - **Automatische Updates**: Lädst du eine neue Version hoch, erscheint beim nächsten Öffnen „Eine neue Version des Editors ist da – Jetzt neu laden“.
-- **Doppelklick auf `.helpblatt`-Dateien** öffnet sie direkt im installierten Editor (Windows und Mac mit Chrome oder Edge).
+- **Doppelklick auf `.helpblatt`- und `.helpplan`-Dateien** öffnet sie direkt im installierten Editor (Windows und Mac mit Chrome oder Edge).
 - Daten bleiben auf dem Gerät. Der Server liefert nur die App aus; Arbeitsblätter werden nirgends hochgeladen.
 
 ## Veröffentlichen – Variante A: GitHub Pages (kostenlos, ca. 10 Minuten)
@@ -42,20 +71,16 @@ Auf iPad und in Safari/Firefox wird beim Speichern jedes Mal eine neue `.helpbla
 ## Neue Version veröffentlichen
 
 1. Änderungen am Editor wie bisher in `HeLP-Editor.html`.
-2. Im Projektordner ausführen:
-
-```bash
-python3 werkzeuge/web-app-bauen.py
-```
-
-3. Den Inhalt von `web-app/` erneut hochladen (bei GitHub: Dateien ersetzen). Installierte Apps melden beim nächsten Start die neue Version.
+2. Bei GitHub: committen und pushen (siehe „Beta und Freigabe“) – der Rest passiert automatisch.
+3. Schul-Webserver: `python3 werkzeuge/web-app-bauen.py` ausführen und den Inhalt von `web-app/` erneut hochladen.
 
 ## Ordner im Überblick
 
 | Pfad | Zweck |
 |---|---|
 | `HeLP-Editor.html` | der Editor als Einzeldatei (funktioniert auch ohne Web-App per Doppelklick) |
-| `web-app/` | **das wird hochgeladen** |
-| `werkzeuge/` | Bauskripte, App-Symbole, eingebettete Formelschrift (KaTeX) – nicht hochladen |
-| `help-arbeitsblatt/`, `help-arbeitsblatt.zip` | der Claude-Skill |
+| `web-app/` | entsteht beim Bauen – bei eigenem Webserver **das wird hochgeladen** |
+| `werkzeuge/` | Bauskripte, Manifest und App-Symbole (`werkzeuge/web/`), eingebettete Formelschrift (KaTeX) |
+| `help-arbeitsblatt/`, `help-arbeitsblatt.zip` | Claude-Skill für Arbeitsblätter |
+| `help-plan-json/`, `help-plan-json.zip` | Claude-Skill für HeLP-Pläne |
 | `tests/` | Testblätter – nicht verteilen |

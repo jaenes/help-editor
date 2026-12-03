@@ -31,6 +31,20 @@ Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“)
 - **Suchen:** Suchfeld über den Plänen durchsucht Titel, Plan, LA, Fach und Lernaufgabe.
 - Stapel und Zuordnung gelten für dich persönlich in diesem Browser; in den .helpblatt-Dateien stehen sie nicht.
 
+## HeLP-Pläne
+
+Ein HeLP-Plan ist die tabellarische Übersicht einer Einheit: Plankopf (Planname · Fach · Kurs · Zeitraum · Schuljahr), übergeordnete Lernsituation und die Tabelle *Lernaufgabe | Beschreibung | Sozialform | Ressourcen | Arbeitszeit* mit Basis (grün), Vertiefung 1 (blau) und Vertiefung 2 (pink).
+
+- **Neuer HeLP-Plan** auf dem Schreibtisch legt einen leeren Plan an. Auf eine Zeile klicken → rechts bearbeiten (Titel, Sozialform, Input, Aufträge mit Operator, Profi-Variante, Ressourcen, Arbeitszeit, Konsolidierungsfrage). „+ Vertiefung“, ↑/↓ und Löschen ordnen die Lernaufgaben; die Nummern ergeben sich von selbst.
+- **Plan aus KI einfügen:** JSON im Format `help-plan/1` einfügen → **Prüfen** → **Importieren**. Der Plan wird immer als *Entwurf* angelegt; Kompetenzcodes vergibt die KI nie, sie werden in der HeLP-App gemäß Handlungskompetenzraster gesetzt.
+  - Claude: Skill `help-plan-json` (Download im Import-Dialog) installieren.
+  - ChatGPT/Gemini: im Import-Dialog „Begriffe & Regeln kopieren“ als erste Nachricht einfügen, am Ende „JSON-Prompt kopieren“.
+- **Arbeitsblatt erstellen:** bei einer Ressource vom Typ *Arbeitsblatt* – Plan, LA-Nummer, Fach und die Lernaufgabe als Frage im Antwortfeld sind schon eingetragen. Im Arbeitsblatt führt **📋 Plan** oben zurück zum Plan.
+- **Exportieren:** als `.helpplan` (alles, zum Weitergeben) oder streng für die HeLP-App (`help-plan/1`). Abweichungen (z. B. Zeitraum „1 HJ“ statt „12.1“, Links, Ressourcentypen wie GeoGebra) werden vorher aufgelistet.
+- **PDF / Drucken** gibt den Plan quer auf A4 aus, im gewohnten HeLP-Layout mit Logo.
+
+Auf dem Schreibtisch liegt der Plan als quer liegendes Deckblatt vorne in seiner Mappe.
+
 ## Kopf, Formeln, QR-Codes
 
 - **Kopf ändern:** Doppelklick direkt auf Fach, HeLP-Plan, LA-Badge, Thema-Reiter oder Fußzeile. Ein einfacher Klick auf den Kopf öffnet rechts alle Kopf-Einstellungen inklusive Symbol (Mathe, Deutsch, Sprachen, Wirtschaft, Naturwiss., Geschichte, Informatik, Kunst/Musik, Allgemein, HeLP-Baum, ohne oder eigenes Bild).

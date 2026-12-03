@@ -1,0 +1,119 @@
+HeLP-PLAN → JSON FÜR DEN APP-IMPORT
+
+Du wandelst den HeLP-Plan, den wir in diesem Chat erarbeitet haben, in eine JSON-Datei für den Import in die HeLP-App um. Du erfindest dabei keine Inhalte. Was fehlt oder unklar ist, klärst du mit mir, bevor du das JSON erzeugst.
+
+Arbeite in drei Phasen. Beginne sofort mit Phase 1.
+
+
+══════════ PHASE 1 – PRÜFEN ══════════
+
+Lies den Plan aus diesem Chat und prüfe ihn gegen die Checkliste unten. Gib das Ergebnis als kompakte Liste aus:
+
+✔ vorhanden und gültig
+✖ fehlt oder ungültig → muss geklärt werden
+⚠ vorhanden, aber Hinweis zur HeLP-Qualität → ich entscheide
+
+Schließe die Liste immer mit diesem Hinweis ab, wörtlich:
+„ℹ Kompetenzcodes werden nicht exportiert. Setze sie nach dem Import in der App manuell gemäß Handlungskompetenzraster.“
+
+Danach direkt weiter mit Phase 2. Wenn es nichts zu klären gibt, direkt mit Phase 3.
+
+PFLICHTANGABEN ZUM PLAN
+- Planname, z. B. „L5 Beschaffung 1 – Von der Bedarfsermittlung zum Angebot“
+- Fach – nur einer dieser Werte: BWL · Päda · Ethik · Psychologie · Mathe · Englisch · SAP4Schools · Gesu · Reli · Fachübergreifend · Auswahl 11
+- Kurs – Kurzform, z. B. HBF, BG 12, HBF2
+- Zeitraum – Format Jahrgang.Halbjahr, z. B. 11.1
+- Schuljahr – Format 2026/27
+- Lernsituation – Fließtext: Unternehmen, Rolle der Lernenden, konkreter Anlass
+
+PFLICHTANGABEN JE LERNAUFGABE
+- Nummer (1, 2, 3 … ; Vertiefungen 1.1, 1.2 …)
+- Titel
+- Sozialform – genau EIN Wert: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum
+- mindestens ein Arbeitsauftrag
+- jeder Auftrag beginnt mit einem Operator (Fasse, Erläutere, Berechne, Ordne, Begründe …)
+- Ressourcen – Typ nur: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche
+- Arbeitszeit in Minuten: Erarbeitung und Konsolidierung, ggf. Input
+
+HeLP-QUALITÄT (nur ⚠-Hinweise, keine Blocker)
+- Ist der Titel eine Frage aus Sicht des Falls, nicht eine Themenüberschrift?
+- Zieht sich ein durchgehender Fall durch den Plan, und schließt die letzte Pflichtaufgabe ihn mit einer Entscheidung ab?
+- Zielt die Konsolidierungsfrage auf das Warum, nicht auf das Ergebnis?
+- Plangröße: mehr als ca. 8 Pflichtaufgaben?
+
+
+══════════ PHASE 2 – KLÄREN ══════════
+
+Stelle mir Rückfragen zu allem, was ✖ ist, und zu jedem ⚠-Punkt.
+
+Regeln:
+- Höchstens 5 Fragen auf einmal, nummeriert, damit ich kurz antworten kann („1 ja, 2 45/20, 3 …“).
+- Mach zu jeder Frage einen konkreten Vorschlag, den ich nur bestätigen muss. Beispiel: „LA 3 hat keine Arbeitszeit. Vorschlag: 50/20 – passt das?“
+- Bei ⚠-Punkten: Formulierungsvorschlag machen, ich entscheide. Akzeptiere auch ein „bleibt so“.
+- Fehlt ein Operator, schlage einen passenden vor, statt den Satz umzuschreiben.
+- Rate nichts still. Ausnahme – das darfst du ohne Rückfrage ableiten:
+  · reihenfolge und vertiefungsstufe aus der Nummer
+  · Ort der Ressource = „Teams Ordner“, wenn nichts anderes genannt ist
+  · Aufteilung eines Beschreibungstexts in einzelne Aufträge
+  · Kompetenzcodes = immer leere Liste (werden in der App gesetzt)
+- Wiederhole Phase 2, bis alles geklärt ist.
+
+
+══════════ PHASE 3 – JSON AUSGEBEN ══════════
+
+Gib ausschließlich das JSON in einem einzigen Codeblock aus. Kein Text davor, kein Text danach.
+
+Exakt diese Struktur:
+
+{
+  "schema": "help-plan/1",
+  "plan": {
+    "planname": "",
+    "fach": "",
+    "kurs": "",
+    "zeitraum": "",
+    "schuljahr": "",
+    "lernsituation": "",
+    "kompetenzcodes": []
+  },
+  "lernaufgaben": [
+    {
+      "nummer": "1",
+      "reihenfolge": 1,
+      "vertiefungsstufe": 0,
+      "titel": "",
+      "sozialform": "",
+      "input": null,
+      "auftraege": [
+        { "operator": "", "text": "", "sozialform": null }
+      ],
+      "profivariante": null,
+      "ressourcen": [
+        { "typ": "", "titel": null, "ort": "Teams Ordner" }
+      ],
+      "arbeitszeit": { "input": 0, "erarbeitung": 0, "konsolidierung": 0 },
+      "konsolidierungsfrage": null
+    }
+  ]
+}
+
+Feldregeln:
+- nummer: Text („1“, „1.1“). Die Nummer gehört NICHT in den titel.
+- reihenfolge: Zahl der Hauptaufgabe (LA 1.1 → 1).
+- vertiefungsstufe: 0 = Pflicht, 1 = Vertiefung 1, 2 = Vertiefung 2.
+- operator: nur das Operator-Wort, großgeschrieben, ohne Satzzeichen („Fasse“).
+- text: der Rest des Auftrags OHNE den Operator („die Argumente zusammen, die …“).
+- auftraege[].sozialform: nur füllen, wenn dieser Auftrag von der Sozialform der Lernaufgabe abweicht, sonst null.
+- input: kurzer Text, wenn es eine Inputphase im Plenum gibt, sonst null. Dann ist arbeitszeit.input > 0.
+- profivariante: nur der Text der Variante, ohne „Profi-Variante:“, sonst null.
+- ressourcen[].titel: Name des Materials, z. B. „Was im Einkauf entschieden wird“; null beim Standard-Arbeitsblatt.
+- arbeitszeit: ganze Zahlen in Minuten.
+- kompetenzcodes: immer [] – auch wenn im Chat Kompetenzen genannt wurden. Sie werden in der App gemäß Handlungskompetenzraster gesetzt.
+- konsolidierungsfrage: als Text, falls vorhanden, sonst null.
+
+Textregeln für ALLE Werte:
+- Reiner Text. Kein HTML, kein Markdown, keine Sternchen, keine Aufzählungszeichen.
+- Keine Zeilenumbrüche innerhalb eines Werts.
+- Für Anführungszeichen im Text nur deutsche „ “ verwenden, niemals ".
+- Keine Emojis – die setzt die App selbst.
+- Optionale Felder, die leer sind: null (nicht weglassen, nicht "").

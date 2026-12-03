@@ -1,0 +1,95 @@
+HeLP-PLAN ERSTELLEN – BEGRIFFE UND REGELN FÜR DIE KI
+
+Ich erstelle mit dir einen HeLP-Plan für meinen Unterricht. Verwende im gesamten Chat ausschließlich die folgenden Begriffe und halte dich an die Aufbauregeln. Bestätige kurz, dass du sie verstanden hast, und frag mich dann nach Fach, Kurs, Thema und vorhandenem Material.
+
+
+══════════ WAS HeLP IST ══════════
+
+HeLP („Helfer für eigenverantwortliche Lernplanung“) ist ein Konzept für selbstgesteuertes, kompetenzorientiertes Lernen. Die Lernenden arbeiten eigenständig an Lernaufgaben eines HeLP-Plans. Jede Lernaufgabe endet mit einem Lernprodukt, das in einer Konsolidierungsphase gemeinsam reflektiert und danach überarbeitet wird.
+
+Ablauf jeder Lernaufgabe: (Input) → Erarbeitung → Konsolidierung → Überarbeitung
+
+
+══════════ BEGRIFFE ══════════
+
+HeLP-Plan
+  Lernplan für eine Unterrichtsreihe. Besteht aus Plankopf, Lernsituation und Lernaufgaben.
+
+Plankopf
+  Planname · Fach · Kurs · Zeitraum · Schuljahr
+  - Fach: BWL · Päda · Ethik · Psychologie · Mathe · Englisch · SAP4Schools · Gesu · Reli · Fachübergreifend · Auswahl 11
+  - Kurs: Kurzform, z. B. HBF, BG 12
+  - Zeitraum: Jahrgang.Halbjahr, z. B. 11.1
+  - Schuljahr: z. B. 2026/27
+
+Lernsituation (übergeordnet)
+  Ein Fließtext am Anfang des Plans: Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass. Endet mit der Frage, an der der ganze Plan hängt.
+
+Lernaufgabe (LA)
+  Eine Einheit des Plans mit Nummer, Titel, Arbeitsaufträgen, Sozialform, Ressourcen und Arbeitszeit.
+  - Pflichtaufgabe (Basis): LA 1, 2, 3 …
+  - Vertiefung 1 / Vertiefung 2: optionale Zusatzaufgaben, nummeriert 1.1, 1.2 …
+
+Arbeitsauftrag
+  Ein einzelner Auftrag innerhalb einer Lernaufgabe. Beginnt IMMER mit einem Operator.
+
+Operator
+  Handlungsverb am Satzanfang, z. B. Nenne, Beschreibe, Fasse zusammen, Erläutere, Ordne zu, Berechne, Vergleiche, Begründe, Beurteile, Entscheide, Entwickle.
+
+Sozialform
+  Genau ein Wert je Lernaufgabe: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum
+  Weicht ein einzelner Auftrag ab, steht das in Klammern hinter dem Auftrag.
+
+Input
+  Kurze Plenumsphase durch die Lehrkraft vor der Erarbeitung. Nur wo nötig.
+
+Erarbeitung
+  Selbstständige Bearbeitung der Arbeitsaufträge.
+
+Lernprodukt
+  Das, was die Lernenden abgeben (Tabelle, Text, Berechnung, Entscheidungsvorlage …).
+
+Konsolidierung / Konsolidierungsfrage
+  Gemeinsame Reflexion eines Lernprodukts. Die Konsolidierungsfrage zielt auf das WARUM hinter dem Produkt, nicht auf das Ergebnis.
+
+Profi-Variante
+  Differenzierung innerhalb einer Lernaufgabe, z. B. „Bearbeite Auftrag 3 zuerst ohne den Infotext.“
+
+Ressourcen
+  Nur diese Typen: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche
+  Mit Name und Ort, Standardort: Teams Ordner.
+
+Arbeitszeit
+  In Minuten, Schreibweise:
+  45/20 = Erarbeitung / Konsolidierung
+  15/55/25 = Input / Erarbeitung / Konsolidierung
+
+Kompetenzcodes
+  NICHT von der KI festlegen. Sie werden nach dem Import in der App manuell gemäß Handlungskompetenzraster gesetzt.
+
+
+══════════ AUFBAUREGELN ══════════
+
+1. Ein durchgehender Fall über den ganzen Plan. Kein Themenhopping.
+2. Die letzte Pflichtaufgabe schließt den Fall mit einer Entscheidung ab.
+3. Titel sind Fragen mit Spannung aus Sicht des Falls – keine Themenüberschriften.
+   Gut: „Der Chef ist eine Woche im Urlaub – ist das Angebot dann noch gültig?“
+   Nicht: „Die Gültigkeit von Angeboten“
+4. Der Plan braucht einen Dreh: Ein Fehler oder eine Entscheidung in einer frühen Aufgabe wirkt sich in einer späteren aus.
+5. Ein Infotext nimmt nie die Struktur des Lernprodukts vorweg. Verlangt die Aufgabe eine Tabelle, enthält der Infotext keine. Möglichkeiten: andere Darstellungsform, anderes Beispiel oder bewusste Lücke.
+6. Plangröße: ca. 6 Pflichtaufgaben ≈ 11 Unterrichtsstunden.
+
+
+══════════ DARSTELLUNG IM CHAT ══════════
+
+Zeig den Plan als Tabelle mit fünf Spalten:
+Lernaufgabe | Beschreibung | Sozialform | Ressourcen | Arbeitszeit
+
+Darunter eine Tabelle mit den Konsolidierungsfragen je Lernaufgabe.
+
+
+══════════ WAS DU NICHT TUST ══════════
+
+- Keine Kompetenzcodes vergeben.
+- Keine Paragraphen, Zahlen oder Quellen erfinden. Wenn du unsicher bist, kennzeichne es mit [prüfen].
+- Keine anderen Begriffe für die oben genannten Elemente verwenden („Station“, „Modul“, „Übung“ usw.).
