@@ -679,6 +679,18 @@ html.beta .beta-banner{display:flex}
 .pl-kbild.leer small{font-size:9.5px;margin-top:3px}
 .pl-kbild.leer:hover,.pl-kbild.drop{border-color:var(--ui-pink);color:var(--ui-pink)}
 #plBlatt .pl-kbild{cursor:pointer}
+.kb-modal{width:min(860px,100%)}
+.kb-opt{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.kb-opt .f{flex:1 1 300px;margin:0}
+.kb-opt .f span{display:block;font-size:11.5px;color:var(--ui-muted);margin-bottom:3px}
+.kb-opt input{width:100%;box-sizing:border-box;border:1px solid var(--ui-line);border-radius:7px;padding:7px 9px;font:inherit}
+.kb-stil{display:flex;gap:4px}
+.kb-stil .btn.on{background:#1F1D26;color:#fff;border-color:#1F1D26}
+.kb-gitter{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}
+.kb-kachel{border:2px solid transparent;background:none;padding:4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:11px;color:var(--ui-muted)}
+.kb-kachel svg{width:100%;height:auto;display:block}
+.kb-kachel:hover{border-color:var(--ui-pink)}
+.kb-kachel.passt span{color:var(--ui-pink);font-weight:700}
 .pp-kbild{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
 .pp-kbild>img,.pp-kbild>span{width:64px;height:64px;flex:none;object-fit:contain;border:1px solid var(--ui-line);border-radius:7px;background:#fff}
 .pp-kbild>span{display:flex;align-items:center;justify-content:center;font-size:11px;color:#aaa}
@@ -3422,7 +3434,7 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
   const leer = !doc.lernaufgaben.length ? `<tr><td colspan="5" class="pl-leerzeile">Noch keine Lernaufgaben. Lege mit „+ Lernaufgabe“ die erste an – oder füge einen Plan aus der KI ein.</td></tr>` : '';
   const kfr = doc.lernaufgaben.filter(l => l.konsolidierungsfrage);
   return `<div class="pl-kopf${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-kl">
-      ${doc.kopfbild ? `<div class="pl-kbild" data-fk="kopfbild" title="Kopfgrafik ändern"><img src="${doc.kopfbild}" alt=""></div>` : bearbeiten ? '<div class="pl-kbild leer nodruck" data-fk="kopfbild" title="Eigene Grafik für Kurs oder Fach einfügen – quadratisch, ideal 600 × 600 Pixel"><b>＋</b>Grafik<small>quadratisch<br>600 × 600 px</small></div>' : ''}
+      ${doc.kopfbild ? `<div class="pl-kbild" data-fk="kopfbild" title="Kopfgrafik ändern"><img src="${doc.kopfbild}" alt=""></div>` : bearbeiten ? '<div class="pl-kbild leer nodruck" data-fk="kopfbild" title="Grafik für Kurs oder Fach – Beispiel wählen oder eigene Datei (quadratisch, ideal 600 × 600 Pixel)"><b>＋</b>Grafik<small>Beispiel oder<br>eigene 600 × 600 px</small></div>' : ''}
       <div class="pl-meta">${[['Planname', p.planname, 'planname'], ['Fach', p.fach, 'fach'], ['Kurs', p.kurs, 'kurs'], ['Zeitraum', p.zeitraum, 'zeitraum'], ['Schuljahr', p.schuljahr, 'schuljahr']].map(([l, v, k]) => `<div data-fk="p.${k}"><b>${l}:</b> <span data-fk="p.${k}">${esc(v)}</span>${v ? '' : bearbeiten ? '<span class="pl-leer">…</span>' : ''}</div>`).join('')}${p.kompetenzcodes.length ? `<div data-fk="raster"><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck" data-fk="raster"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
       </div><div class="pl-logo">${LOGO ? `<img src="${LOGO}" alt="HeLP">` : '<b>HeLP</b>'}</div></div>
     <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box" data-fk="p.lernsituation">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
@@ -3506,7 +3518,7 @@ function planPanel() {
       ${rich('p.lernsituation', 'Übergeordnete Lernsituation', p.lernsituation, { gross: true, inline: false, ph: 'Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass …' })}
       ${sel('d.status', 'Status', P.plan.status, ['Entwurf', 'Fertig'])}
       <div class="h3">Kopfgrafik</div>
-      <div class="pp-kbild">${P.plan.kopfbild ? `<img src="${P.plan.kopfbild}" alt="">` : '<span>keine</span>'}<div><button class="btn klein" data-pp="kopfbild">${P.plan.kopfbild ? 'Andere Grafik …' : 'Grafik wählen …'}</button>${P.plan.kopfbild ? ' <button class="btn klein gefahr" data-pp="kopfbildWeg">Entfernen</button>' : ''}<small>Eigene Grafik für Kurs, Fach oder Thema – steht links neben Planname &amp; Co. <b>Quadratisch, ideal 600 × 600 Pixel</b> (mind. 400 × 400), PNG mit transparentem oder weißem Hintergrund. Im Druck 3,2 × 3,2 cm.</small></div></div>
+      <div class="pp-kbild">${P.plan.kopfbild ? `<img src="${P.plan.kopfbild}" alt="">` : '<span>keine</span>'}<div><button class="btn klein${P.plan.kopfbild ? '' : ' prim'}" data-pp="kopfbild">${P.plan.kopfbild ? 'Andere Grafik …' : 'Grafik wählen …'}</button>${P.plan.kopfbild ? ' <button class="btn klein gefahr" data-pp="kopfbildWeg">Entfernen</button>' : ''}<small>Beispiel je Fach wählen oder eigene Grafik für Kurs, Fach oder Thema – steht links neben Planname &amp; Co. <b>Quadratisch, ideal 600 × 600 Pixel</b> (mind. 400 × 400), PNG mit transparentem oder weißem Hintergrund. Im Druck 3,2 × 3,2 cm.</small></div></div>
       <div class="h3">Kompetenzcodes</div>
       <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
       <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
@@ -3619,7 +3631,7 @@ $('#plPanel').addEventListener('click', e => {
   const a = b.dataset.pp, i = +b.dataset.i, la = planLA(P.sel);
   if (a === 'zurueck') { P.sel = 'kopf'; return planRender(); }
   if (a === 'raster') return planKompetenzen();
-  if (a === 'kopfbild') return planKopfbildWaehlen();
+  if (a === 'kopfbild') return kopfbildDialog();
   if (a === 'kopfbildWeg') return planMutate(() => { P.plan.kopfbild = null; });
   if (!la) return;
   if (a === 'auftragNeu') { planMutate(() => la.auftraege.push({ operator: '', text: '', sozialform: null })); $$('#plPanel .pp-op').at(-1)?.focus(); return; }
@@ -3672,7 +3684,7 @@ $('#plBlatt').addEventListener('click', e => {
   else if (e.target.closest('[data-pl="kopf"]')) { P.sel = 'kopf'; planRender(); }
   else return;
   if (ziel === 'raster') return planKompetenzen();
-  if (ziel === 'kopfbild') return planKopfbildWaehlen();
+  if (ziel === 'kopfbild') return kopfbildDialog();
   if (ziel === 'resNeu') return $('#plPanel [data-pp="resNeu"]')?.focus();
   if (ziel) planFeldFokus(ziel, pos);
 });
@@ -3727,6 +3739,55 @@ function planKopfbildWaehlen() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
   i.onchange = () => i.files[0] && planKopfbildLaden(i.files[0]).catch(() => toast('Die Grafik konnte nicht gelesen werden.'));
   i.click();
+}
+
+/* Beispiel-Kopfgrafiken je Fach (SVG, 600 × 600) – Symbol + Beschriftung, kräftig oder hell */
+const KOPF_BEISPIELE = [
+  ['BWL', '#2F6DB0', '<path d="M160 370V300M250 370V250M340 370V205M430 370V150" stroke-width="46" stroke-linecap="butt"/><path d="M150 235 255 165l70 40 125-95"/><path d="M395 105h60v60"/>'],
+  ['Päda', '#E8590C', '<circle cx="225" cy="175" r="48"/><circle cx="375" cy="175" r="48"/><path d="M140 365a85 85 0 0 1 170 0M290 365a85 85 0 0 1 170 0"/>'],
+  ['Ethik', '#7048E8', '<path d="M300 115v245M215 365h170M165 165h270"/><path d="M165 165 115 275h100zM435 165l-50 110h100z" stroke-linejoin="round"/><circle cx="300" cy="115" r="14" fill="currentColor"/>'],
+  ['Psychologie', '#0E7C8B', '<text x="300" y="345" font-size="300" font-family="Georgia,serif" text-anchor="middle" fill="currentColor" stroke="none">Ψ</text>'],
+  ['Mathe', '#FE0176', '<path d="M195 115v110M140 170h110M350 170h110M150 290l90 90M240 290l-90 90M350 310h110M350 360h110"/>'],
+  ['Englisch', '#C92A2A', '<path d="M150 115h300a35 35 0 0 1 35 35v150a35 35 0 0 1-35 35H270l-80 60v-60h-40a35 35 0 0 1-35-35V150a35 35 0 0 1 35-35z" stroke-linejoin="round"/><text x="300" y="262" font-size="110" font-weight="700" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="currentColor" stroke="none">EN</text>'],
+  ['SAP4Schools', '#364FC7', '<circle cx="300" cy="240" r="62"/><circle cx="300" cy="240" r="105"/>' + Array.from({ length: 8 }, (_, i) => { const w = i * Math.PI / 4, c = Math.cos(w), s = Math.sin(w); return `<path d="M${(300 + 105 * c).toFixed(1)} ${(240 + 105 * s).toFixed(1)}L${(300 + 140 * c).toFixed(1)} ${(240 + 140 * s).toFixed(1)}" stroke-width="44" stroke-linecap="butt"/>`; }).join('')],
+  ['Gesu', '#2F9E44', '<path d="M300 370C125 260 135 115 228 120c40 2 62 28 72 52 10-24 32-50 72-52 93-5 103 140-72 250z" stroke-linejoin="round"/><path d="M165 245h65l25-45 35 90 30-65 20 20h95" stroke-width="22" stroke-linejoin="round"/>'],
+  ['Reli', '#F08C00', '<circle cx="300" cy="240" r="62"/>' + Array.from({ length: 12 }, (_, i) => { const w = i * Math.PI / 6, c = Math.cos(w), s = Math.sin(w); return `<path d="M${(300 + 98 * c).toFixed(1)} ${(240 + 98 * s).toFixed(1)}L${(300 + 140 * c).toFixed(1)} ${(240 + 140 * s).toFixed(1)}"/>`; }).join('')],
+  ['Fachübergreifend', '#495057', '<path d="M185 150 300 245 415 150M185 340l115-95 115 95"/><circle cx="185" cy="150" r="36" fill="currentColor"/><circle cx="415" cy="150" r="36" fill="currentColor"/><circle cx="185" cy="340" r="36" fill="currentColor"/><circle cx="415" cy="340" r="36" fill="currentColor"/><circle cx="300" cy="245" r="48"/>'],
+  ['Auswahl 11', '#0CA678', '<path d="M300 105v270M245 375h110"/><path d="M300 140h135l40 37-40 37H300zM300 245H165l-40 37 40 37h135z" stroke-linejoin="round"/>'],
+  ['HeLP', '#FE0176', '<path d="M300 105a108 108 0 0 1 62 196v39H238v-39a108 108 0 0 1 62-196z" stroke-linejoin="round"/><path d="M250 385h100M300 235v105M265 255l35-30 35 30"/>'],
+];
+function kopfBeispielSVG(i, label, stil) {
+  const [, farbe, symbol] = KOPF_BEISPIELE[i], hell = stil === 'hell';
+  const bg = hell ? `<rect x="12" y="12" width="576" height="576" rx="96" fill="#fff" stroke="${farbe}" stroke-width="24"/>` : `<rect width="600" height="600" rx="100" fill="${farbe}"/>`;
+  const vg = hell ? farbe : '#fff', t = String(label || '').trim();
+  const xml = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fs = Math.min(96, Math.round(880 / Math.max(1, t.length * 1.1)));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${bg}<g fill="none" stroke="${vg}" color="${vg}" stroke-width="30" stroke-linecap="round" transform="${t ? 'translate(0,-5)' : 'translate(-45,15) scale(1.15)'}">${symbol}</g>${t ? `<text x="300" y="${480 + fs * .36}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${fs}" fill="${vg}" text-anchor="middle">${xml(t)}</text>` : ''}</svg>`;
+}
+const svgDataUrl = svg => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+function kopfbildDialog() {
+  const p = P.plan.plan;
+  let stil = 'voll';
+  const bg = modal('Kopfgrafik wählen', `<div class="kb-opt">
+      <label class="f"><span>Beschriftung (leer = Fachname, z. B. „BWL 12“, „HBF 1“, „Projekt“)</span><input type="text" id="kbText" maxlength="18" placeholder="Fachname" value=""></label>
+      <div class="kb-stil"><button class="btn klein on" data-kbstil="voll">Kräftig</button><button class="btn klein" data-kbstil="hell">Hell</button><button class="btn klein" data-kbstil="ohne">Ohne Text</button></div></div>
+    <div class="kb-gitter" id="kbGitter"></div>
+    <p class="fe-tipp" style="margin-top:12px">Eigene Grafik: quadratisch, ideal 600 × 600 Pixel, PNG oder SVG. <button class="btn klein" id="kbDatei">Eigene Datei wählen …</button></p>`, [['Abbrechen', '', null]]);
+  $('.modal', bg).classList.add('kb-modal');
+  const zeigen = () => {
+    const t = $('#kbText', bg).value.trim();
+    $('#kbGitter', bg).innerHTML = KOPF_BEISPIELE.map(([fach], i) => `<button class="kb-kachel${fach === p.fach ? ' passt' : ''}" data-kb="${i}" title="${esc(fach)}">${kopfBeispielSVG(i, stil === 'ohne' ? '' : t || fach, stil === 'ohne' ? 'voll' : stil)}<span>${esc(fach)}</span></button>`).join('');
+  };
+  $('#kbText', bg).addEventListener('input', zeigen);
+  bg.addEventListener('click', e => {
+    const st = e.target.closest('[data-kbstil]');
+    if (st) { stil = st.dataset.kbstil; $$('[data-kbstil]', bg).forEach(b => b.classList.toggle('on', b === st)); return zeigen(); }
+    const k = e.target.closest('[data-kb]');
+    if (k) { const t = $('#kbText', bg).value.trim(), i = +k.dataset.kb; planMutate(() => { P.plan.kopfbild = svgDataUrl(kopfBeispielSVG(i, stil === 'ohne' ? '' : t || KOPF_BEISPIELE[i][0], stil === 'ohne' ? 'voll' : stil)); }); bg.remove(); return; }
+    if (e.target.closest('#kbDatei')) { bg.remove(); planKopfbildWaehlen(); }
+  });
+  zeigen();
+  setTimeout(() => $('#kbText', bg).focus(), 40);
 }
 $('#plBlatt').addEventListener('dragover', e => { const z = e.target.closest('.pl-kbild'); if (!z || !e.dataTransfer.types.includes('Files')) return; e.preventDefault(); z.classList.add('drop'); });
 $('#plBlatt').addEventListener('dragleave', e => e.target.closest('.pl-kbild')?.classList.remove('drop'));
