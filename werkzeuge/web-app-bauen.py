@@ -1,14 +1,21 @@
-"""Baut den Ordner web-app/ aus HeLP-Editor.html.
+"""Baut die Web-App aus HeLP-Editor.html.
 
-Aufruf (im Projektordner):  python3 werkzeuge/web-app-bauen.py
+Aufruf (im Projektordner):
+    python3 werkzeuge/web-app-bauen.py                    # Live-Version nach web-app/
+    python3 werkzeuge/web-app-bauen.py --beta             # Beta-Version nach web-app/beta/
+    python3 werkzeuge/web-app-bauen.py --ziel _site       # anderer Zielordner (so baut GitHub)
 
-- kopiert HeLP-Editor.html nach web-app/index.html und setzt dabei
-  Web-App-Kennung, Versionsnummer und die Feedback-Angaben aus werkzeuge/feedback.json ein
-- kopiert den Claude-Skill (help-arbeitsblatt.zip) dazu
-- schreibt web-app/sw.js mit einer Version, die sich aus dem Inhalt ergibt
+- kopiert HeLP-Editor.html als index.html und setzt dabei Web-App-Kennung, Kanal (live/beta),
+  Versionsnummer und die Feedback-Angaben aus werkzeuge/feedback.json ein
+- kopiert Manifest und Symbole aus werkzeuge/web/ (Beta: eigener Name und Symbole mit BETA-Band)
+- kopiert die Claude-Skills (help-arbeitsblatt.zip, help-plan-json.zip) dazu
+- schreibt sw.js mit einer Version, die sich aus dem Inhalt ergibt
   (geänderter Editor → neue Version → installierte Apps aktualisieren sich)
-Danach committen und pushen; GitHub veröffentlicht web-app/ automatisch.
+
+Veröffentlicht wird automatisch: GitHub baut bei jedem Push auf main (Live) oder beta (Beta)
+beide Versionen neu – Live unter …/help-editor/, Beta unter …/help-editor/beta/.
 """
+import argparse
 import hashlib
 import html as htmlmod
 import json
@@ -16,9 +23,15 @@ import os
 import shutil
 
 basis = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-quelle = os.path.join(basis, 'HeLP-Editor.html')
-ziel = os.path.join(basis, 'web-app')
-os.makedirs(ziel, exist_ok=True)
+web = os.path.join(basis, 'werkzeuge', 'web')
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--beta', action='store_true', help='Beta-Version bauen')
+ap.add_argument('--ziel', help='Zielordner (Standard: web-app bzw. web-app/beta)')
+arg = ap.parse_args()
+kanal = 'beta' if arg.beta else 'live'
+ziel = os.path.abspath(arg.ziel) if arg.ziel else os.path.join(basis, 'web-app', *(['beta'] if arg.beta else []))
+os.makedirs(os.path.join(ziel, 'icons'), exist_ok=True)
 
 feedback = {}
 pfad_fb = os.path.join(basis, 'werkzeuge', 'feedback.json')
@@ -26,21 +39,40 @@ if os.path.exists(pfad_fb):
     with open(pfad_fb, encoding='utf-8') as f:
         feedback = json.load(f)
 
-with open(quelle, encoding='utf-8') as f:
+with open(os.path.join(basis, 'HeLP-Editor.html'), encoding='utf-8') as f:
     seite = f.read()
 titel = '<title>HeLP-Editor</title>'
 assert titel in seite
-metas = ['<meta name="help-webapp" content="1">']
+metas = ['<meta name="help-webapp" content="1">', f'<meta name="help-kanal" content="{kanal}">']
 for schluessel, name in (('github', 'help-feedback-github'), ('mail', 'help-feedback-mail')):
     if feedback.get(schluessel):
         metas.append(f'<meta name="{name}" content="{htmlmod.escape(feedback[schluessel])}">')
 
-shutil.copyfile(os.path.join(basis, 'help-arbeitsblatt.zip'), os.path.join(ziel, 'help-arbeitsblatt.zip'))
+# Skills zum Herunterladen
+for zip_name in ('help-arbeitsblatt.zip', 'help-plan-json.zip'):
+    q = os.path.join(basis, zip_name)
+    if os.path.exists(q):
+        shutil.copyfile(q, os.path.join(ziel, zip_name))
+
+# Manifest und Symbole
+with open(os.path.join(web, 'manifest.webmanifest'), encoding='utf-8') as f:
+    manifest = json.load(f)
+if arg.beta:
+    manifest['name'] = 'HeLP-Editor Beta'
+    manifest['short_name'] = 'HeLP Beta'
+    manifest['description'] = 'Beta-Version des HeLP-Editors zum Testen neuer Funktionen.'
+manifest_txt = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
+with open(os.path.join(ziel, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
+    f.write(manifest_txt)
+icon_quelle = os.path.join(web, 'icons-beta' if arg.beta else 'icons')
+icons = sorted(os.listdir(icon_quelle))
+for n in icons:
+    shutil.copyfile(os.path.join(icon_quelle, n), os.path.join(ziel, 'icons', n))
 
 # Version aus allem, was ausgeliefert wird
-inhalt = (seite + ''.join(metas)).encode('utf-8')
-for name in ['manifest.webmanifest'] + sorted('icons/' + f for f in os.listdir(os.path.join(ziel, 'icons'))):
-    with open(os.path.join(ziel, name), 'rb') as f:
+inhalt = (seite + ''.join(metas) + manifest_txt).encode('utf-8')
+for n in icons:
+    with open(os.path.join(icon_quelle, n), 'rb') as f:
         inhalt += f.read()
 with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), 'rb') as f:
     inhalt += f.read()
@@ -50,7 +82,7 @@ metas.append(f'<meta name="help-version" content="{version}">')
 with open(os.path.join(ziel, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(seite.replace(titel, titel + '\n' + '\n'.join(metas), 1))
 with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), encoding='utf-8') as f:
-    sw = f.read().replace('__VERSION__', version)
+    sw = f.read().replace('__VERSION__', version).replace('__KANAL__', kanal)
 with open(os.path.join(ziel, 'sw.js'), 'w', encoding='utf-8') as f:
     f.write(sw)
-print('web-app gebaut, Version', version, '| E-Mail-Knopf:', 'an' if feedback.get('mail') else 'aus')
+print(f'web-app ({kanal}) gebaut nach {os.path.relpath(ziel, basis)}, Version {version} | E-Mail-Knopf:', 'an' if feedback.get('mail') else 'aus')

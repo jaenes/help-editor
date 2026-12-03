@@ -1,10 +1,11 @@
-# Veröffentlicht den Ordner web-app/ auf GitHub Pages, sobald er sich auf main ändert.
+# Baut Live-Version (Branch main) und Beta-Version (Branch beta) und veröffentlicht beide auf GitHub Pages:
+#   Live: https://jaenes.github.io/help-editor/
+#   Beta: https://jaenes.github.io/help-editor/beta/
 name: Web-App veröffentlichen
 
 on:
   push:
-    branches: [main]
-    paths: ['web-app/**', '.github/workflows/web-app.yml']
+    branches: [main, beta]
   workflow_dispatch:
 
 permissions:
@@ -24,9 +25,27 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live
+      - uses: actions/checkout@v4
+        id: beta
+        continue-on-error: true
+        with:
+          ref: beta
+          path: beta
+      - name: Live bauen
+        run: python3 live/werkzeuge/web-app-bauen.py --ziel _site
+      - name: Beta bauen
+        run: |
+          if [ -f beta/werkzeuge/web-app-bauen.py ]; then
+            python3 beta/werkzeuge/web-app-bauen.py --beta --ziel _site/beta
+          else
+            echo "Kein Branch beta – nur die Live-Version wird veröffentlicht."
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web-app
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4

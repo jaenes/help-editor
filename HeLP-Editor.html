@@ -566,6 +566,12 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .karte .chip{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;margin-bottom:4px}
 .karte .karte-stapel{font-size:11px;border:1px solid var(--ui-line);border-radius:6px;padding:2px 4px;background:#fff;max-width:100%}
 .karte.zieht{opacity:.45}
+.beta-schild{display:none;margin-left:6px;background:#FE0176;color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:2px 6px;border-radius:5px;vertical-align:middle}
+html.beta .beta-schild{display:inline-block}
+.beta-banner{display:none;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF0F7;border:1px solid #FFC2DD;border-left:5px solid #FE0176;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:13px;line-height:1.45}
+html.beta .beta-banner{display:flex}
+.beta-banner>div:first-child{flex:1 1 360px}
+.beta-akt{display:flex;gap:6px;flex-wrap:wrap}
 .start-kopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .start-kopf h1{margin:0;font-size:26px;letter-spacing:-.4px;display:flex;align-items:center;gap:12px}
 .start-kopf h1 .mk{width:38px;height:38px;border-radius:10px;font-size:19px}
@@ -634,7 +640,7 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 
 <div id="app">
   <header id="top">
-    <div class="logo" id="zurStart" title="Zum Schreibtisch"><img data-logo alt="HeLP">Editor</div>
+    <div class="logo" id="zurStart" title="Zum Schreibtisch"><img data-logo alt="HeLP">Editor<span class="beta-schild">Beta</span></div>
     <button class="btn ghost" id="btnStart" title="Zum Schreibtisch mit allen Stapeln, Plänen und Blättern">🗂 Schreibtisch</button>
     <select class="doc-wahl" id="docWahl" title="Zu einem anderen Blatt wechseln"></select>
     <div class="sep"></div>
@@ -704,13 +710,15 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 <div id="start" class="hidden">
   <div class="sch">
     <aside class="sch-leiste">
-      <div class="sch-logo" title="HeLP-Editor"><img data-logo alt="HeLP – Empower Students"><span>Editor</span></div>
+      <div class="sch-logo" title="HeLP-Editor"><img data-logo alt="HeLP – Empower Students"><span>Editor</span><span class="beta-schild">Beta</span></div>
       <div class="h3">Stapel</div>
       <div id="stapelListe"></div>
       <button class="btn klein" id="stapelNeu" style="width:100%;justify-content:center;margin-top:8px">+ Neuer Stapel</button>
       <div class="sch-tipp">Ein <b>Stapel</b> ist z. B. ein Fach oder eine Schulform. Darin liegen deine <b>Pläne</b>, darin die <b>Arbeitsblätter</b>. Blätter einfach auf einen Stapel ziehen.</div>
     </aside>
     <main class="start-in">
+      <div class="beta-banner" id="betaBanner"><div><b>🧪 Beta-Version</b> – hier probierst du neue Funktionen aus, bevor sie für alle freigegeben werden. Deine Blätter in der Beta liegen getrennt von der normalen Version.</div>
+        <div class="beta-akt"><button class="btn klein" id="betaUebernehmen" title="Kopiert deine Stapel und Blätter aus der normalen Version in die Beta. In der normalen Version bleibt alles, wie es ist.">Blätter aus der normalen Version übernehmen</button><a class="btn klein" href="../" title="Zur normalen (stabilen) Version">Zur normalen Version →</a><button class="btn klein ghost" id="betaFeedback">💡 Rückmeldung</button></div></div>
       <div class="start-kopf">
         <div><div class="sch-pfad" id="schPfad">Schreibtisch</div><h1 id="schTitel">Schreibtisch</h1><p id="schUnter">Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p></div>
         <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
@@ -1373,6 +1381,11 @@ const PRESETS = {
 /* =====================================================================
    Zustand, Undo/Redo
    ===================================================================== */
+/* Kanal: Live oder Beta (wird beim Bauen der Web-App gesetzt). Die Beta hat eigenen Speicher. */
+const KANAL = document.querySelector('meta[name=help-kanal]')?.content || 'live';
+const BETA = KANAL === 'beta';
+const LS = k => (BETA ? 'beta:' : '') + k;
+if (BETA) document.documentElement.classList.add('beta');
 const S = { doc: null, sel: null, editing: null, editPre: null, cur: null, zoom: 1, undo: [], redo: [], original: null, fileHandle: null, dateiStand: true, clip: null, lib: [], hilfen: true };
 
 function snap() { return JSON.stringify({ meta: S.doc.meta, seiten: S.doc.seiten }); }
@@ -2170,7 +2183,7 @@ document.addEventListener('click', e => {
   if (!S.doc) return;
   const b = e.target.closest('.farbwahl [data-fv]'); if (b) return farbeSetzen(b.closest('.farbwahl'), b.dataset.fv);
   const w = e.target.closest('[data-palweg]'); if (w) { e.preventDefault(); return mutate(() => { const p = [...palette()]; p.splice(+w.dataset.palweg, 1); S.doc.meta.palette = p.length ? p : null; }); }
-  if (e.target.closest('[data-palstd]')) { try { const v = vorgaben(); v.palette = [...palette()]; localStorage.setItem('help-vorgaben', JSON.stringify(v)); toast('Palette wird für neue Blätter verwendet.'); } catch { } }
+  if (e.target.closest('[data-palstd]')) { try { const v = vorgaben(); v.palette = [...palette()]; localStorage.setItem(LS('help-vorgaben'), JSON.stringify(v)); toast('Palette wird für neue Blätter verwendet.'); } catch { } }
 });
 document.addEventListener('change', e => {
   if (!S.doc) return;
@@ -2224,7 +2237,7 @@ $('#tabsL').onclick = e => { const t = e.target.closest('[data-tab]'); if (t) sh
    Elemente einfügen
    ===================================================================== */
 // Persönliche Auswahl: ausgeblendete Bausteine stehen unter „Weitere Bausteine“ (gespeichert in diesem Browser)
-const palVersteckt = () => { try { return new Set(JSON.parse(localStorage.getItem('help-bausteine-aus') || '[]')); } catch { return new Set(); } };
+const palVersteckt = () => { try { return new Set(JSON.parse(localStorage.getItem(LS('help-bausteine-aus')) || '[]')); } catch { return new Set(); } };
 function renderPalette() {
   const aus = palVersteckt(), an = S.palAnpassen;
   const kachel = ([k, n, ic]) => `<div class="tile${an ? ' anpassen' + (aus.has(k) ? ' aus' : '') : ''}" draggable="${!an}" data-typ="${k}" title="${an ? (aus.has(k) ? 'Einblenden' : 'Ausblenden') : n.replace(/&shy;/g, '') + ' einfügen'}">${an ? `<i class="tile-chk">${aus.has(k) ? '' : '✓'}</i>` : ''}${ic}<span>${n}</span></div>`;
@@ -2241,11 +2254,11 @@ const palPane = $('[data-pane="bausteine"]');
 palPane.addEventListener('click', e => {
   if (e.target.id === 'palAnpassen') { S.palAnpassen = true; return renderPalette(); }
   if (e.target.id === 'palFertig') { S.palAnpassen = false; return renderPalette(); }
-  if (e.target.id === 'palAlle') { localStorage.setItem('help-bausteine-aus', '[]'); return renderPalette(); }
+  if (e.target.id === 'palAlle') { localStorage.setItem(LS('help-bausteine-aus'), '[]'); return renderPalette(); }
   const t = e.target.closest('.tile'); if (!t) return;
   if (S.palAnpassen) {
     const aus = palVersteckt(); aus.has(t.dataset.typ) ? aus.delete(t.dataset.typ) : aus.add(t.dataset.typ);
-    try { localStorage.setItem('help-bausteine-aus', JSON.stringify([...aus])); } catch { }
+    try { localStorage.setItem(LS('help-bausteine-aus'), JSON.stringify([...aus])); } catch { }
     return renderPalette();
   }
   bausteinEinfuegen(t.dataset.typ);
@@ -2541,7 +2554,7 @@ $('#canvas').addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.pr
    ===================================================================== */
 const DB = {
   db: null,
-  open() { return new Promise(res => { setTimeout(() => res(false), 2500); try { const r = indexedDB.open('help-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('blaetter', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch { res(false); } }); },
+  open() { return new Promise(res => { setTimeout(() => res(false), 2500); try { const r = indexedDB.open(BETA ? 'help-editor-beta' : 'help-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('blaetter', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch { res(false); } }); },
   req(mode, fn) { return new Promise(res => { if (!this.db) return res(null); const q = fn(this.db.transaction('blaetter', mode).objectStore('blaetter')); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); },
   all() { return this.req('readonly', s => s.getAll()).then(r => r || []); },
   get(id) { return this.req('readonly', s => s.get(id)); },
@@ -2639,7 +2652,7 @@ async function oeffneRecord(r) {
   S.docStapel = r.stapel;
   oeffneDoc(doc, { original: r.original }); S.dateiStand = true; updStatus();
 }
-function vorgaben() { try { return JSON.parse(localStorage.getItem('help-vorgaben') || '{}'); } catch { return {}; } }
+function vorgaben() { try { return JSON.parse(localStorage.getItem(LS('help-vorgaben')) || '{}'); } catch { return {}; } }
 function neuesBlatt(vor = {}) {
   const v = { ...DEF_META, icon: 'mathe', ...vorgaben(), ...vor };
   let icon = v.icon;
@@ -2654,7 +2667,7 @@ function neuesBlatt(vor = {}) {
       const m = { icon }; $$('[data-n]', bg).forEach(i => m[i.dataset.n] = i.value.trim());
       if (!m.titel) m.titel = [m.la, m.thema].filter(Boolean).join(' ') || 'Neues Arbeitsblatt';
       m.palette = v.palette || (PALETTEN[icon] ? [...PALETTEN[icon][1]] : null);
-      try { localStorage.setItem('help-vorgaben', JSON.stringify({ ...vorgaben(), art: m.art, fach: m.fach, plan: m.plan, la: m.la, thema: m.thema, autor: m.autor, icon })); } catch { }
+      try { localStorage.setItem(LS('help-vorgaben'), JSON.stringify({ ...vorgaben(), art: m.art, fach: m.fach, plan: m.plan, la: m.la, thema: m.thema, autor: m.autor, icon })); } catch { }
       S.docStapel = aktuellerStapel();
       oeffneDoc(normDoc({ meta: { ...DEF_META, ...m }, seiten: [{ typ: 'material', kopf: 'voll', elemente: [] }] }));
     }]]);
@@ -2674,8 +2687,8 @@ async function beispiel() {
 function zeigeStart() { if (S.editing) stopEdit(); $('#start').classList.remove('hidden'); ladeLib(); renderStart(); }
 /* Stapel (z. B. Fach oder Schulform) – persönlich, in diesem Browser gespeichert */
 const STAPEL_FARBEN = ['#FE0176', '#0E7C8B', '#3B5BDB', '#2F9E44', '#F08C00', '#7048E8', '#E03131', '#1098AD'];
-const stapelListe = () => { try { return JSON.parse(localStorage.getItem('help-stapel') || '[]'); } catch { return []; } };
-const stapelSpeichern = l => { try { localStorage.setItem('help-stapel', JSON.stringify(l)); } catch { } };
+const stapelListe = () => { try { return JSON.parse(localStorage.getItem(LS('help-stapel')) || '[]'); } catch { return []; } };
+const stapelSpeichern = l => { try { localStorage.setItem(LS('help-stapel'), JSON.stringify(l)); } catch { } };
 S.ansicht = 'alle';
 const aktuellerStapel = () => S.ansicht && S.ansicht !== 'alle' && stapelListe().some(x => x.id === S.ansicht) ? S.ansicht : undefined;
 async function blattVerschieben(id, stapel) {
@@ -2803,6 +2816,25 @@ stLeiste.addEventListener('dragover', e => { const it = e.target.closest('.st');
 stLeiste.addEventListener('dragleave', e => { const it = e.target.closest('.st'); if (it && !it.contains(e.relatedTarget)) it.classList.remove('drop'); });
 stLeiste.addEventListener('drop', e => { const it = e.target.closest('.st'); $$('.st.drop').forEach(x => x.classList.remove('drop')); if (!it || it.dataset.st === 'alle') return; e.preventDefault(); const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, it.dataset.st); });
 $('#stapelNeu').onclick = () => stapelNameDialog('Neuer Stapel', '', n => { const l = stapelListe(); const x = { id: 's' + uid(), name: n, farbe: STAPEL_FARBEN[l.length % STAPEL_FARBEN.length] }; l.push(x); stapelSpeichern(l); S.ansicht = x.id; renderStart(); });
+/* Beta: Stapel und Blätter einmalig aus der normalen Version kopieren (gleiche Herkunft → gleicher Browserspeicher) */
+async function ausLiveUebernehmen() {
+  if (!DB.db) return toast('Der Speicher ist in diesem Browser nicht verfügbar.');
+  const live = await new Promise(res => { try { const r = indexedDB.open('help-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('blaetter', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } });
+  const recs = live ? await new Promise(res => { const q = live.transaction('blaetter', 'readonly').objectStore('blaetter').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }) : [];
+  live?.close();
+  let lsStapel = []; try { lsStapel = JSON.parse(localStorage.getItem('help-stapel') || '[]'); } catch { }
+  if (!recs.length && !lsStapel.length) return toast('In der normalen Version liegt in diesem Browser noch nichts.');
+  const vorhanden = new Map(S.lib.concat(S.plaene || []).map(r => [r.id, r]));
+  const neu = recs.filter(r => !vorhanden.has(r.id) || (vorhanden.get(r.id).geaendert || 0) < (r.geaendert || 0));
+  if (!confirm(`${neu.length} ${neu.length === 1 ? 'Eintrag' : 'Einträge'} und ${lsStapel.length} Stapel aus der normalen Version in die Beta kopieren?\n\nIn der normalen Version bleibt alles unverändert. Blätter, die du in der Beta schon neuer bearbeitet hast, werden nicht überschrieben.`)) return;
+  for (const r of neu) await DB.put(r);
+  const st = stapelListe(), ids = new Set(st.map(x => x.id));
+  lsStapel.forEach(x => { if (!ids.has(x.id)) st.push(x); }); stapelSpeichern(st);
+  for (const k of ['help-vorgaben', 'help-bausteine-aus']) { const v = localStorage.getItem(k); if (v && !localStorage.getItem(LS(k))) localStorage.setItem(LS(k), v); }
+  toast(`${neu.length} ${neu.length === 1 ? 'Eintrag' : 'Einträge'} übernommen.`); ladeLib();
+}
+$('#betaUebernehmen').onclick = ausLiveUebernehmen;
+$('#betaFeedback').onclick = () => feedbackDialog();
 $('#saOeffnen').onclick = oeffnenDialog;
 $('#saKI').onclick = kiDialog;
 $('#saBeispiel').onclick = beispiel;
@@ -2922,7 +2954,7 @@ if (document.fonts) ['KaTeX_Main', 'KaTeX_Math'].forEach(f => document.fonts.loa
    Projekt und E-Mail-Adresse setzt werkzeuge/web-app-bauen.py aus werkzeuge/feedback.json als <meta>-Angaben ein. */
 const metaWert = n => document.querySelector(`meta[name=${n}]`)?.content || '';
 const FEEDBACK = { github: metaWert('help-feedback-github') || 'jaenes/help-editor', mail: metaWert('help-feedback-mail') };
-const APP_VERSION = metaWert('help-version') || 'Einzeldatei';
+const APP_VERSION = (metaWert('help-version') || 'Einzeldatei') + (BETA ? ' (Beta)' : '');
 function technikInfo() {
   const ua = navigator.userAgent;
   const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'unbekannt';

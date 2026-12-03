@@ -1,10 +1,12 @@
 // Erzeugt die App-Symbole der Web-App aus dem HeLP-Baum.
-// Aufruf: swift werkzeuge/icons-bauen.swift werkzeuge/assets/baum-gross.png web-app/icons
+// Aufruf: swift werkzeuge/icons-bauen.swift werkzeuge/assets/baum-gross.png werkzeuge/web/icons
+//         swift werkzeuge/icons-bauen.swift werkzeuge/assets/baum-gross.png werkzeuge/web/icons-beta beta
 import AppKit
 
 let args = CommandLine.arguments
 let quelle = NSImage(contentsOfFile: args[1])!
 let ziel = args[2]
+let beta = args.count > 3 && args[3] == "beta"
 
 func symbol(_ groesse: CGFloat, rand: CGFloat, rund: Bool, datei: String) {
     let bild = NSImage(size: NSSize(width: groesse, height: groesse))
@@ -25,6 +27,22 @@ func symbol(_ groesse: CGFloat, rand: CGFloat, rund: Bool, datei: String) {
     let s = min(innen / q.width, innen / q.height)
     let w = q.width * s, h = q.height * s
     quelle.draw(in: NSRect(x: (groesse - w) / 2, y: (groesse - h) / 2, width: w, height: h))
+    if beta {
+        // Rosa Band „BETA“ quer über die untere Ecke
+        let ctx = NSGraphicsContext.current!.cgContext
+        ctx.saveGState()
+        if rund { let r = groesse * 0.06; NSBezierPath(roundedRect: flaeche.insetBy(dx: r, dy: r), xRadius: groesse * 0.2, yRadius: groesse * 0.2).addClip() }
+        ctx.translateBy(x: groesse * 0.74, y: groesse * 0.26)
+        ctx.rotate(by: .pi / 4)
+        let bh = groesse * 0.16
+        NSColor(srgbRed: 254/255, green: 1/255, blue: 118/255, alpha: 1).set()
+        NSRect(x: -groesse, y: -bh / 2, width: groesse * 2, height: bh).fill()
+        let schrift = NSFont.systemFont(ofSize: bh * 0.62, weight: .heavy)
+        let txt = NSAttributedString(string: "BETA", attributes: [.font: schrift, .foregroundColor: NSColor.white, .kern: bh * 0.06])
+        let ts = txt.size()
+        txt.draw(at: NSPoint(x: -ts.width / 2, y: -ts.height / 2))
+        ctx.restoreGState()
+    }
     bild.unlockFocus()
     let rep = NSBitmapImageRep(data: bild.tiffRepresentation!)!
     try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(ziel)/\(datei)"))

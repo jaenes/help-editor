@@ -2,3 +2,5 @@
 tests/
 .claude/
 __pycache__/
+web-app/
+_site/
