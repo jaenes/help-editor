@@ -11,7 +11,7 @@ import sys
 TYPEN = {
     'ueberschrift', 'text', 'auftrag', 'merke', 'karo', 'rechenkasten', 'notiz', 'infobox',
     'tabelle', 'linien', 'bruch', 'raster', 'kreis', 'balken', 'zahlenstrahl', 'bild', 'reihe', 'postit',
-    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle', 'email', 'chat',
+    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle', 'notenschluessel', 'email', 'chat',
 }
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 FARBFELDER = {('karo', 'rahmen'), ('karo', 'linien'), ('merke', 'farbe'), ('notiz', 'farbe'), ('infobox', 'farbe'), ('pfeil', 'farbe'), ('raster', 'farbe')}
@@ -112,6 +112,8 @@ def hoehe(e, breite):
         return 4 + 6 * zeilen_text(txt, w - 40)
     if typ == 'punktetabelle':
         return 30
+    if typ == 'notenschluessel':
+        return 90 if e.get('darstellung') == 'hoch' else 24
     if typ == 'chat':
         return 2 * (e.get('w') or 70)
     if typ == 'email':

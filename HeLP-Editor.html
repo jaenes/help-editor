@@ -471,6 +471,16 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .ptab th{background:#F4F4F4;font-weight:700}
 .ptab td:first-child,.ptab th:first-child{text-align:left;width:30mm;font-weight:700;background:#F4F4F4}
 .ptab tr.leer td{height:9mm}
+.nsk-titel{font-weight:700;font-size:10pt;margin-bottom:1.5mm;display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
+.nsk-titel small{font-weight:400;font-size:8pt;color:#6B6878}
+.nsk{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;text-align:center;font-variant-numeric:tabular-nums}
+.nsk td,.nsk th{border:.25mm solid #9A97A3;padding:.9mm .4mm;white-space:nowrap}
+.nsk th{background:#F4F4F4;font-weight:700}
+.nsk.quer td:first-child,.nsk.quer th:first-child{text-align:left;width:19mm;font-weight:700;background:#F4F4F4;padding-left:1.2mm}
+.nsk .pz{color:#6B6878;font-size:7.5pt}
+.nsk.hoch td{padding:.7mm 1.5mm}
+.nsk.hoch td:first-child{font-weight:700}
+.nsk.hoch td.r{text-align:right}
 .pnote{margin-top:2.5mm;display:flex;gap:8mm;font-weight:700;font-size:10pt}
 .pnote span{display:inline-block;min-width:35mm;border-bottom:.3mm solid #1A1A1A}
 .mc-frage{font-weight:600}
@@ -1300,6 +1310,36 @@ function lueckenHTML(e) {
   }
   return `<div class="lt${e.loesung ? ' zeigen' : ''}" style="font-size:${e.groesse}pt">${e.wortkasten === 'oben' ? wk : ''}<div class="rich" data-field="html" style="line-height:${+e.zeilenabstand || 2}">${text}</div>${e.wortkasten === 'unten' ? wk : ''}</div>`;
 }
+/* ---------------------------------------------------------------- Notenschlüssel
+   Prozentgrenzen je Schulform; Note gilt ab (Prozent × Gesamtpunkte). Letzte Stufe = 0 % (darunter). */
+const NOTEN_SCHLUESSEL = {
+  bs: { name: 'Berufsschule (IHK-Schlüssel)', kurz: 'BS', kopf: 'Note', stufen: [['1', 94], ['1-', 92], ['2+', 89], ['2', 84], ['2-', 81], ['3+', 77], ['3', 71], ['3-', 67], ['4+', 62], ['4', 55], ['4-', 50], ['5+', 44], ['5', 37], ['5-', 30], ['6', 0]] },
+  bgy: { name: 'Berufliches Gymnasium (MSS-Punkte)', kurz: 'BGY', kopf: 'MSS', stufen: [['15', 95], ['14', 90], ['13', 85], ['12', 80], ['11', 75], ['10', 70], ['9', 65], ['8', 60], ['7', 55], ['6', 50], ['5', 45], ['4', 40], ['3', 33], ['2', 27], ['1', 20], ['0', 0]] },
+  bf: { name: 'Berufsfachschule (Abteilung 3)', kurz: 'BF', kopf: 'Note', stufen: [['1+', 95], ['1', 90], ['1-', 85], ['2+', 80], ['2', 75], ['2-', 70], ['3+', 65], ['3', 60], ['3-', 55], ['4+', 50], ['4', 45], ['4-', 40], ['5+', 33], ['5', 26], ['5-', 19], ['6', 0]] },
+};
+function notenGrenzen(schulform, gesamt, runden) {
+  const s = NOTEN_SCHLUESSEL[schulform] || NOTEN_SCHLUESSEL.bs;
+  // abrunden – zugunsten der Schülerinnen und Schüler (1e-9 gegen Rundungsfehler wie 0,1 × 3)
+  const r = runden === 'ganz' ? x => Math.floor(x + 1e-9) : runden === 'genau' ? x => Math.floor(x * 100 + 1e-9) / 100 : x => Math.floor(x * 2 + 1e-9) / 2;
+  return s.stufen.map(([note, proz]) => ({ note, proz, ab: proz ? Math.min(gesamt, r(gesamt * proz / 100)) : 0 }));
+}
+function notenschluesselHTML(e) {
+  const s = NOTEN_SCHLUESSEL[e.schulform] || NOTEN_SCHLUESSEL.bs;
+  const ges = +e.gesamt > 0 ? +e.gesamt : (S.punkteAuto || 0);
+  const g = notenGrenzen(e.schulform, ges, e.runden);
+  const schritt = e.runden === 'ganz' ? 1 : e.runden === 'genau' ? .01 : .5;
+  // bis-Wert: knapp unter der Grenze der besseren Note
+  const bis = i => i === 0 ? ges : Math.max(g[i].ab, Math.round((g[i - 1].ab - schritt) * 100) / 100);
+  const z = v => ges ? fmtZahl(v) : '';
+  const titel = `<div class="nsk-titel"><span>Notenschlüssel${ges ? ` (${fmtZahl(ges)} Punkte)` : ''}</span><small>${esc(s.name)}</small></div>`;
+  if (e.darstellung === 'hoch') {
+    return `<div>${titel}<table class="nsk hoch"><tr><th>${s.kopf === 'MSS' ? 'MSS-Punkte' : 'Note'}</th><th>Punkte</th>${e.mitProzent ? '<th>ab %</th>' : ''}</tr>
+      ${g.map((x, i) => `<tr><td>${esc(x.note)}</td><td>${!ges ? '' : i === g.length - 1 ? `unter ${fmtZahl(g[i - 1].ab)}` : bis(i) === x.ab ? z(x.ab) : `${z(x.ab)} – ${z(bis(i))}`}</td>${e.mitProzent ? `<td class="r">${x.proz ? x.proz + ' %' : '–'}</td>` : ''}</tr>`).join('')}</table></div>`;
+  }
+  return `<div>${titel}<table class="nsk quer"><tr><th>${s.kopf === 'MSS' ? 'MSS-Punkte' : 'Note'}</th>${g.map(x => `<th>${esc(x.note)}</th>`).join('')}</tr>
+    <tr><td>ab Punkte</td>${g.map((x, i) => `<td>${!ges ? '' : i === g.length - 1 ? `&lt;&#8239;${fmtZahl(g[i - 1].ab)}` : z(x.ab)}</td>`).join('')}</tr>
+    ${e.mitProzent ? `<tr class="pz"><td>ab %</td>${g.map(x => `<td>${x.proz || '–'}</td>`).join('')}</tr>` : ''}</table></div>`;
+}
 /* ---------------------------------------------------------------- Aufgaben nummerieren und Punkte summieren */
 function aufgabenBerechnen(doc) {
   const info = {}, gesamt = {}, liste = {};
@@ -1546,6 +1586,13 @@ const T = {
         ${e.mitNote ? '<div class="pnote">Note: <span></span> Unterschrift: <span style="min-width:55mm"></span></div>' : ''}</div>`;
     }
   },
+  notenschluessel: {
+    name: 'Notenschlüssel', def: { w: 176, h: 24, schulform: 'bs', darstellung: 'quer', runden: 'halb', gesamt: 0, mitProzent: true },
+    props: [['schulform', 'Schulform', 'sel', Object.entries(NOTEN_SCHLUESSEL).map(([k, v]) => [k, v.name])], ['darstellung', 'Darstellung', 'sel', [['quer', 'quer (eine Zeile pro Angabe)'], ['hoch', 'hoch (eine Zeile pro Note)']]],
+      ['runden', 'Punktgrenzen runden', 'sel', [['halb', 'auf halbe Punkte abrunden'], ['ganz', 'auf ganze Punkte abrunden'], ['genau', 'nicht runden (2 Nachkommastellen)']]], ['mitProzent', 'Prozentgrenzen anzeigen', 'check'],
+      ['gesamt', 'Gesamtpunkte (0 = aus den Aufgaben)', 'num', { min: 0, max: 1000, step: .5 }]],
+    html: e => notenschluesselHTML(e)
+  },
   email: {
     name: 'E-Mail-Fenster', edit: true, def: { w: 176, h: 90, titel: 'Neue Nachricht', von: '', an: 'kundenservice@beispiel.de', betreff: 'Reklamation Bestellung 4711', anhang: '', html: '<p>Sehr geehrte Damen und Herren,</p><p>…</p><p>Mit freundlichen Grüßen</p>', senden: 'Senden', mitVon: false, mitCc: true, mitLeiste: true, farbe: '', groesse: 10.5 },
     props: [['mitVon', 'Zeile „Von“ anzeigen', 'check'], ['mitCc', '„Cc Bcc“ anzeigen', 'check'], ['anhang', 'Anhang (Dateiname, leer = ohne)', 'text'], ['mitLeiste', 'Werkzeugleiste mit Senden-Knopf', 'check'], ['groesse', 'Schriftgröße (pt)', 'num', { min: 7, max: 20, step: .5 }], ['farbe', 'Farbe Titelleiste', 'farbe', { stdFarbe: '#5A6E8C' }]],
@@ -1730,6 +1777,7 @@ const PALETTE = [
   ['teilaufgabe', 'Teilaufgabe', `<svg viewBox="0 0 42 28"><text x="7" y="16" font-size="8" font-weight="700" font-family="Arial">a)</text><path d="M17 13h12" stroke="#BDBAC6" stroke-width="1.8"/><rect x="32" y="9" width="8" height="7" rx="1" fill="none" stroke="#777"/></svg>`],
   ['luecke', 'Lückentext', `<svg viewBox="0 0 42 28"><path d="M3 11h8M25 11h14M3 20h6M24 20h10" stroke="#BDBAC6" stroke-width="1.8"/><path d="M12 12.5h11M10 21.5h12" stroke="#222" stroke-width="1"/></svg>`],
   ['punktetabelle', 'Punkte&shy;tabelle', `<svg viewBox="0 0 42 28"><rect x="2" y="5" width="38" height="18" fill="#fff" stroke="#9A97A3"/><path d="M2 11h38M2 17h38M12 5v18M19 5v18M26 5v18M33 5v18" stroke="#9A97A3" stroke-width=".8"/><rect x="2.4" y="5.4" width="37.2" height="5.4" fill="#EEE"/></svg>`],
+  ['notenschluessel', 'Noten&shy;schlüssel', `<svg viewBox="0 0 42 28"><rect x="2" y="6" width="38" height="16" fill="#fff" stroke="#9A97A3"/><rect x="2.4" y="6.4" width="37.2" height="5" fill="#EEE"/><path d="M2 11.5h38M2 17h38M10 6v16M16 6v16M22 6v16M28 6v16M34 6v16" stroke="#9A97A3" stroke-width=".8"/><g font-size="3.6" font-family="Arial" font-weight="700" text-anchor="middle"><text x="13" y="10.3">1</text><text x="19" y="10.3">2</text><text x="25" y="10.3">3</text><text x="31" y="10.3">4</text></g></svg>`],
   ['email', 'E-Mail', `<svg viewBox="0 0 42 28"><rect x="3" y="3" width="36" height="22" rx="1.5" fill="#fff" stroke="#9AA6B8"/><rect x="3" y="3" width="36" height="5" rx="1.5" fill="#5A6E8C"/><path d="M6 12h14M6 16h20M6 20h17" stroke="#C9CED8" stroke-width="1.2"/><rect x="31" y="20" width="6" height="3" rx=".6" fill="#5A6E8C"/></svg>`],
   ['chat', 'Messenger-Chat', `<svg viewBox="0 0 42 28"><rect x="13" y="1" width="16" height="26" rx="3.2" fill="#15161A"/><rect x="14.2" y="2.2" width="13.6" height="23.6" rx="2.4" fill="#EFEAE2"/><rect x="14.2" y="2.2" width="13.6" height="4.5" rx="2" fill="#1F7A6E"/><rect x="15.5" y="9" width="8" height="3" rx="1" fill="#fff"/><rect x="18.5" y="14" width="8" height="3" rx="1" fill="#D9FDD3"/><rect x="15.5" y="19" width="7" height="3" rx="1" fill="#fff"/></svg>`],
   ['mc', 'Multiple Choice', `<svg viewBox="0 0 42 28"><g fill="none" stroke="#222" stroke-width="1"><rect x="5" y="4" width="5" height="5" rx=".8"/><rect x="5" y="12" width="5" height="5" rx=".8"/><rect x="5" y="20" width="5" height="5" rx=".8"/></g><path d="M6 14.5l1.6 1.6 3.4-4.6M6 22.5l1.6 1.6 3.4-4.6" fill="none" stroke="#1B7F4B" stroke-width="1.4"/><path d="M14 6.5h22M14 14.5h18M14 22.5h20" stroke="#BDBAC6" stroke-width="1.6"/></svg>`],
@@ -2440,6 +2488,7 @@ $('#props').addEventListener('change', e => {
     el[k] = typeof T[el.typ].def[k] === 'number' && inp.tagName === 'SELECT' ? Number(val) : val;
     if (el.kette && KETTEN_STIL.includes(k)) kettenGlieder(S.doc, el.kette).forEach(g => g.el[k] = el[k]);
     if (el.typ === 'qr' && k === 'beschriftung') el.h = r1(el.w + (val ? 5 : 0));
+    if (el.typ === 'notenschluessel') { if (k === 'darstellung') el.w = val === 'hoch' ? 80 : 176; el.h = autoHsync(el); if (k === 'schulform') try { localStorage.setItem(LS('help-schulform'), val); } catch { } }
   });
 });
 $('#props').addEventListener('click', e => {
@@ -2712,7 +2761,8 @@ function bausteinEinfuegen(key, pid, x, y) {
   if (key === 'bild') { S.bildZiel = null; S.bildPos = pid ? { pid, x, y } : null; $('#fileImg').click(); return; }
   const page = S.doc.seiten.find(p => p.id === (pid || S.cur)) || curPage();
   const el = neuesElement(key);
-  if (['auswahl', 'aufgabe', 'luecke', 'punktetabelle'].includes(el.typ)) el.h = autoHsync(el);
+  if (el.typ === 'notenschluessel') { try { const sf = localStorage.getItem(LS('help-schulform')); if (NOTEN_SCHLUESSEL[sf]) el.schulform = sf; } catch { } }
+  if (['auswahl', 'aufgabe', 'luecke', 'punktetabelle', 'notenschluessel'].includes(el.typ)) el.h = autoHsync(el);
   platzieren(el, page, x, y);
   mutate(() => { page.elemente.push(el); S.sel = el.id; S.cur = page.id; });
   nodeOf(el.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -3573,7 +3623,7 @@ Typen und Felder:
 - rechenkasten: grüner Kasten {titel="Rechenweg", zeilen, karo, text}
 - notiz: Post-it {text, farbe "gelb"|"pink"|"tuerkis"|"gruen"}
 - infobox: Hinweiskasten {text, farbe "pink"|"tuerkis"|"gruen"}
-- text: Fließtext {text, groesse (pt, Standard 11), rahmen "keiner"|"grau"|"tuerkis"|"pink"|"flaeche", zeilenabstand 1.2|1.35|1.5|2, zeilennummern true (Lesetext), nummerJede 1|5|10}; ueberschrift: {text}\n- formel: abgesetzte Formel {latex (ohne $), groesse (pt, 14), ausrichtung, farbe "schwarz"|"gruen"}\n- pfeil: {richtung "rechts"|"links"|"hoch"|"runter"|"rechts-runter"|"rechts-hoch"|"links-runter"|"links-hoch", farbe, spitzen "ende"|"beide"|"keine", bogen (-100..100), stil "durchgezogen"|"gestrichelt", w, h}\n- qr: QR-Code {url, beschriftung, w (28), stil \"schatten\"|\"rahmen\"|\"schlicht\", symbol \"auto\" (Play-Symbol bei YouTube/Vimeo)|\"video\"|\"keins\"}\n- luecke: Lückentext {text mit [[Lösung]] je Lücke, wortkasten \"keiner\"|\"oben\"|\"unten\", breite \"auto\"|\"gleich\", loesung true (nur Lösungsseite)}\n- aufgabe: Aufgabe mit Punkten {ebene 1 (Aufgabe 1, 2 …) | 2 (Teilaufgabe a, b …), text, punkte} – Nummern und Gesamtpunkte rechnet der Editor; punktetabelle {} am Ende einer Klassenarbeit\n- email: E-Mail-Fenster für Handlungssituationen {titel, von, an, betreff, anhang, text, mitVon, mitCc}\n- chat: Messenger-Chat im Smartphone {kontakt, status, datum, gruppe, nachrichten [{von \"ich\"|\"andere\", name, text, zeit}], w 70, h 140}\n- auswahl: Multiple/Single Choice {modus \"multiple\"|\"single\", frage, optionen [\"…\", …], richtig [0,2] oder [\"a\",\"c\"], spalten 1–4, buchstaben true, loesung true (nur Lösungsseite: richtige grün angekreuzt)}\n- koordinaten: Koordinatensystem {quadranten "alle"|"1"|"12"|"14"|"2"|"3"|"4"|"23"|"34", xBis, yBis, schritt (1), beschriftung (1), gitter true, achsen "x|y", punkte "A(2|3); B(-1|4)", graphen "0,5x+1; x^2", w, h}
+- text: Fließtext {text, groesse (pt, Standard 11), rahmen "keiner"|"grau"|"tuerkis"|"pink"|"flaeche", zeilenabstand 1.2|1.35|1.5|2, zeilennummern true (Lesetext), nummerJede 1|5|10}; ueberschrift: {text}\n- formel: abgesetzte Formel {latex (ohne $), groesse (pt, 14), ausrichtung, farbe "schwarz"|"gruen"}\n- pfeil: {richtung "rechts"|"links"|"hoch"|"runter"|"rechts-runter"|"rechts-hoch"|"links-runter"|"links-hoch", farbe, spitzen "ende"|"beide"|"keine", bogen (-100..100), stil "durchgezogen"|"gestrichelt", w, h}\n- qr: QR-Code {url, beschriftung, w (28), stil \"schatten\"|\"rahmen\"|\"schlicht\", symbol \"auto\" (Play-Symbol bei YouTube/Vimeo)|\"video\"|\"keins\"}\n- luecke: Lückentext {text mit [[Lösung]] je Lücke, wortkasten \"keiner\"|\"oben\"|\"unten\", breite \"auto\"|\"gleich\", loesung true (nur Lösungsseite)}\n- aufgabe: Aufgabe mit Punkten {ebene 1 (Aufgabe 1, 2 …) | 2 (Teilaufgabe a, b …), text, punkte} – Nummern und Gesamtpunkte rechnet der Editor; punktetabelle {} am Ende einer Klassenarbeit; notenschluessel {schulform \"bs\" (Berufsschule/IHK)|\"bgy\" (Berufliches Gymnasium, MSS-Punkte)|\"bf\" (Berufsfachschule/Abteilung 3), darstellung \"quer\"|\"hoch\"} – Punktgrenzen rechnet der Editor aus den Aufgabenpunkten\n- email: E-Mail-Fenster für Handlungssituationen {titel, von, an, betreff, anhang, text, mitVon, mitCc}\n- chat: Messenger-Chat im Smartphone {kontakt, status, datum, gruppe, nachrichten [{von \"ich\"|\"andere\", name, text, zeit}], w 70, h 140}\n- auswahl: Multiple/Single Choice {modus \"multiple\"|\"single\", frage, optionen [\"…\", …], richtig [0,2] oder [\"a\",\"c\"], spalten 1–4, buchstaben true, loesung true (nur Lösungsseite: richtige grün angekreuzt)}\n- koordinaten: Koordinatensystem {quadranten "alle"|"1"|"12"|"14"|"2"|"3"|"4"|"23"|"34", xBis, yBis, schritt (1), beschriftung (1), gitter true, achsen "x|y", punkte "A(2|3); B(-1|4)", graphen "0,5x+1; x^2", w, h}
 - bruch: {z, n}; raster: Bruch-Gitter {spalten, zeilen, gefuellt, w}; kreis: {teile, gefuellt, drehung, beschriftung "3/4", w}
 - balken: Prozentbalken {teile=10, gefuellt, skala}; zahlenstrahl: {von, bis, schritt, beschriftung}; linien: {anzahl, abstand=9}
 - tabelle: {zellen:[["Kopf","Kopf"],["",""]], kopf:true, spalten:[30,70] (optional, Spaltenbreiten in %), zeilenH:[8,20] (optional, Zeilenhöhen in mm)} – leere Zellen = Schreibfeld
