@@ -31,6 +31,18 @@ Die Startseite heißt **Schreibtisch** (oben im Editor: „🗂 Schreibtisch“)
 - **Suchen:** Suchfeld über den Plänen durchsucht Titel, Plan, LA, Fach und Lernaufgabe.
 - Stapel und Zuordnung gelten für dich persönlich in diesem Browser; in den .helpblatt-Dateien stehen sie nicht.
 
+## Bilder und Bildplatzhalter
+
+Bilder, die du im Editor einfügst, stecken in der `.helpblatt`-Datei mit drin – beim Weitergeben gehen sie nicht verloren.
+
+Blätter aus Claude (oder einer anderen KI) können keine echten Fotos enthalten. Stattdessen reserviert die KI einen **Bildplatzhalter**: einen gestrichelten Rahmen in passender Größe mit der Beschreibung, was hingehört, und oft einem Tipp, wo es ein frei nutzbares Bild gibt. Füllen:
+
+- **Doppelklick** auf den Rahmen → Bild auswählen, oder
+- Bilddatei auf den Rahmen **ziehen**, oder
+- Rahmen anklicken und ein kopiertes Bild mit **⌘V / Strg+V** einfügen.
+
+Das Bild wird in den Rahmen eingepasst. Beim Öffnen und vor dem Drucken erinnert der Editor an leere Platzhalter; im Ausdruck bleiben sie leer. Eigene Platzhalter (z. B. für Vorlagen) gibt es als Baustein „Bildplatzhalter“.
+
 ## Sicherung
 
 Blätter, Pläne, PDFs und Stapel liegen **nur im Browser dieses Geräts**. „Browserdaten löschen“, ein neuer Rechner oder eine Deinstallation mit Datenlöschung lassen sie verschwinden.

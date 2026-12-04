@@ -382,6 +382,12 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .bildr.s-stark{box-shadow:var(--weich-stark)}
 .bildr.s-kontur .bild{filter:drop-shadow(0 1mm 1.4mm rgba(0,0,0,.3))}
 .bild-leer{display:grid;place-items:center;border:.3mm dashed #BBB;color:#999;font-size:9pt}
+.bild-platz{width:100%;height:100%;box-sizing:border-box;border:.4mm dashed #B8B4C4;border-radius:2mm;background:repeating-linear-gradient(135deg,#FAFAFB 0 3mm,#F3F2F6 3mm 6mm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;text-align:center;padding:2mm 4mm;color:#6E6A7C;font:9pt/1.3 Helvetica,Arial,sans-serif;overflow:hidden;cursor:pointer}
+.bild-platz svg{width:9mm;height:9mm;color:#B8B4C4;flex:none}
+.bild-platz b{color:#4A4757;font-size:10pt}
+.bild-platz small{color:#8A8794;font-size:8pt}
+.bild-platz em{color:#A6A2B3;font-size:7.5pt;font-style:normal}
+@media print{.bild-platz{visibility:hidden}}
 
 .bruch{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Times New Roman",Times,serif;line-height:1}
 .bruch i{display:block;width:85%;border-top:.5mm solid currentColor;margin:.07em 0 .09em}
@@ -1616,7 +1622,8 @@ const T = {
       ['schatten', 'Schlagschatten', 'sel', [['keiner', 'ohne'], ['weich', 'weich'], ['stark', 'kräftig'], ['kontur', 'an der Bildform (freigestellte PNGs)']]],
       ['drehung', 'Leicht schräg (Grad, −10 … 10)', 'num', { min: -10, max: 10, step: 1 }], ['sperre', 'Seitenverhältnis beibehalten', 'check']],
     html: (e, d) => {
-      const src = (d || S.doc).assets[e.asset]; if (!src) return `<div class="bild-leer">Bild fehlt</div>`;
+      const src = (d || S.doc).assets[e.asset];
+      if (!src) return `<div class="bild-platz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><b>${e.platzhalter ? 'Bild einfügen' : 'Bild fehlt'}</b>${e.platzhalter ? `<span>${esc(e.platzhalter)}</span>` : ''}${e.suche ? `<small>Tipp: ${esc(e.suche)}</small>` : ''}<em>Doppelklick, Bild hierher ziehen oder einfügen (⌘V)</em></div>`;
       const sch = e.schatten === true ? 'kontur' : (e.schatten || 'keiner'), ra = e.rahmen || 'keiner', fb = farbeVon(e.rahmenfarbe, ra === 'duenn' ? '#BDBAC6' : '#FE0176');
       const dreh = +e.drehung ? `transform:rotate(${Math.max(-10, Math.min(10, +e.drehung))}deg);` : '';
       return `<div class="bildr r-${ra} s-${sch}" style="--bf:${fb};${dreh}">${ra === 'klebeband' ? '<div class="tape"></div>' : ''}<img class="bild" src="${src}" draggable="false" alt=""></div>`;
@@ -1722,6 +1729,7 @@ const PALETTE = [
   ['ueberschrift', 'Über&shy;schrift', `<svg viewBox="0 0 42 28"><rect x="3" y="9" width="30" height="5" rx="1" fill="#1A1A1A"/><rect x="3" y="17" width="36" height="2.4" rx="1" fill="#CFCBD8"/></svg>`],
   ['infobox', 'Hinweis&shy;kasten', `<svg viewBox="0 0 42 28"><rect x="3" y="5" width="36" height="18" fill="#FBF0F5"/><rect x="3" y="5" width="2.4" height="18" fill="#FE0176"/></svg>`],
   ['bild', 'Bild', `<svg viewBox="0 0 42 28"><rect x="5" y="3" width="32" height="22" rx="2" fill="#F1F0F5" stroke="#BDBAC6"/><circle cx="14" cy="10" r="3" fill="#FFC94D"/><path d="M7 23 17 14l6 6 4-3 8 6z" fill="#7FC8A0"/></svg>`],
+  ['bildplatz', 'Bild&shy;platzhalter', `<svg viewBox="0 0 42 28"><rect x="3" y="3" width="36" height="22" rx="2" fill="#FAFAFB" stroke="#B8B4C4" stroke-width="1" stroke-dasharray="2.5 2"/><circle cx="15" cy="11" r="2.2" fill="none" stroke="#8A8794" stroke-width="1"/><path d="M35 21 27 13 15 23" fill="none" stroke="#8A8794" stroke-width="1"/></svg>`],
   ['bruch', 'Bruch', `<svg viewBox="0 0 42 28"><text x="21" y="11" font-size="10" text-anchor="middle" font-family="Times New Roman">3</text><rect x="15" y="13" width="12" height="1.2"/><text x="21" y="24" font-size="10" text-anchor="middle" font-family="Times New Roman">4</text></svg>`],
   ['raster', 'Bruch-Gitter', `<svg viewBox="0 0 42 28"><g fill="none" stroke="#4FD8CB" stroke-width="1"><rect x="3" y="7" width="36" height="14"/><path d="M12 7v14M21 7v14M30 7v14M3 14h36"/></g><rect x="3.5" y="7.5" width="8" height="6" fill="#C9F2D3"/></svg>`],
   ['kreis', 'Kreis', `<svg viewBox="0 0 42 28"><circle cx="21" cy="14" r="11" fill="#fff" stroke="#3B5BDB" stroke-width="1.2"/><path d="M21 14V3a11 11 0 0 1 11 11z" fill="#D4F5D4" stroke="#3B5BDB" stroke-width="1.2"/></svg>`],
@@ -1731,6 +1739,7 @@ const PALETTE = [
   ['tabelle', 'Tabelle', `<svg viewBox="0 0 42 28"><rect x="3" y="4" width="36" height="20" fill="#fff" stroke="#BDBAC6"/><rect x="3" y="4" width="36" height="6" fill="#EEE"/><path d="M15 4v20M27 4v20M3 10h36M3 17h36" stroke="#BDBAC6"/></svg>`],
 ];
 const PRESETS = {
+  bildplatz: { typ: 'bild', w: 80, h: 50, platzhalter: 'Hier kommt ein Bild hin' },
   'merke-postit': { typ: 'merke', variante: 'postit', farbe: 'pink', h: 50, w: 120 },
   ueberschrift: { typ: 'text', html: '<p><b>Überschrift</b></p>', groesse: 16, h: 10 },
   teilaufgabe: { typ: 'aufgabe', ebene: 2, punkte: 1, html: '<p>Teilaufgabe …</p>' },
@@ -1808,6 +1817,7 @@ function normEl(e, doc) {
     e.zellen = e.zellen.map(r => { const rr = r.map(c => /<\w/.test(String(c)) ? sanitize(c) : mdLite(c).replace(/^<p>|<\/p>$/g, '')); while (rr.length < sp) rr.push(''); return rr; });
   }
   if (e.typ === 'bild' && e.src && !e.asset) { const id = 'a' + uid(); doc.assets[id] = e.src; e.asset = id; }
+  if (e.typ === 'bild' && !e.asset) { e.w = +e.w || 80; e.h = +e.h || Math.round(e.w * .62); if (e.platzhalter == null && e.beschreibung) e.platzhalter = e.beschreibung; delete e.beschreibung; }
   delete e.src;
   ['z', 'n'].forEach(k => { if (e.typ === 'bruch') e[k] = String(e[k]); });
   for (const k of ['x', 'y', 'w', 'h']) if (e[k] != null) e[k] = Number(e[k]);
@@ -2312,7 +2322,7 @@ function renderProps() {
     ${t.props?.length ? `<div class="h3" style="margin-top:6px">Eigenschaften</div>${t.props.map(([k, l, kind, o]) => kind === 'chatliste' ? chatListe(el) : kind === 'richtig' ? richtigFeld(el, l) : (el.typ === 'aufgabe' && k === 'punkte' && S.aufgabenInfo?.[el.id]?.summe) ? `<div class="hinweis" style="margin-bottom:9px">Punkte: <b>${fmtZahl(S.aufgabenInfo[el.id].punkte)}</b> – Summe der Teilaufgaben.</div>` : feld(k, l, kind, o, v(k))).join('')}
     ${el.typ === 'chat' && nodeOf(el.id)?.classList.contains('ueberlauf') ? '<div class="hinweis" style="background:#FFF1F1;color:#B42318;margin-bottom:8px"><b>Nicht alle Nachrichten passen ins Handy.</b> Handy über den unteren Anfasser höher ziehen, Schrift verkleinern oder Nachrichten kürzen.</div>' : ''}
     ${el.typ === 'luecke' ? '<div class="hinweis">Lücken beim Bearbeiten so schreiben: <b>[[Lösung]]</b>. Das Wort in den Klammern wird zur Lücke; mit „Lösungen grün eintragen“ erscheint es auf der Lösungsseite.</div>' : ''}` : ''}
-    ${el.typ === 'bild' ? `<button class="btn" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild ersetzen …</button>` : ''}
+    ${el.typ === 'bild' ? (S.doc.assets[el.asset] ? `<button class="btn" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild ersetzen …</button>` : `<div class="hinweis" style="margin-bottom:6px"><b>Bildplatzhalter</b>${el.platzhalter ? `: ${esc(el.platzhalter)}` : ''}${el.suche ? `<br><i>Tipp: ${esc(el.suche)}</i>` : ''}</div><label class="f"><span>Was soll hier hin? (Beschreibung im Platzhalter)</span><input type="text" data-k="platzhalter" value="${esc(el.platzhalter || '')}"></label><button class="btn prim" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild auswählen …</button>`) : ''}
     <div class="aktionen">
       ${t.edit ? `<button class="btn" data-act="edit">${el.typ === 'formel' ? 'Formeleditor' : 'Text bearbeiten'}</button>` : ''}
       ${t.edit && el.typ !== 'bruch' && (!el.kette || (el.glied || 0) === ((S.kettenAnzahl || {})[el.kette] || 1) - 1) ? `<button class="btn" data-act="fit">Höhe an Text</button>` : ''}
@@ -2718,6 +2728,20 @@ async function bildAsset(file) {
   const id = 'a' + uid(); S.doc.assets[id] = url;
   return { id, w, h };
 }
+// Bild in einen Platzhalter setzen: in den reservierten Rahmen einpassen und mittig ausrichten
+async function bildInPlatzhalter(id, file) {
+  const f = findEl(id); if (!f) return;
+  const a = await bildAsset(file); if (!a) return;
+  mutate(() => {
+    const el = f.el, s_ = Math.min(el.w / a.w, el.h / a.h), w = r1(a.w * s_), h = r1(a.h * s_);
+    el.x = r1(el.x + (el.w - w) / 2); el.y = r1(el.y + (el.h - h) / 2); el.w = w; el.h = h;
+    el.asset = a.id; delete el.platzhalter; delete el.suche;
+  });
+  const rest = bildPlatzhalter();
+  toast(rest ? `Bild eingesetzt – noch ${rest} ${rest === 1 ? 'Platzhalter' : 'Platzhalter'} offen.` : 'Bild eingesetzt.');
+}
+const bildPlatzhalter = (doc = S.doc) => doc ? doc.seiten.reduce((n, p) => n + p.elemente.filter(e => e.typ === 'bild' && !doc.assets[e.asset]).length, 0) : 0;
+const istPlatzhalter = id => { const f = id && findEl(id); return !!f && f.el.typ === 'bild' && !S.doc.assets[f.el.asset]; };
 async function bildEinfuegen(file, pid, x, y) {
   const a = await bildAsset(file); if (!a) return;
   let bw = 70, bh = bw * a.h / a.w; if (bh > 120) { bh = 120; bw = bh * a.w / a.h; }
@@ -2729,6 +2753,7 @@ async function bildEinfuegen(file, pid, x, y) {
 $('#fileImg').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   if (S.bildZiel === '__kopf') { const a = await bildAsset(file); if (a) mutate(() => { S.doc.meta.kopfbild = a.id; }); }
+  else if (S.bildZiel && istPlatzhalter(S.bildZiel)) await bildInPlatzhalter(S.bildZiel, file);
   else if (S.bildZiel) { const f = findEl(S.bildZiel); const a = await bildAsset(file); if (a && f) mutate(() => { f.el.asset = a.id; if (f.el.sperre) f.el.h = r1(f.el.w * a.h / a.w); }); }
   else { const p = S.bildPos; await bildEinfuegen(file, p?.pid, p?.x, p?.y); }
   S.bildZiel = null; S.bildPos = null;
@@ -2854,7 +2879,10 @@ function geoTip(e, txt) {
 }
 pagesEl.addEventListener('dblclick', e => {
   const mt = e.target.closest('[data-meta]'); if (mt) return kopfTextEdit(mt);
-  const n = e.target.closest('.el'); if (n) startEdit(n.dataset.id, e);
+  const n = e.target.closest('.el'); if (!n) return;
+  const f = findEl(n.dataset.id);
+  if (f?.el.typ === 'bild') { S.bildZiel = f.el.id; $('#fileImg').click(); return; }
+  startEdit(n.dataset.id, e);
 });
 pagesEl.addEventListener('click', e => {
   const b = e.target.closest('[data-pa]'); if (!b) return;
@@ -2875,6 +2903,8 @@ pagesEl.addEventListener('drop', e => {
   const typ = e.dataTransfer.getData('text/x-help');
   if (typ) return bausteinEinfuegen(typ, pw.dataset.pid, x, y);
   const file = [...e.dataTransfer.files][0]; if (!file) return;
+  const platz = e.target.closest('.el');
+  if (file.type.startsWith('image/') && platz && istPlatzhalter(platz.dataset.id)) return bildInPlatzhalter(platz.dataset.id, file);
   if (file.type.startsWith('image/')) return bildEinfuegen(file, pw.dataset.pid, x, y);
   dateiLaden(file);
 });
@@ -2976,7 +3006,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('paste', async e => {
   if (!S.doc || S.editing || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !$('#start').classList.contains('hidden') || planOffen()) return;
   const img = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
-  if (img) { e.preventDefault(); return bildEinfuegen(img.getAsFile()); }
+  if (img) { e.preventDefault(); return istPlatzhalter(S.sel) ? bildInPlatzhalter(S.sel, img.getAsFile()) : bildEinfuegen(img.getAsFile()); }
   if (S.clip) { e.preventDefault(); const k = ketteLoesen({ ...clone(S.clip), id: uid() }); const p = curPage(); if (p.elemente.some(q => q.x === k.x && q.y === k.y)) { k.x += 5; k.y += 5; } mutate(() => { p.elemente.push(k); S.sel = k.id; }); }
 });
 window.addEventListener('dragover', e => e.preventDefault());
@@ -3100,6 +3130,8 @@ function oeffneDoc(doc, { original, handle } = {}) {
   S.dateiStand = !!handle;
   $('#start').classList.add('hidden'); $('#planAnsicht').classList.add('hidden');
   render(); requestAnimationFrame(fitZoom); $('#canvas').scrollTop = 0; zumPlanKnopf();
+  const offen = bildPlatzhalter(doc);
+  if (offen) setTimeout(() => toast(`${offen === 1 ? 'Ein Bildplatzhalter wartet' : offen + ' Bildplatzhalter warten'} auf ein Bild – Doppelklick auf den gestrichelten Rahmen.`), 400);
   autosave(true);
 }
 async function oeffneRecord(r) {
@@ -3440,6 +3472,7 @@ function druckDialog() {
   if (S.editing) stopEdit();
   const nL = S.doc.seiten.filter(p => p.typ === 'loesung').length;
   modal('PDF erzeugen / Drucken', `
+    ${bildPlatzhalter() ? `<div class="pe-warn" style="margin:0 0 10px">⚠ ${bildPlatzhalter() === 1 ? 'Ein Bildplatzhalter ist' : bildPlatzhalter() + ' Bildplatzhalter sind'} noch leer – im Ausdruck bleibt dort eine Lücke.</div>` : ''}
     <label class="opt"><input type="radio" name="dm" value="material" checked><div><b>Ohne Lösung</b><span>Nur die Materialseiten – für die Schüler:innen.</span></div></label>
     <label class="opt"><input type="radio" name="dm" value="alle"${nL ? '' : ' disabled'}><div><b>Mit Lösung</b><span>Materialseiten, danach die Lösungsseiten${nL ? ` (${nL})` : ' – keine vorhanden'}.</span></div></label>
     <label class="opt"><input type="radio" name="dm" value="loesung"${nL ? '' : ' disabled'}><div><b>Nur Lösung</b><span>Nur die Lösungsseiten – für die Lehrkraft.</span></div></label>
@@ -3482,6 +3515,7 @@ Typen und Felder:
 - bruch: {z, n}; raster: Bruch-Gitter {spalten, zeilen, gefuellt, w}; kreis: {teile, gefuellt, drehung, beschriftung "3/4", w}
 - balken: Prozentbalken {teile=10, gefuellt, skala}; zahlenstrahl: {von, bis, schritt, beschriftung}; linien: {anzahl, abstand=9}
 - tabelle: {zellen:[["Kopf","Kopf"],["",""]], kopf:true, spalten:[30,70] (optional, Spaltenbreiten in %), zeilenH:[8,20] (optional, Zeilenhöhen in mm)} – leere Zellen = Schreibfeld
+- bild als Platzhalter: {typ:"bild", platzhalter:"Foto: Schweißroboter in der Rahmenfertigung", suche:"Pixabay: welding robot", w:80, h:50} – KEINE Bilder erfinden oder verlinken; der Rahmen reserviert Platz, die Lehrkraft setzt das Bild per Doppelklick ein
 Seitenbudget: erste Seite 226 mm Höhe, Folgeseiten 248 mm. Lange Texte (text) laufen automatisch auf Folgeseiten weiter – nicht selbst aufteilen; mit \"fortsetzen\": false abschaltbar. Lösungsseiten ("typ":"loesung") sind identische Kopien der Materialseiten mit grün (==…==) eingetragenen Antworten.`;
 /* ---------------------------------------------------------------- Formeleditor */
 const FE = [

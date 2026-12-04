@@ -143,7 +143,7 @@ Statt `text` geht auch `html` (erlaubt: `b i u br p ul ol li sub sup` und `<span
 | `kreis` | Kreis in gleiche Teile | `teile`, `gefuellt`, `drehung` (Grad), `beschriftung` (z. B. `"3/4"`, grün), `w` |
 | `balken` | Prozentbalken | `teile` (10), `gefuellt`, `skala` (true = 0 % … 100 % darunter) |
 | `zahlenstrahl` | Zahlenstrahl mit Pfeil | `von`, `bis`, `schritt`, `beschriftung` (Zahl an jedem n-ten Strich) |
-| `bild` | Bild mit Rahmen und Schatten | `src` (Data-URL) oder `asset`, `w`, `rahmen` (`keiner`/`duenn`/`rund`/`farbe`/`foto`/`polaroid`/`klebeband`/`kreis`), `schatten` (`keiner`/`weich`/`stark`/`kontur` = an der Bildform), `rahmenfarbe`, `drehung` (−10 … 10 Grad) |
+| `bild` | Bild mit Rahmen und Schatten – ohne `src`, aber mit `platzhalter` ein Bildplatzhalter (siehe „Bilder“) | `src` (Data-URL) oder `asset` oder `platzhalter` (+ `suche`), `w`, `h`, `rahmen` (`keiner`/`duenn`/`rund`/`farbe`/`foto`/`polaroid`/`klebeband`/`kreis`), `schatten` (`keiner`/`weich`/`stark`/`kontur` = an der Bildform), `rahmenfarbe`, `drehung` (−10 … 10 Grad) |
 | `reihe` | Container für Nebeneinander | `elemente`, `abstand`, `ausrichtung` |
 
 Nur diese Typen und Werte verwenden. Keine eigenen Farben, Schriften oder Stile erfinden – der HeLP-Stil kommt aus dem Editor.
@@ -206,7 +206,17 @@ Standard ist der HeLP-Stil – Farben nur ändern, wenn die Lehrkraft es wünsch
 
 ## Bilder
 
-Claude erfindet keine Fotos. Wenn ein Diagramm oder eine Grafik nötig ist und Code ausgeführt werden kann: mit matplotlib als PNG (`dpi=200`, transparenter Hintergrund) erzeugen und mit `python3 scripts/bild_einbetten.py <datei>.helpblatt grafik.png --nach <element-index>` einbetten oder direkt als `"src": "data:image/png;base64,…"` setzen. Sonst eine `notiz` „Hier Bild einfügen: …“ setzen – die Lehrkraft ergänzt es per Drag & Drop im Editor.
+Claude erfindet keine Fotos. Wenn ein Diagramm oder eine Grafik nötig ist und Code ausgeführt werden kann: mit matplotlib als PNG (`dpi=200`, transparenter Hintergrund) erzeugen und mit `python3 scripts/bild_einbetten.py <datei>.helpblatt grafik.png --nach <element-index>` einbetten oder direkt als `"src": "data:image/png;base64,…"` setzen. Für **Fotos, Logos, Screenshots oder fremde Grafiken** einen **Bildplatzhalter** setzen – nie ein Bild erfinden, verlinken oder als Base64 „nachbauen“:
+
+```json
+{ "typ": "bild", "platzhalter": "Foto: Schweißroboter in der Rahmenfertigung der GB", "suche": "Pixabay/Unsplash: „welding robot bicycle frame“", "w": 80, "h": 50 }
+```
+
+- `platzhalter`: was auf das Bild gehört – so konkret, dass die Lehrkraft weiß, was sie suchen oder fotografieren soll.
+- `suche` (optional): Tipp, wo es ein passendes, frei nutzbares Bild gibt (Suchbegriff, Quelle, „eigenes Foto“, „Screenshot aus SAP“).
+- `w`/`h`: der Platz, den das Bild auf der Seite bekommt (mm). Der Editor passt das eingesetzte Bild in diesen Rahmen ein.
+
+Im Editor erscheint ein gestrichelter Rahmen mit der Beschreibung; die Lehrkraft setzt das Bild per Doppelklick, Hineinziehen oder ⌘V ein. Leere Platzhalter bleiben im Ausdruck leer, der Editor warnt beim Öffnen und vor dem Drucken. Weise im Chat kurz darauf hin, welche Bilder noch fehlen.
 
 ## Beispiel
 

@@ -202,8 +202,10 @@ def pruefe_el(e, ort):
         z = e.get('zellen')
         if not isinstance(z, list) or not all(isinstance(r, list) for r in z):
             fehler.append(f'{ort}: tabelle.zellen muss eine Liste von Zeilen sein')
-    if typ == 'bild' and not (e.get('src') or e.get('asset')):
-        fehler.append(f'{ort}: bild braucht src (Data-URL) oder asset')
+    if typ == 'bild' and not (e.get('src') or e.get('asset') or e.get('platzhalter')):
+        fehler.append(f'{ort}: bild braucht src (Data-URL), asset oder platzhalter (Beschreibung, was hingehört)')
+    if typ == 'bild' and e.get('platzhalter') and not (e.get('src') or e.get('asset')):
+        warn.append(f'{ort}: Bildplatzhalter „{e["platzhalter"]}“ – die Lehrkraft muss das Bild im Editor einsetzen')
     if typ == 'bild' and e.get('src') and not str(e['src']).startswith('data:image/'):
         fehler.append(f'{ort}: bild.src muss eine Data-URL sein (keine externen Links – Editor ist offline)')
     html = e.get('html') or ''
