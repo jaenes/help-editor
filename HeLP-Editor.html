@@ -463,6 +463,7 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .aufg.e2 .aufg-n{min-width:5mm}
 .aufg>.rich{flex:1;min-width:0}
 .aufg.e1>.rich{font-weight:600}
+.rich .normal{font-weight:400}
 .aufg-p{flex:none;display:flex;align-items:center;gap:1.2mm;font-size:9pt;color:#444;white-space:nowrap}
 .aufg-feld{width:9mm;height:6mm;border:.3mm solid #9A97A3;border-radius:1mm;background:#fff}
 .ptab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;text-align:center}
@@ -1144,7 +1145,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
    Text: Sanitizer und Markdown-light (für KI-Import)
    ===================================================================== */
 const OK_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'P', 'DIV', 'UL', 'OL', 'LI', 'SPAN', 'SUB', 'SUP']);
-const OK_CLS = ['loes', 'acc'];
+const OK_CLS = ['loes', 'acc', 'normal'];
 function sanitize(html) {
   const t = document.createElement('template');
   t.innerHTML = String(html ?? '');
@@ -1157,6 +1158,8 @@ function sanitize(html) {
         walk(c); c.replaceWith(...c.childNodes); continue;
       }
       const cls = (c.getAttribute('class') || '').split(/\s+/).filter(x => c.tagName === 'SPAN' ? OK_CLS.includes(x) : x === 'fort' && /^(P|LI|UL|OL|DIV)$/.test(c.tagName));
+      // „Fett aufheben“ in Bausteinen, die standardmäßig fett sind (z. B. Aufgabe): bleibt als Klasse erhalten
+      if (c.tagName === 'SPAN' && /font-weight:\s*(normal|[1-4]00)\b/.test(c.getAttribute('style') || '') && !cls.includes('normal')) cls.push('normal');
       for (const a of [...c.attributes]) c.removeAttribute(a.name);
       if (cls.length) c.setAttribute('class', cls.join(' '));
       walk(c);
