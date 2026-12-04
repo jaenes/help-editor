@@ -136,7 +136,7 @@ Statt `text` geht auch `html` (erlaubt: `b i u br p ul ol li sub sup` und `<span
 | `rechenkasten` | grüner Kasten mit weichem Schatten, Karo | `titel` („Rechenweg“), `zeilen`, `karo` (true), `text` |
 | `notiz` | Post-it mit Klebeband | `text`, `farbe` (`gelb`/`pink`/`tuerkis`/`gruen`), `klebeband` (true) |
 | `infobox` | Hinweiskasten mit Farbleiste links | `text`, `farbe` (`pink`/`tuerkis`/`gruen`) |
-| `tabelle` | Tabelle, leere Zellen = Schreibfeld | `zellen` (Liste von Zeilen), `kopf` (true = erste Zeile grau) |
+| `tabelle` | Tabelle, leere Zellen = Schreibfeld | `zellen` (Liste von Zeilen), `kopf` (true = erste Zeile grau), optional `spalten` (Spaltenbreiten in %, z. B. `[25, 75]`), `zeilenH` (Zeilenhöhen in mm, z. B. `[8, 30, 30]` – dann `h` = Summe) |
 | `linien` | punktierte Schreiblinien | `anzahl` (4), `abstand` (9 mm), `stil` (`punktiert`/`durchgezogen`) |
 | `bruch` | gesetzter Bruch | `z`, `n`, `farbe` (`schwarz`/`gruen`/`pink`) |
 | `raster` | Bruch-Gitter zum Ausmalen | `spalten`, `zeilen`, `gefuellt` (Anzahl grün gefärbter Felder, für Lösungen), `w`, optional `h` |
