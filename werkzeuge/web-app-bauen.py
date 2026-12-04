@@ -9,6 +9,9 @@ Aufruf (im Projektordner):
   Versionsnummer und die Feedback-Angaben aus werkzeuge/feedback.json ein
 - kopiert Manifest und Symbole aus werkzeuge/web/ (Beta: eigener Name und Symbole mit BETA-Band)
 - kopiert die Claude-Skills (help-arbeitsblatt.zip, help-plan-json.zip) dazu
+- schreibt neuigkeiten.json aus den Commit-Nachrichten, die HeLP-Editor.html betreffen
+  (die Liste steckt auch in index.html; so zeigt die App vor dem Update, was neu ist;
+  Commits, deren Nachricht mit „intern:“ beginnt, erscheinen dort nicht)
 - schreibt sw.js mit einer Version, die sich aus dem Inhalt ergibt
   (geänderter Editor → neue Version → installierte Apps aktualisieren sich)
 
@@ -19,8 +22,10 @@ import argparse
 import hashlib
 import html as htmlmod
 import json
+import re
 import os
 import shutil
+import subprocess
 
 basis = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 web = os.path.join(basis, 'werkzeuge', 'web')
@@ -69,6 +74,26 @@ icons = sorted(os.listdir(icon_quelle))
 for n in icons:
     shutil.copyfile(os.path.join(icon_quelle, n), os.path.join(ziel, 'icons', n))
 
+# Neuigkeiten aus den Commit-Nachrichten (nur Änderungen am Editor, ohne Merges und „intern:“)
+def neuigkeiten_lesen(anzahl=60):
+    try:
+        aus = subprocess.run(['git', '-C', basis, 'log', '--no-merges', f'-n{anzahl * 2}', '--format=%H%x1f%cs%x1f%s', '--', 'HeLP-Editor.html'],
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    liste = []
+    for zeile in aus.splitlines():
+        teile = zeile.split('\x1f')
+        if len(teile) != 3 or re.match(r'\s*\[?intern\b', teile[2], re.I):
+            continue
+        liste.append({'id': teile[0][:10], 'datum': teile[1], 'text': teile[2].strip()})
+    return liste[:anzahl]
+neuigkeiten = neuigkeiten_lesen()
+neu_txt = json.dumps(neuigkeiten, ensure_ascii=False, indent=1) + '\n'
+with open(os.path.join(ziel, 'neuigkeiten.json'), 'w', encoding='utf-8') as f:
+    f.write(neu_txt)
+metas.append('<script type="application/json" id="help-neuigkeiten">' + json.dumps(neuigkeiten, ensure_ascii=False).replace('</', '<\\/') + '</script>')
+
 # Version aus allem, was ausgeliefert wird
 inhalt = (seite + ''.join(metas) + manifest_txt).encode('utf-8')
 for n in icons:
@@ -85,4 +110,4 @@ with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), encoding='utf-8') a
     sw = f.read().replace('__VERSION__', version).replace('__KANAL__', kanal)
 with open(os.path.join(ziel, 'sw.js'), 'w', encoding='utf-8') as f:
     f.write(sw)
-print(f'web-app ({kanal}) gebaut nach {os.path.relpath(ziel, basis)}, Version {version} | E-Mail-Knopf:', 'an' if feedback.get('mail') else 'aus')
+print(f'web-app ({kanal}) gebaut nach {os.path.relpath(ziel, basis)}, Version {version}, {len(neuigkeiten)} Neuigkeiten | E-Mail-Knopf:', 'an' if feedback.get('mail') else 'aus')

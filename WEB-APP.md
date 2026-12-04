@@ -29,7 +29,9 @@ git add -A && git commit -m "…" && git push
 git checkout main && git merge beta && git push && git checkout beta
 ```
 
-Installierte Apps melden beim nächsten Start „Eine neue Version des Editors ist da“.
+Installierte Apps melden beim nächsten Start „Neue Version von HeLP Desk“. Mit „Was ist neu?“ sehen die Kolleg:innen vor dem Aktualisieren, was sich geändert hat.
+
+**Was ist neu?** Die Liste entsteht beim Bauen automatisch aus den Commit-Nachrichten, die `HeLP-Editor.html` betreffen (`neuigkeiten.json`). Deshalb die erste Zeile der Commit-Nachricht für Kolleg:innen verständlich schreiben, am besten „Bereich: was sich ändert“ (z. B. „Notenschlüssel: …“). „Fix: …“ erscheint als „Behoben“. Commits, die nur intern sind, mit „intern:“ beginnen – die tauchen nicht auf. Die letzten Neuigkeiten stehen auch unter **Hilfe → Was ist neu?**.
 
 Lokal bauen (zum Ausprobieren): `python3 werkzeuge/web-app-bauen.py` (Live nach `web-app/`) bzw. `python3 werkzeuge/web-app-bauen.py --beta` (nach `web-app/beta/`).
 

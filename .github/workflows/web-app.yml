@@ -39,12 +39,14 @@ jobs:
         with:
           ref: main
           path: live
+          fetch-depth: 0   # volle Historie: daraus entstehen die „Neuigkeiten“
       - uses: actions/checkout@v4
         id: beta
         continue-on-error: true
         with:
           ref: beta
           path: beta
+          fetch-depth: 0
       - name: Live bauen
         run: python3 live/werkzeuge/web-app-bauen.py --ziel _site
       - name: Beta bauen

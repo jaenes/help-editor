@@ -714,6 +714,15 @@ html.beta .beta-banner{display:flex}
 .kbd{display:inline-block;border:1px solid var(--ui-line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#FAFAFB;font-family:ui-monospace,Menlo,monospace}
 .hilfe-tab{width:100%;border-collapse:collapse;font-size:12.5px}
 .hilfe-tab td{padding:4px 0;border-bottom:1px solid #F1F0F5}
+.update-karte{position:fixed;right:18px;bottom:18px;z-index:61;width:340px;max-width:calc(100vw - 36px);background:#fff;border:1px solid #E4E1EA;border-left:4px solid #FE0176;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:5px;font-size:13px}
+.update-karte span{color:#6B6878;line-height:1.4}
+.update-karte div{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.neuigkeiten h4{margin:12px 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6878}
+.neuigkeiten h4:first-child{margin-top:0}
+.neuigkeiten ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.neuigkeiten li{line-height:1.45;font-size:13px}
+.neu-tag{display:inline-block;font-size:11px;font-weight:700;color:#FE0176;background:#FFE9F3;border-radius:5px;padding:1px 6px;margin-right:6px}
+.neu-tag.fix{color:#1B7F4B;background:#E3F5EA}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F1D26;color:#fff;padding:9px 16px;border-radius:9px;z-index:60;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 
 
@@ -3751,7 +3760,8 @@ function hilfeDialog() {
       <tr><td><span class="kbd">⌘/Strg P</span></td><td>PDF / Drucken</td></tr>
     </table>
     <h3 style="margin:16px 0 6px;font-size:14px">Speichern</h3>
-    <p style="margin:0">Maßgeblich ist die <b>.helpblatt-Datei</b>: Sie enthält alle Texte, Positionen und Bilder, lässt sich weitergeben und auf jedem Rechner wieder öffnen. Die Übersicht sichert zusätzlich automatisch im Browser – das ist bequem, ersetzt aber keine Datei.</p>`,
+    <p style="margin:0">Maßgeblich ist die <b>.helpblatt-Datei</b>: Sie enthält alle Texte, Positionen und Bilder, lässt sich weitergeben und auf jedem Rechner wieder öffnen. Die Übersicht sichert zusätzlich automatisch im Browser – das ist bequem, ersetzt aber keine Datei.</p>
+    ${EIGENE_NEUIGKEITEN?.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Was ist neu?</summary><div style="margin-top:8px">${neuigkeitenHTML(EIGENE_NEUIGKEITEN.slice(0, 20))}</div></details>` : ''}`,
     [['Schließen', 'prim', null]]);
   $('#kiFormat').onclick = () => kopieren(KI_FORMAT, 'Format kopiert – in den Claude-Chat einfügen.');
   $('#kiExport').onclick = () => { if (S.editing) stopEdit(); kopieren('Hier ist mein HeLP-Arbeitsblatt (Format helpblatt). Bitte überarbeite es wie folgt: …\nGib das vollständige Blatt als JSON zurück, behalte "id" und alle "asset"-Verweise bei.\n\n```json\n' + serialize(false) + '\n```', 'Blatt kopiert (ohne Bilddaten) – in Claude einfügen und Änderungswunsch ergänzen.'); };
@@ -3762,18 +3772,53 @@ async function kopieren(txt, msg) {
 }
 let toastT;
 /* ---------------------------------------------------------------- Web-App: Offline-Speicher, Updates, Installieren */
+// Neuigkeiten: beim Bauen aus den Commit-Nachrichten erzeugt ([{id, datum, text}], neueste zuerst).
+// Die eigene Liste steckt in der Seite, die der neuen Version liegt in neuigkeiten.json.
+const EIGENE_NEUIGKEITEN = (() => { try { return JSON.parse($('#help-neuigkeiten')?.textContent || 'null'); } catch { return null; } })();
+function neuigkeitenHTML(liste) {
+  const tage = new Map();
+  liste.forEach(n => { if (!tage.has(n.datum)) tage.set(n.datum, []); tage.get(n.datum).push(n); });
+  const datum = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const eintrag = t => {
+    const m = /^([^:]{2,40}):\s+(.+)$/.exec(t);
+    if (!m) return `<li>${esc(t)}</li>`;
+    const fix = /^fix$/i.test(m[1].trim());
+    return `<li><span class="neu-tag${fix ? ' fix' : ''}">${fix ? 'Behoben' : esc(m[1])}</span>${esc(m[2])}</li>`;
+  };
+  return `<div class="neuigkeiten">${[...tage].map(([d, l]) => `<h4>${esc(datum(d))}</h4><ul>${l.map(n => eintrag(n.text)).join('')}</ul>`).join('')}</div>`;
+}
+async function neueVersionLaden() {
+  try { if (S.editing) stopEdit(); autosave(true); if (P.plan && DB.db) planSpeichern(true); } catch { }
+  setTimeout(() => location.reload(), 300);
+}
+async function updateMelden() {
+  $('.update-karte')?.remove();
+  let neu = null;
+  try {
+    const liste = await fetch('neuigkeiten.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    if (Array.isArray(liste)) {
+      const bekannt = new Set((EIGENE_NEUIGKEITEN || []).map(n => n.id));
+      neu = EIGENE_NEUIGKEITEN ? liste.filter(n => !bekannt.has(n.id)) : liste.slice(0, 10);
+    }
+  } catch { }
+  const k = document.createElement('div'); k.className = 'update-karte';
+  k.innerHTML = `<b>Neue Version von HeLP Desk${BETA ? ' Beta' : ''}</b>
+    <span>${neu?.length ? `${neu.length === 1 ? 'Eine Neuerung' : neu.length + ' Neuerungen'} – schau sie dir an, bevor du aktualisierst.` : 'Eine neue Version ist bereit.'}</span>
+    <div>${neu?.length ? '<button class="btn klein" data-u="zeigen">Was ist neu?</button>' : ''}<button class="btn klein prim" data-u="laden">Jetzt aktualisieren</button><button class="btn klein ghost" data-u="spaeter" title="Die neue Version lädt beim nächsten Start von selbst">Später</button></div>`;
+  k.addEventListener('click', e => {
+    const a = e.target.closest('[data-u]')?.dataset.u; if (!a) return;
+    if (a === 'spaeter') k.remove();
+    if (a === 'laden') neueVersionLaden();
+    if (a === 'zeigen') modal('Was ist neu?', `<p style="margin:0 0 10px;color:var(--ui-muted)">Das ändert sich mit dem Update. Deine Blätter und Pläne bleiben erhalten; was offen ist, wird vorher gespeichert.</p>${neuigkeitenHTML(neu)}`,
+      [['Später', '', () => { k.remove(); toast('Die neue Version lädt beim nächsten Start von selbst.'); }], ['Jetzt aktualisieren', 'prim', () => { neueVersionLaden(); }]]);
+  });
+  document.body.appendChild(k);
+}
 let installHinweis = null;
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('meta[name=help-webapp]')) {
   const warSchonAktiv = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline-Speicher nicht verfügbar', err));
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!warSchonAktiv) return;
-    $('.toast')?.remove();
-    const t = document.createElement('div'); t.className = 'toast';
-    t.innerHTML = 'Eine neue Version des Editors ist da. <button class="btn klein" style="margin-left:10px">Jetzt neu laden</button>';
-    $('button', t).onclick = () => { if (S.editing) stopEdit(); autosave(true); setTimeout(() => location.reload(), 300); };
-    document.body.appendChild(t);
-  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (warSchonAktiv) updateMelden(); });
 }
 if (document.querySelector('meta[name=help-webapp]')) $('#btnSkill').classList.remove('hidden');
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; $('#btnInstall').classList.remove('hidden'); });
