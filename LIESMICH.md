@@ -41,6 +41,8 @@ Blätter aus Claude (oder einer anderen KI) können keine echten Fotos enthalten
 - Bilddatei auf den Rahmen **ziehen**, oder
 - Rahmen anklicken und ein kopiertes Bild mit **⌘V / Strg+V** einfügen.
 
+**Mit KI erstellen:** „✦ Mit KI erstellen“ im Platzhalter (oder rechts „Bild mit KI erstellen …“) öffnet einen fertigen Prompt für ChatGPT, Copilot oder Gemini – Stil wählbar (Foto, Illustration, Piktogramm, Skizze, Comic), Format passend zum Rahmen. Prompt kopieren, Bild erzeugen lassen, herunterladen und auf den Rahmen ziehen. Die Fußzeile zeigt dann „Bilder mit KI erzeugt“.
+
 Das Bild wird in den Rahmen eingepasst. Beim Öffnen und vor dem Drucken erinnert der Editor an leere Platzhalter; im Ausdruck bleiben sie leer. Eigene Platzhalter (z. B. für Vorlagen) gibt es als Baustein „Bildplatzhalter“.
 
 ## Sicherung

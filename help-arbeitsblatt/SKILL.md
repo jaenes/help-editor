@@ -209,12 +209,13 @@ Standard ist der HeLP-Stil – Farben nur ändern, wenn die Lehrkraft es wünsch
 Claude erfindet keine Fotos. Wenn ein Diagramm oder eine Grafik nötig ist und Code ausgeführt werden kann: mit matplotlib als PNG (`dpi=200`, transparenter Hintergrund) erzeugen und mit `python3 scripts/bild_einbetten.py <datei>.helpblatt grafik.png --nach <element-index>` einbetten oder direkt als `"src": "data:image/png;base64,…"` setzen. Für **Fotos, Logos, Screenshots oder fremde Grafiken** einen **Bildplatzhalter** setzen – nie ein Bild erfinden, verlinken oder als Base64 „nachbauen“:
 
 ```json
-{ "typ": "bild", "platzhalter": "Foto: Schweißroboter in der Rahmenfertigung der GB", "suche": "Pixabay/Unsplash: „welding robot bicycle frame“", "w": 80, "h": 50 }
+{ "typ": "bild", "platzhalter": "Foto: Schweißroboter in der Rahmenfertigung der GB", "suche": "Pixabay/Unsplash: „welding robot bicycle frame“", "bildprompt": "Erstelle ein realistisches Foto: Ein Industrieroboter schweißt in einer hellen, modernen Fabrikhalle einen Fahrradrahmen aus Aluminium. Querformat 16:10. Kein Text, keine Logos, keine erkennbaren Personen, ruhiger heller Hintergrund.", "w": 80, "h": 50 }
 ```
 
 - `platzhalter`: was auf das Bild gehört – so konkret, dass die Lehrkraft weiß, was sie suchen oder fotografieren soll.
 - `suche` (optional): Tipp, wo es ein passendes, frei nutzbares Bild gibt (Suchbegriff, Quelle, „eigenes Foto“, „Screenshot aus SAP“).
 - `w`/`h`: der Platz, den das Bild auf der Seite bekommt (mm). Der Editor passt das eingesetzte Bild in diesen Rahmen ein.
+- `bildprompt` (empfohlen, wenn ein KI-Bild passt): ein fertiger, deutschsprachiger Prompt für eine Bild-KI (ChatGPT, Copilot, Gemini) – Motiv konkret aus dem Fall, Stil (Foto, Illustration, Piktogramm, Skizze), Format passend zu `w`/`h`, und immer: kein Text im Bild, keine Logos, keine erkennbaren echten Personen. Im Editor öffnet „✦ Mit KI erstellen“ diesen Prompt zum Kopieren; fehlt er, baut der Editor ihn aus `platzhalter`.
 
 Im Editor erscheint ein gestrichelter Rahmen mit der Beschreibung; die Lehrkraft setzt das Bild per Doppelklick, Hineinziehen oder ⌘V ein. Leere Platzhalter bleiben im Ausdruck leer, der Editor warnt beim Öffnen und vor dem Drucken. Weise im Chat kurz darauf hin, welche Bilder noch fehlen.
 

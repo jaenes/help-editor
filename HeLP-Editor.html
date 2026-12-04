@@ -387,6 +387,12 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .bild-platz b{color:#4A4757;font-size:10pt}
 .bild-platz small{color:#8A8794;font-size:8pt}
 .bild-platz em{color:#A6A2B3;font-size:7.5pt;font-style:normal}
+.bp-knopf{margin-top:1.5mm;border:.3mm solid #D8D5E0;background:#fff;border-radius:999px;padding:1mm 3mm;font:600 8pt Helvetica,Arial,sans-serif;color:#0E7C8B;cursor:pointer;pointer-events:auto}
+.bp-knopf:hover{border-color:#0E7C8B;background:#F0FBFA}
+.bp-schritte{margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.6}
+.bp-stil{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bp-stil .btn.on{background:#1F1D26;color:#fff;border-color:#1F1D26}
+#bpText{min-height:230px;font:12.5px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
 @media print{.bild-platz{visibility:hidden}}
 
 .bruch{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Times New Roman",Times,serif;line-height:1}
@@ -1623,7 +1629,7 @@ const T = {
       ['drehung', 'Leicht schräg (Grad, −10 … 10)', 'num', { min: -10, max: 10, step: 1 }], ['sperre', 'Seitenverhältnis beibehalten', 'check']],
     html: (e, d) => {
       const src = (d || S.doc).assets[e.asset];
-      if (!src) return `<div class="bild-platz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><b>${e.platzhalter ? 'Bild einfügen' : 'Bild fehlt'}</b>${e.platzhalter ? `<span>${esc(e.platzhalter)}</span>` : ''}${e.suche ? `<small>Tipp: ${esc(e.suche)}</small>` : ''}<em>Doppelklick, Bild hierher ziehen oder einfügen (⌘V)</em></div>`;
+      if (!src) return `<div class="bild-platz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><b>${e.platzhalter ? 'Bild einfügen' : 'Bild fehlt'}</b>${e.platzhalter ? `<span>${esc(e.platzhalter)}</span>` : ''}${e.suche ? `<small>Tipp: ${esc(e.suche)}</small>` : ''}<em>Doppelklick, Bild hierher ziehen oder einfügen (⌘V)</em>${e.platzhalter ? '<button class="bp-knopf" data-bildprompt title="Fertigen Prompt für ChatGPT, Copilot oder Gemini erstellen">✦ Mit KI erstellen</button>' : ''}</div>`;
       const sch = e.schatten === true ? 'kontur' : (e.schatten || 'keiner'), ra = e.rahmen || 'keiner', fb = farbeVon(e.rahmenfarbe, ra === 'duenn' ? '#BDBAC6' : '#FE0176');
       const dreh = +e.drehung ? `transform:rotate(${Math.max(-10, Math.min(10, +e.drehung))}deg);` : '';
       return `<div class="bildr r-${ra} s-${sch}" style="--bf:${fb};${dreh}">${ra === 'klebeband' ? '<div class="tape"></div>' : ''}<img class="bild" src="${src}" draggable="false" alt=""></div>`;
@@ -2322,7 +2328,7 @@ function renderProps() {
     ${t.props?.length ? `<div class="h3" style="margin-top:6px">Eigenschaften</div>${t.props.map(([k, l, kind, o]) => kind === 'chatliste' ? chatListe(el) : kind === 'richtig' ? richtigFeld(el, l) : (el.typ === 'aufgabe' && k === 'punkte' && S.aufgabenInfo?.[el.id]?.summe) ? `<div class="hinweis" style="margin-bottom:9px">Punkte: <b>${fmtZahl(S.aufgabenInfo[el.id].punkte)}</b> – Summe der Teilaufgaben.</div>` : feld(k, l, kind, o, v(k))).join('')}
     ${el.typ === 'chat' && nodeOf(el.id)?.classList.contains('ueberlauf') ? '<div class="hinweis" style="background:#FFF1F1;color:#B42318;margin-bottom:8px"><b>Nicht alle Nachrichten passen ins Handy.</b> Handy über den unteren Anfasser höher ziehen, Schrift verkleinern oder Nachrichten kürzen.</div>' : ''}
     ${el.typ === 'luecke' ? '<div class="hinweis">Lücken beim Bearbeiten so schreiben: <b>[[Lösung]]</b>. Das Wort in den Klammern wird zur Lücke; mit „Lösungen grün eintragen“ erscheint es auf der Lösungsseite.</div>' : ''}` : ''}
-    ${el.typ === 'bild' ? (S.doc.assets[el.asset] ? `<button class="btn" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild ersetzen …</button>` : `<div class="hinweis" style="margin-bottom:6px"><b>Bildplatzhalter</b>${el.platzhalter ? `: ${esc(el.platzhalter)}` : ''}${el.suche ? `<br><i>Tipp: ${esc(el.suche)}</i>` : ''}</div><label class="f"><span>Was soll hier hin? (Beschreibung im Platzhalter)</span><input type="text" data-k="platzhalter" value="${esc(el.platzhalter || '')}"></label><button class="btn prim" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild auswählen …</button>`) : ''}
+    ${el.typ === 'bild' ? (S.doc.assets[el.asset] ? `<button class="btn" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild ersetzen …</button>` : `<div class="hinweis" style="margin-bottom:6px"><b>Bildplatzhalter</b>${el.platzhalter ? `: ${esc(el.platzhalter)}` : ''}${el.suche ? `<br><i>Tipp: ${esc(el.suche)}</i>` : ''}</div><label class="f"><span>Was soll hier hin? (Beschreibung im Platzhalter)</span><input type="text" data-k="platzhalter" value="${esc(el.platzhalter || '')}"></label><button class="btn prim" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild auswählen …</button><button class="btn" data-act="bildPrompt" style="width:100%;justify-content:center;margin-bottom:6px">✦ Bild mit KI erstellen …</button>`) : ''}
     <div class="aktionen">
       ${t.edit ? `<button class="btn" data-act="edit">${el.typ === 'formel' ? 'Formeleditor' : 'Text bearbeiten'}</button>` : ''}
       ${t.edit && el.typ !== 'bruch' && (!el.kette || (el.glied || 0) === ((S.kettenAnzahl || {})[el.kette] || 1) - 1) ? `<button class="btn" data-act="fit">Höhe an Text</button>` : ''}
@@ -2439,6 +2445,7 @@ $('#props').addEventListener('click', e => {
   const { el, page, idx } = f;
   if (a === 'edit') return startEdit(el.id);
   if (a === 'bildErsetzen') { S.bildZiel = el.id; $('#fileImg').click(); return; }
+  if (a === 'bildPrompt') return bildPromptDialog(el.id);
   if (a === 'del') return mutate(() => elementLoeschen(f));
   if (a === 'fortsetzen') {
     if (!nodeOf(el.id)?.classList.contains('ueberlauf')) return toast('Der Text passt noch in die Box – nichts fortzusetzen.');
@@ -2728,6 +2735,56 @@ async function bildAsset(file) {
   const id = 'a' + uid(); S.doc.assets[id] = url;
   return { id, w, h };
 }
+
+/* Bild mit einer Bild-KI erstellen: Prompt aus der Beschreibung des Platzhalters (oder von Claude mitgeliefert) */
+const BILD_STILE = [
+  ['foto', 'Foto (realistisch)', 'realistisches, natürlich wirkendes Foto, Tageslicht, sachlich'],
+  ['illustration', 'Illustration', 'klare, flache Illustration mit wenigen Farben, freundlich, sachlich'],
+  ['piktogramm', 'Piktogramm', 'schlichtes Piktogramm / Icon, schwarze Linien auf weißem Hintergrund, keine Schattierung'],
+  ['skizze', 'Skizze', 'Bleistift- oder Fineliner-Skizze, schwarz-weiß, wie von Hand gezeichnet'],
+  ['comic', 'Comic', 'Comic-Stil mit klaren Konturen, nicht kindlich, für Jugendliche'],
+];
+function bildFormat(w, h) {
+  const r = w / h, kand = [['1:1', 1], ['4:3', 4 / 3], ['3:2', 1.5], ['16:9', 16 / 9], ['3:4', .75], ['2:3', 2 / 3], ['9:16', 9 / 16]];
+  const [f] = kand.reduce((a, b) => Math.abs(Math.log(b[1] / r)) < Math.abs(Math.log(a[1] / r)) ? b : a);
+  return { f, art: r > 1.05 ? 'Querformat' : r < .95 ? 'Hochformat' : 'quadratisch' };
+}
+function bildPrompt(el, stil) {
+  const st = BILD_STILE.find(x => x[0] === stil) || BILD_STILE[0], fm = bildFormat(el.w, el.h), m = S.doc.meta;
+  const motiv = el.platzhalter || 'Ein passendes Bild zum Thema des Arbeitsblatts';
+  return `Erstelle ein Bild für ein Arbeitsblatt im Unterricht${m.fach ? ` (Fach ${m.fach}${m.titel ? `, Thema „${m.titel}“` : ''})` : ''}.
+
+Motiv: ${motiv.replace(/^(Foto|Bild|Grafik|Illustration):\s*/i, '')}
+Stil: ${st[2]}.
+Format: ${fm.art}, Seitenverhältnis ${fm.f}.
+
+Wichtig:
+- kein Text, keine Beschriftungen, keine Zahlen im Bild
+- keine Logos, Markennamen oder erkennbaren echten Personen
+- ruhiger, heller Hintergrund, damit es auf einem weißen Arbeitsblatt gut aussieht
+- für Schülerinnen und Schüler ab 15 Jahren geeignet`;
+}
+function bildPromptDialog(id) {
+  const f = findEl(id); if (!f) return;
+  const el = f.el;
+  let stil = el.bildstil || 'foto', bearbeitet = !!el.bildprompt;
+  const fm = bildFormat(el.w, el.h);
+  const bg = modal('Bild mit KI erstellen', `
+    <p style="margin-top:0">So entsteht das Bild für den Platzhalter <b>„${esc(el.platzhalter || 'Bild')}“</b> (${fm.art}, ${fm.f}):</p>
+    <ol class="bp-schritte"><li><b>Prompt kopieren</b> (unten anpassen, wenn du magst)</li><li>In einer Bild-KI einfügen: <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a> · <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot</a> · <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></li><li>Bild herunterladen und <b>auf den gestrichelten Rahmen ziehen</b> (oder kopieren und mit ⌘V einfügen)</li></ol>
+    <div class="bp-stil">${BILD_STILE.map(([k, n]) => `<button class="btn klein${k === stil ? ' on' : ''}" data-bstil="${k}">${n}</button>`).join('')}</div>
+    <textarea id="bpText" rows="13">${esc(el.bildprompt || bildPrompt(el, stil))}</textarea>
+    <p class="fe-tipp">Beim Einsetzen eines KI-Bildes trägt HeLP Desk in der Fußzeile „Bilder mit KI erzeugt“ ein – du kannst das im Reiter „Blatt“ ändern. Achte darauf, keine Fotos von Schüler:innen oder anderen echten Personen hochzuladen.</p>`,
+    [['Schließen', '', null], ['Prompt kopieren', 'prim', b => { el.kiBild = true; el.bildstil = stil; kopieren($('#bpText', b).value, 'Prompt kopiert – jetzt in ChatGPT, Copilot oder Gemini einfügen.'); autosave(); return false; }]]);
+  const ta = $('#bpText', bg);
+  ta.addEventListener('input', () => { bearbeitet = true; });
+  bg.addEventListener('click', e => {
+    const b = e.target.closest('[data-bstil]'); if (!b) return;
+    stil = b.dataset.bstil; $$('[data-bstil]', bg).forEach(x => x.classList.toggle('on', x === b));
+    if (!bearbeitet || confirm('Deine Änderungen am Prompt mit dem neuen Stil überschreiben?')) { ta.value = bildPrompt(el, stil); bearbeitet = false; }
+  });
+}
+
 // Bild in einen Platzhalter setzen: in den reservierten Rahmen einpassen und mittig ausrichten
 async function bildInPlatzhalter(id, file) {
   const f = findEl(id); if (!f) return;
@@ -2735,7 +2792,8 @@ async function bildInPlatzhalter(id, file) {
   mutate(() => {
     const el = f.el, s_ = Math.min(el.w / a.w, el.h / a.h), w = r1(a.w * s_), h = r1(a.h * s_);
     el.x = r1(el.x + (el.w - w) / 2); el.y = r1(el.y + (el.h - h) / 2); el.w = w; el.h = h;
-    el.asset = a.id; delete el.platzhalter; delete el.suche;
+    el.asset = a.id; delete el.platzhalter; delete el.suche; delete el.bildprompt;
+    if (el.kiBild && (!S.doc.meta.ki || S.doc.meta.ki === 'ohne')) S.doc.meta.ki = 'bilder';
   });
   const rest = bildPlatzhalter();
   toast(rest ? `Bild eingesetzt – noch ${rest} ${rest === 1 ? 'Platzhalter' : 'Platzhalter'} offen.` : 'Bild eingesetzt.');
@@ -2881,10 +2939,11 @@ pagesEl.addEventListener('dblclick', e => {
   const mt = e.target.closest('[data-meta]'); if (mt) return kopfTextEdit(mt);
   const n = e.target.closest('.el'); if (!n) return;
   const f = findEl(n.dataset.id);
-  if (f?.el.typ === 'bild') { S.bildZiel = f.el.id; $('#fileImg').click(); return; }
+  if (f?.el.typ === 'bild') { if (e.target.closest('[data-bildprompt]')) return; S.bildZiel = f.el.id; $('#fileImg').click(); return; }
   startEdit(n.dataset.id, e);
 });
 pagesEl.addEventListener('click', e => {
+  const bp = e.target.closest('[data-bildprompt]'); if (bp) { e.stopPropagation(); return bildPromptDialog(bp.closest('.el').dataset.id); }
   const b = e.target.closest('[data-pa]'); if (!b) return;
   seitenAktion(b.closest('.page-wrap').dataset.pid, b.dataset.pa);
 });
@@ -3515,7 +3574,7 @@ Typen und Felder:
 - bruch: {z, n}; raster: Bruch-Gitter {spalten, zeilen, gefuellt, w}; kreis: {teile, gefuellt, drehung, beschriftung "3/4", w}
 - balken: Prozentbalken {teile=10, gefuellt, skala}; zahlenstrahl: {von, bis, schritt, beschriftung}; linien: {anzahl, abstand=9}
 - tabelle: {zellen:[["Kopf","Kopf"],["",""]], kopf:true, spalten:[30,70] (optional, Spaltenbreiten in %), zeilenH:[8,20] (optional, Zeilenhöhen in mm)} – leere Zellen = Schreibfeld
-- bild als Platzhalter: {typ:"bild", platzhalter:"Foto: Schweißroboter in der Rahmenfertigung", suche:"Pixabay: welding robot", w:80, h:50} – KEINE Bilder erfinden oder verlinken; der Rahmen reserviert Platz, die Lehrkraft setzt das Bild per Doppelklick ein
+- bild als Platzhalter: {typ:"bild", platzhalter:"Foto: Schweißroboter in der Rahmenfertigung", suche:"Pixabay: welding robot", bildprompt:"(optional) fertiger Prompt für eine Bild-KI wie ChatGPT: Motiv, Stil, Format, kein Text im Bild", w:80, h:50} – KEINE Bilder erfinden oder verlinken; der Rahmen reserviert Platz, die Lehrkraft setzt das Bild per Doppelklick ein
 Seitenbudget: erste Seite 226 mm Höhe, Folgeseiten 248 mm. Lange Texte (text) laufen automatisch auf Folgeseiten weiter – nicht selbst aufteilen; mit \"fortsetzen\": false abschaltbar. Lösungsseiten ("typ":"loesung") sind identische Kopien der Materialseiten mit grün (==…==) eingetragenen Antworten.`;
 /* ---------------------------------------------------------------- Formeleditor */
 const FE = [
