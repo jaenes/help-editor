@@ -11,7 +11,7 @@ import sys
 TYPEN = {
     'ueberschrift', 'text', 'auftrag', 'merke', 'karo', 'rechenkasten', 'notiz', 'infobox',
     'tabelle', 'linien', 'bruch', 'raster', 'kreis', 'balken', 'zahlenstrahl', 'bild', 'reihe', 'postit',
-    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle', 'notenschluessel', 'email', 'chat',
+    'formel', 'pfeil', 'qr', 'koordinaten', 'auswahl', 'luecke', 'aufgabe', 'punktetabelle', 'notenschluessel', 'meme', 'email', 'chat',
 }
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 FARBFELDER = {('karo', 'rahmen'), ('karo', 'linien'), ('merke', 'farbe'), ('notiz', 'farbe'), ('infobox', 'farbe'), ('pfeil', 'farbe'), ('raster', 'farbe')}

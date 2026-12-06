@@ -394,6 +394,27 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .bp-stil .btn.on{background:#1F1D26;color:#fff;border-color:#1F1D26}
 #bpText{min-height:230px;font:12.5px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
 @media print{.bild-platz{visibility:hidden}}
+/* Meme: Vorlage mit eigenem Text, Bildhöhe über aspect-ratio (messbar ohne geladenes Bild) */
+.meme{display:flex;flex-direction:column;font-family:Helvetica,Arial,sans-serif}
+.meme-r{position:relative;width:100%;flex:none;overflow:hidden;background:#F1F0F5}
+.meme-r img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.meme-t{position:absolute;left:3%;right:3%;text-align:center;font-family:Impact,"Anton","Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;text-transform:uppercase;color:#fff;line-height:1.08;-webkit-text-stroke:.55mm #000;paint-order:stroke fill;text-shadow:0 0 .6mm #000;white-space:pre-wrap;overflow-wrap:break-word;hyphens:auto}
+.meme-t.o{top:2.5%}.meme-t.u{bottom:2.5%}
+.meme-k{position:absolute;left:51%;right:2%;height:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#111;font-weight:700;line-height:1.15;white-space:pre-wrap;overflow-wrap:break-word;hyphens:auto}
+.meme-k.o{top:0}.meme-k.u{top:50%}
+.meme-ue{padding:0 0 1.5mm;color:#111;line-height:1.2;white-space:pre-wrap;overflow-wrap:break-word;hyphens:auto}
+.meme-q{font-size:6.5pt;color:#8A8794;margin-top:.8mm;text-align:right}
+.el:not(.editing) .meme [data-field]:empty{display:none}
+.el.editing .meme [data-field]{min-height:1.1em;outline:.3mm dashed rgba(254,1,118,.6);outline-offset:.4mm}
+.el.editing .meme [data-field]:empty::before{content:attr(data-leer);opacity:.55}
+.meme-leer{aspect-ratio:1;cursor:pointer}
+.mm-such{width:100%;box-sizing:border-box;padding:8px 10px;font-size:14px;border:1px solid var(--ui-line,#DDD);border-radius:8px;margin:0 0 10px}
+.mm-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.mm-k{border:1px solid #E2E0E6;border-radius:8px;background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:600 11px/1.25 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#33313B;text-align:left}
+.mm-k:hover,.mm-k:focus-visible{border-color:#0E7C8B;box-shadow:0 0 0 2px rgba(14,124,139,.18)}
+.mm-k img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:#F1F0F5}
+.mm-info{font-size:12px;color:var(--ui-muted,#777);margin:0 0 10px}
+.mm-status{grid-column:1/-1;padding:24px 8px;text-align:center;color:var(--ui-muted,#777);font-size:13px}
 
 .bruch{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Times New Roman",Times,serif;line-height:1}
 .bruch i{display:block;width:85%;border-top:.5mm solid currentColor;margin:.07em 0 .09em}
@@ -1349,6 +1370,75 @@ function notenschluesselHTML(e) {
     <tr><td>ab Punkte</td>${g.map((x, i) => `<td>${!ges ? '' : i === g.length - 1 ? `&lt;&#8239;${fmtZahl(g[i - 1].ab)}` : z(x.ab)}</td>`).join('')}</tr>
     ${e.mitProzent ? `<tr class="pz"><td>ab %</td>${g.map(x => `<td>${x.proz || '–'}</td>`).join('')}</tr>` : ''}</table></div>`;
 }
+/* ---------------------------------------------------------------- Meme
+   Vorlagen von Imgflip (beliebteste ~100, ohne Schlüssel, CORS offen). Der Text kommt vom Editor,
+   das Bild wird beim Auswählen ins Blatt eingebettet – danach geht alles offline. */
+const MEME_API = 'https://api.imgflip.com/get_memes';
+// Deutsche Suchwörter für bekannte Vorlagen (Teil des englischen Namens → Stichwörter)
+const MEME_DE = {
+  'drake': 'ablehnen bevorzugen nein ja besser lieber', 'two buttons': 'entscheidung zwei knöpfe schwitzen wählen', 'distracted boyfriend': 'freund abgelenkt fremdgehen neu',
+  'balloon': 'ballon weglaufen ziel', 'uno draw': 'uno karten ziehen lieber nicht', 'exit 12': 'ausfahrt abfahrt auto abbiegen', 'change my mind': 'überzeug mich meinung tisch',
+  'expanding brain': 'gehirn schlau stufen klug', 'yelling at cat': 'frau katze schreien streit', 'slapping robin': 'ohrfeige batman schlag', 'disaster girl': 'feuer mädchen brand',
+  "gru's plan": 'plan gru tafel fehler', 'pigeon': 'taube schmetterling falsch erkannt', 'bernie': 'bitten unterstützung nochmal', 'skeleton': 'warten skelett lange',
+  'this is fine': 'alles gut feuer hund ruhig', 'pablo': 'traurig allein warten', 'harold': 'schmerz lächeln alt', 'spongebob': 'spott nachäffen', 'cheems': 'hund stark schwach früher heute',
+  'handshake': 'handschlag einig gemeinsam', 'anakin': 'anakin padme frage', 'monkey puppet': 'affe peinlich wegschauen', 'success kid': 'erfolg kind faust geschafft', 'one does not simply': 'man kann nicht einfach',
+  'buzz': 'überall buzz toy story', 'woman yelling': 'frau katze', 'tuxedo': 'winnie pooh vornehm elegant', 'roll safe': 'denken schlau finger kopf', 'guy holding cardboard': 'schild pappe',
+  'sleeping shaq': 'schlafen wach', 'trade offer': 'angebot tausch', 'they don\'t know': 'party ecke wissen nicht', 'always has been': 'astronaut immer schon', 'boardroom': 'meeting fenster vorschlag',
+};
+let memeListe = null;
+async function memeVorlagen() {
+  if (memeListe) return memeListe;
+  const r = await fetch(MEME_API, { cache: 'force-cache' });
+  const d = await r.json();
+  if (!d?.success) throw new Error('imgflip');
+  return memeListe = d.data.memes.map(m => ({ ...m, such: (m.name + ' ' + Object.entries(MEME_DE).filter(([k]) => m.name.toLowerCase().includes(k)).map(([, v]) => v).join(' ')).toLowerCase() }));
+}
+const memeLayoutFuer = name => /drake/i.test(name) ? 'rechts' : 'klassisch';
+function memeHTML(e, d) {
+  const src = (d || S.doc).assets[e.asset];
+  const fs = `font-size:${+e.groesse || 20}pt`;
+  const t = (f, cls, leer) => `<div class="${cls}" data-field="${f}" data-plain data-leer="${leer}" style="${fs}">${esc(e[f] || '')}</div>`;
+  if (!src) return `<div class="bild-platz meme-leer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 16h10"/></svg><b>Meme auswählen</b><span>Doppelklick oder rechts „Meme-Vorlage wählen …“</span></div>`;
+  const lay = e.layout || 'klassisch';
+  const innen = lay === 'klassisch' ? t('oben', 'meme-t o', 'Text oben') + t('unten', 'meme-t u', 'Text unten')
+    : lay === 'rechts' ? t('oben', 'meme-k o', 'Text oben rechts') + t('unten', 'meme-k u', 'Text unten rechts') : '';
+  return `<div class="meme">${lay === 'ueber' ? t('oben', 'meme-ue', 'Text über dem Bild') : ''}<div class="meme-r" style="aspect-ratio:${+e.ar ? 1 / e.ar : 1}"><img src="${src}" draggable="false" alt="">${innen}</div>${e.quelle ? `<div class="meme-q">${esc(e.quelle)}</div>` : ''}</div>`;
+}
+const memeH = el => r1(measureH(el, S.doc) + .2);
+function memeDialog(id) {
+  if (S.editing) stopEdit();
+  const bg = modal('Meme einfügen', `
+    <p class="mm-info">Beliebte Meme-Vorlagen von <b>imgflip.com</b>. Dafür braucht der Editor kurz Internet; deine Blätter und Suchwörter werden nicht übertragen. Das gewählte Bild wird ins Blatt eingebettet und funktioniert danach offline. Den Text schreibst du selbst (Doppelklick auf das Meme).</p>
+    <input class="mm-such" id="mmSuch" type="search" placeholder="Suchen, z. B. „Drake“, „Entscheidung“, „Katze“ …" autocomplete="off">
+    <div class="mm-raster" id="mmRaster"><div class="mm-status">Vorlagen werden geladen …</div></div>`,
+    [['Eigenes Bild verwenden …', '', () => { S.bildZiel = id; $('#fileImg').click(); }], ['Abbrechen', '', null]]);
+  const raster = $('#mmRaster', bg), such = $('#mmSuch', bg);
+  let alle = [];
+  const zeigen = () => {
+    const w = such.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const treffer = alle.filter(m => w.every(x => m.such.includes(x)));
+    raster.innerHTML = treffer.length ? treffer.map(m => `<button type="button" class="mm-k" data-mm="${esc(m.id)}" title="${esc(m.name)}"><img src="${esc(m.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(m.name)}</span></button>`).join('')
+      : `<div class="mm-status">Keine Vorlage gefunden. Die Suche kennt die (englischen) Namen und einige deutsche Stichwörter.</div>`;
+  };
+  memeVorlagen().then(l => { alle = l; zeigen(); such.focus(); })
+    .catch(() => { raster.innerHTML = `<div class="mm-status"><b>Keine Verbindung zu imgflip.com.</b><br>Meme-Vorlagen brauchen Internet. Du kannst stattdessen ein eigenes Bild verwenden.</div>`; });
+  such.addEventListener('input', zeigen);
+  raster.addEventListener('click', async e => {
+    const k = e.target.closest('[data-mm]'); if (!k || raster.dataset.laedt) return;
+    const m = alle.find(x => x.id === k.dataset.mm); if (!m) return;
+    raster.dataset.laedt = '1'; k.style.opacity = .5; k.querySelector('span').textContent = 'Wird geladen …';
+    try {
+      const r = await fetch(m.url, { referrerPolicy: 'no-referrer' }); if (!r.ok) throw 0;
+      const a = await bildAsset(await r.blob()); if (!a) throw 0;
+      memeSetzen(id, a, { vorlage: m.name, quelle: `Vorlage: ${m.name} · imgflip.com`, layout: memeLayoutFuer(m.name), groesse: memeLayoutFuer(m.name) === 'rechts' ? 14 : 20 });
+      bg.remove();
+    } catch { toast('Das Bild ließ sich nicht laden. Bitte noch einmal versuchen.'); delete raster.dataset.laedt; k.style.opacity = ''; k.querySelector('span').textContent = m.name; }
+  });
+}
+function memeSetzen(id, a, extra = {}) {
+  const f = findEl(id); if (!f) return;
+  mutate(() => { Object.assign(f.el, { asset: a.id, ar: Math.round(a.h / a.w * 10000) / 10000 }, extra); f.el.h = memeH(f.el); });
+}
 /* ---------------------------------------------------------------- Aufgaben nummerieren und Punkte summieren */
 function aufgabenBerechnen(doc) {
   const info = {}, gesamt = {}, liste = {};
@@ -1694,6 +1784,12 @@ const T = {
       return `<div class="bildr r-${ra} s-${sch}" style="--bf:${fb};${dreh}">${ra === 'klebeband' ? '<div class="tape"></div>' : ''}<img class="bild" src="${src}" draggable="false" alt=""></div>`;
     }
   },
+  meme: {
+    name: 'Meme', edit: true, def: { w: 80, h: 80, asset: null, ar: 1, vorlage: '', oben: '', unten: '', layout: 'klassisch', groesse: 20, quelle: '' },
+    props: [['layout', 'Textanordnung', 'sel', [['klassisch', 'oben & unten im Bild (Meme-Schrift)'], ['ueber', 'Text über dem Bild (schwarz auf weiß)'], ['rechts', 'rechts neben den Bildhälften (z. B. Drake)']]],
+      ['oben', 'Text oben', 'text'], ['unten', 'Text unten (nicht bei „über dem Bild“)', 'text'], ['groesse', 'Schriftgröße (pt)', 'num', { min: 6, max: 60, step: 1 }], ['quelle', 'Quelle unter dem Bild (leer = keine)', 'text']],
+    html: (e, d) => memeHTML(e, d)
+  },
   bruch: {
     name: 'Bruch', edit: true, def: { w: 16, h: 22, z: '1', n: '2', farbe: 'schwarz' },
     props: [['z', 'Zähler', 'text'], ['n', 'Nenner', 'text'], ['farbe', 'Farbe', 'sel', [['schwarz', 'Schwarz'], ['gruen', 'Grün (Lösung)'], ['pink', 'Pink']]]],
@@ -1796,6 +1892,7 @@ const PALETTE = [
   ['infobox', 'Hinweis&shy;kasten', `<svg viewBox="0 0 42 28"><rect x="3" y="5" width="36" height="18" fill="#FBF0F5"/><rect x="3" y="5" width="2.4" height="18" fill="#FE0176"/></svg>`],
   ['bild', 'Bild', `<svg viewBox="0 0 42 28"><rect x="5" y="3" width="32" height="22" rx="2" fill="#F1F0F5" stroke="#BDBAC6"/><circle cx="14" cy="10" r="3" fill="#FFC94D"/><path d="M7 23 17 14l6 6 4-3 8 6z" fill="#7FC8A0"/></svg>`],
   ['bildplatz', 'Bild&shy;platzhalter', `<svg viewBox="0 0 42 28"><rect x="3" y="3" width="36" height="22" rx="2" fill="#FAFAFB" stroke="#B8B4C4" stroke-width="1" stroke-dasharray="2.5 2"/><circle cx="15" cy="11" r="2.2" fill="none" stroke="#8A8794" stroke-width="1"/><path d="M35 21 27 13 15 23" fill="none" stroke="#8A8794" stroke-width="1"/></svg>`],
+  ['meme', 'Meme', `<svg viewBox="0 0 42 28"><rect x="9" y="2" width="24" height="24" rx="1.5" fill="#C9B79C"/><circle cx="21" cy="14" r="6" fill="#E9D3B0"/><g font-family="Impact,Arial Black,sans-serif" font-size="5.2" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width=".7" paint-order="stroke"><text x="21" y="8">LOL</text><text x="21" y="24.5">MEME</text></g></svg>`],
   ['bruch', 'Bruch', `<svg viewBox="0 0 42 28"><text x="21" y="11" font-size="10" text-anchor="middle" font-family="Times New Roman">3</text><rect x="15" y="13" width="12" height="1.2"/><text x="21" y="24" font-size="10" text-anchor="middle" font-family="Times New Roman">4</text></svg>`],
   ['raster', 'Bruch-Gitter', `<svg viewBox="0 0 42 28"><g fill="none" stroke="#4FD8CB" stroke-width="1"><rect x="3" y="7" width="36" height="14"/><path d="M12 7v14M21 7v14M30 7v14M3 14h36"/></g><rect x="3.5" y="7.5" width="8" height="6" fill="#C9F2D3"/></svg>`],
   ['kreis', 'Kreis', `<svg viewBox="0 0 42 28"><circle cx="21" cy="14" r="11" fill="#fff" stroke="#3B5BDB" stroke-width="1.2"/><path d="M21 14V3a11 11 0 0 1 11 11z" fill="#D4F5D4" stroke="#3B5BDB" stroke-width="1.2"/></svg>`],
@@ -1925,6 +2022,7 @@ async function autoH(el, doc) {
     case 'chat': return r1(el.w * 2);
     case 'email': return Math.max(60, Math.ceil(measureH(el, doc) + 2));
     case 'qr': return r1(el.w + (el.beschriftung ? 5 : 0));
+    case 'meme': return r1(measureH(el, doc) + .2);
     case 'linien': return (el.anzahl || 4) * (el.abstand || 9) + 1;
     case 'bild': {
       const img = await loadImg(doc.assets[el.asset]);
@@ -2388,6 +2486,7 @@ function renderProps() {
     ${t.props?.length ? `<div class="h3" style="margin-top:6px">Eigenschaften</div>${t.props.map(([k, l, kind, o]) => kind === 'chatliste' ? chatListe(el) : kind === 'richtig' ? richtigFeld(el, l) : (el.typ === 'aufgabe' && k === 'punkte' && S.aufgabenInfo?.[el.id]?.summe) ? `<div class="hinweis" style="margin-bottom:9px">Punkte: <b>${fmtZahl(S.aufgabenInfo[el.id].punkte)}</b> – Summe der Teilaufgaben.</div>` : feld(k, l, kind, o, v(k))).join('')}
     ${el.typ === 'chat' && nodeOf(el.id)?.classList.contains('ueberlauf') ? '<div class="hinweis" style="background:#FFF1F1;color:#B42318;margin-bottom:8px"><b>Nicht alle Nachrichten passen ins Handy.</b> Handy über den unteren Anfasser höher ziehen, Schrift verkleinern oder Nachrichten kürzen.</div>' : ''}
     ${el.typ === 'luecke' ? '<div class="hinweis">Lücken beim Bearbeiten so schreiben: <b>[[Lösung]]</b>. Das Wort in den Klammern wird zur Lücke; mit „Lösungen grün eintragen“ erscheint es auf der Lösungsseite.</div>' : ''}` : ''}
+    ${el.typ === 'meme' ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><button class="btn" data-act="memeWaehlen" style="justify-content:center">${S.doc.assets[el.asset] ? 'Andere Vorlage …' : 'Meme-Vorlage wählen …'}</button><button class="btn" data-act="memeEigenes" style="justify-content:center">Eigenes Bild …</button></div><div class="hinweis" style="margin-bottom:6px">Text direkt im Meme schreiben: <b>Doppelklick</b>. Beschriftung an einer anderen Stelle (z. B. bei „Distracted Boyfriend“): ein Textfeld auf das Meme legen.</div>` : ''}
     ${el.typ === 'bild' ? (S.doc.assets[el.asset] ? `<button class="btn" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild ersetzen …</button>` : `<div class="hinweis" style="margin-bottom:6px"><b>Bildplatzhalter</b>${el.platzhalter ? `: ${esc(el.platzhalter)}` : ''}${el.suche ? `<br><i>Tipp: ${esc(el.suche)}</i>` : ''}</div><label class="f"><span>Was soll hier hin? (Beschreibung im Platzhalter)</span><input type="text" data-k="platzhalter" value="${esc(el.platzhalter || '')}"></label><button class="btn prim" data-act="bildErsetzen" style="width:100%;justify-content:center;margin-bottom:6px">Bild auswählen …</button><button class="btn" data-act="bildPrompt" style="width:100%;justify-content:center;margin-bottom:6px">✦ Bild mit KI erstellen …</button>`) : ''}
     <div class="aktionen">
       ${t.edit ? `<button class="btn" data-act="edit">${el.typ === 'formel' ? 'Formeleditor' : 'Text bearbeiten'}</button>` : ''}
@@ -2497,6 +2596,7 @@ $('#props').addEventListener('change', e => {
     el[k] = typeof T[el.typ].def[k] === 'number' && inp.tagName === 'SELECT' ? Number(val) : val;
     if (el.kette && KETTEN_STIL.includes(k)) kettenGlieder(S.doc, el.kette).forEach(g => g.el[k] = el[k]);
     if (el.typ === 'qr' && k === 'beschriftung') el.h = r1(el.w + (val ? 5 : 0));
+    if (el.typ === 'meme') el.h = memeH(el);
     if (el.typ === 'notenschluessel') { if (k === 'darstellung') el.w = val === 'hoch' ? 80 : 176; el.h = autoHsync(el); if (k === 'schulform') try { localStorage.setItem(LS('help-schulform'), val); } catch { } }
   });
 });
@@ -2507,6 +2607,8 @@ $('#props').addEventListener('click', e => {
   if (a === 'edit') return startEdit(el.id);
   if (a === 'bildErsetzen') { S.bildZiel = el.id; $('#fileImg').click(); return; }
   if (a === 'bildPrompt') return bildPromptDialog(el.id);
+  if (a === 'memeWaehlen') return memeDialog(el.id);
+  if (a === 'memeEigenes') { S.bildZiel = el.id; $('#fileImg').click(); return; }
   if (a === 'del') return mutate(() => elementLoeschen(f));
   if (a === 'fortsetzen') {
     if (!nodeOf(el.id)?.classList.contains('ueberlauf')) return toast('Der Text passt noch in die Box – nichts fortzusetzen.');
@@ -2528,7 +2630,7 @@ function autoHsync(el) {
   const m = measureH(el, S.doc) + 1;
   return Math.ceil(Math.max(m, el.typ === 'merke' ? 20 : 6, z));
 }
-const lockRatio = el => el.typ === 'kreis' || el.typ === 'qr' || (el.typ === 'bild' && el.sperre);
+const lockRatio = el => el.typ === 'kreis' || el.typ === 'meme' || el.typ === 'qr' || (el.typ === 'bild' && el.sperre);
 
 /* =====================================================================
    Seiten-Panel und Blatt-Panel
@@ -2775,6 +2877,7 @@ function bausteinEinfuegen(key, pid, x, y) {
   platzieren(el, page, x, y);
   mutate(() => { page.elemente.push(el); S.sel = el.id; S.cur = page.id; });
   nodeOf(el.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (el.typ === 'meme') memeDialog(el.id);
 }
 function duplizieren() {
   const f = findEl(S.sel); if (!f) return;
@@ -2873,6 +2976,7 @@ async function bildEinfuegen(file, pid, x, y) {
 $('#fileImg').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   if (S.bildZiel === '__kopf') { const a = await bildAsset(file); if (a) mutate(() => { S.doc.meta.kopfbild = a.id; }); }
+  else if (S.bildZiel && findEl(S.bildZiel)?.el.typ === 'meme') { const a = await bildAsset(file); if (a) { const vorher = findEl(S.bildZiel).el.vorlage; memeSetzen(S.bildZiel, a, { vorlage: '', quelle: vorher ? '' : findEl(S.bildZiel).el.quelle }); } }
   else if (S.bildZiel && istPlatzhalter(S.bildZiel)) await bildInPlatzhalter(S.bildZiel, file);
   else if (S.bildZiel) { const f = findEl(S.bildZiel); const a = await bildAsset(file); if (a && f) mutate(() => { f.el.asset = a.id; if (f.el.sperre) f.el.h = r1(f.el.w * a.h / a.w); }); }
   else { const p = S.bildPos; await bildEinfuegen(file, p?.pid, p?.x, p?.y); }
@@ -3002,6 +3106,7 @@ pagesEl.addEventListener('dblclick', e => {
   const n = e.target.closest('.el'); if (!n) return;
   const f = findEl(n.dataset.id);
   if (f?.el.typ === 'bild') { if (e.target.closest('[data-bildprompt]')) return; S.bildZiel = f.el.id; $('#fileImg').click(); return; }
+  if (f?.el.typ === 'meme' && !S.doc.assets[f.el.asset]) return memeDialog(f.el.id);
   startEdit(n.dataset.id, e);
 });
 pagesEl.addEventListener('click', e => {
@@ -3068,6 +3173,7 @@ function stopEdit() {
       const v = fl.hasAttribute('data-plain') ? fl.textContent.trim() : sanitize(fl.innerHTML);
       if (getPath(f.el, fl.dataset.field) !== v) { setPath(f.el, fl.dataset.field, v); geaendert = true; }
     });
+    if (geaendert && f.el.typ === 'meme') f.el.h = memeH(f.el);
     if (geaendert) { if (f.el.kette) alleKettenVerteilen(); pushUndo(S.editPre); }
   }
   getSelection().removeAllRanges();
