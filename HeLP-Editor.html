@@ -636,6 +636,24 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .blatt-akt .karte-stapel,.blatt-akt .karte-plan{flex:1 1 100%;min-width:70px}
 .mappe.nur-ziehen{display:none}
 body.zieht-blatt .mappe.nur-ziehen{display:block}
+.mappe-klapp{background:none;border:0;color:inherit;width:22px;height:22px;padding:0;margin:-4px -4px -4px -6px;cursor:pointer;border-radius:6px;display:grid;place-items:center;flex:none}
+.mappe-klapp:hover{background:rgba(255,255,255,.2)}
+.mappe-klapp::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.mappe.zu .mappe-klapp::before{transform:translateX(-2px) rotate(-45deg)}
+.mappe-reiter b[data-klapp]{cursor:pointer}
+.mappe.zu .mappe-reiter{border-radius:12px 12px 0 0}
+.mappe-zu{display:flex;align-items:center;gap:0;padding:12px 18px;cursor:pointer;overflow:hidden}
+.mappe-zu:hover{background:color-mix(in srgb,var(--sf) 10%,#FCFBF8)}
+.zu-blatt{flex:none;width:40px;height:53px;margin-right:-12px;background:#fff;border-radius:2px;box-shadow:0 1px 1px rgba(60,40,20,.14),0 2px 6px rgba(60,40,20,.12);overflow:hidden;position:relative}
+.zu-blatt:nth-child(odd){transform:rotate(-2deg)}.zu-blatt:nth-child(even){transform:rotate(1.5deg)}
+.zu-skala{position:absolute;left:0;top:0;width:160px;height:211px;transform:scale(.25);transform-origin:0 0;pointer-events:none}
+.zu-skala .mini{position:absolute;inset:0;padding:9% 9% 0;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+.zu-plan{font-size:22px;margin-right:6px}
+.zu-mehr{margin-left:20px;font-size:12px;font-weight:700;color:var(--ui-muted)}
+.zu-text{margin-left:24px;font-size:12.5px;color:var(--ui-muted)}
+.mappe.zu.drop .mappe-zu{outline:3px dashed var(--sf);outline-offset:3px}
+.karte.vor .blatt-papier{box-shadow:-6px 0 0 -1px var(--sf),0 4px 12px rgba(60,40,20,.10)}
+.karte.nach .blatt-papier{box-shadow:6px 0 0 -1px var(--sf),0 4px 12px rgba(60,40,20,.10)}
 .mappe.drop .mappe-inhalt{outline:3px dashed var(--sf);outline-offset:3px;background:color-mix(in srgb,var(--sf) 12%,#fff)}
 .mappe-leer{color:var(--ui-muted);font-size:13px;text-align:center;padding:26px 0;border:2px dashed #D9D5CC;border-radius:10px}
 .blatt.zieht{opacity:.4}
@@ -3276,7 +3294,7 @@ function autosave(sofort) {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     if (!S.doc || !DB.db) return;
-    await DB.put({ id: S.doc.id, meta: clone(S.doc.meta), geaendert: Date.now(), json: serialize(), original: S.original, stapel: S.docStapel });
+    await DB.put({ id: S.doc.id, meta: clone(S.doc.meta), geaendert: Date.now(), json: serialize(), original: S.original, stapel: S.docStapel, ord: S.lib.find(r => r.id === S.doc.id)?.ord });
     ladeLib();
   }, sofort ? 0 : 700);
 }
@@ -3412,6 +3430,17 @@ const stapelSpeichern = l => { try { localStorage.setItem(LS('help-stapel'), JSO
 S.ansicht = 'alle';
 const aktuellerStapel = () => S.ansicht && S.ansicht !== 'alle' && stapelListe().some(x => x.id === S.ansicht) ? S.ansicht : undefined;
 const inStapelAkt = () => [...S.lib, ...S.pdfs].filter(r => S.ansicht === 'alle' || (r.stapel || '') === (S.ansicht || ''));
+// Mappen auf-/zugeklappt (persönlich, in diesem Browser)
+const mappenZu = () => { try { return JSON.parse(localStorage.getItem(LS('help-mappen-zu')) || '{}'); } catch { return {}; } };
+function mappeKlappen(key, zu) { const d = mappenZu(); d[key] = zu; try { localStorage.setItem(LS('help-mappen-zu'), JSON.stringify(d)); } catch { } renderStart(); }
+// Blatt innerhalb einer Mappe vor/hinter ein anderes legen
+async function blattEinreihen(mappe, id, zielId, dahinter) {
+  const ids = [...mappe.querySelectorAll('.karte.blatt:not(.plan-karte)')].map(k => k.dataset.id).filter(x => x !== id);
+  const pos = ids.indexOf(zielId); if (pos < 0) return;
+  ids.splice(pos + (dahinter ? 1 : 0), 0, id);
+  for (let n = 0; n < ids.length; n++) { const rec = await DB.get(ids[n]); if (rec && rec.ord !== n) { rec.ord = n; await DB.put(rec); } }
+  ladeLib();
+}
 // Liegt der Plan eines Blatts schon auf einem Stapel, kommt ein neues Blatt dorthin
 function stapelFuerPlan(m) {
   if (!m || (!m.planId && !m.plan)) return null;
@@ -3572,10 +3601,14 @@ function renderStart() {
   plaene.forEach(r => { const g = r.meta.plan || 'Neuer HeLP-Plan'; gruppen[g] ||= []; planVon[g] ||= r; (planListe[g] ||= []).push(r); });
   const ohneLeer = !gruppen['Ohne Plan'];
   if (ohneLeer) gruppen['Ohne Plan'] = [];
+  const zuDaten = mappenZu(), sichtbar = Object.keys(gruppen).filter(g => !(g === 'Ohne Plan' && ohneLeer)).length;
+  const zuKey = g => (planVon[g] ? planVon[g].id : (S.ansicht || '-') + '|' + g);
+  const istZu = g => !q && (zuKey(g) in zuDaten ? zuDaten[zuKey(g)] : sichtbar > 1);
+  const sortiere = rs => rs.sort((x, y) => ((x.ord ?? 1e9) - (y.ord ?? 1e9)) || String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true }));
   box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `
-    <section class="gruppe mappe${g === 'Ohne Plan' && ohneLeer ? ' nur-ziehen' : ''}" data-plan="${esc(g)}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
-      <div class="mappe-reiter"${g !== 'Ohne Plan' ? ' draggable="true" title="Ziehen, um die ganze Mappe auf einen anderen Stapel zu legen"' : ''}><span class="mappe-ic"></span><b>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button><button class="btn klein" data-plan-pdf title="PDF-Datei in diese Mappe legen">+ PDF</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}${g !== 'Ohne Plan' && S.ansicht !== 'alle' ? `<select class="mappe-stapel" title="Ganze Mappe auf einen anderen Stapel legen"><option value="" disabled selected>Stapel …</option>${[{ id: '', name: 'Unsortiert' }, ...st].filter(x => x.id !== S.ansicht).map(x => `<option value="${x.id || '__ohne'}">→ ${esc(x.name)}</option>`).join('')}</select>` : ''}</div>
-      <div class="mappe-inhalt">${!rs.length && !(planListe[g] || []).length ? '<div class="mappe-leer">Blatt hierher ziehen</div>' : ''}<div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${rs.sort((x, y) => String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true })).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>
+    <section class="gruppe mappe${g === 'Ohne Plan' && ohneLeer ? ' nur-ziehen' : ''}${istZu(g) ? ' zu' : ''}" data-plan="${esc(g)}" data-zu="${esc(zuKey(g))}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
+      <div class="mappe-reiter"${g !== 'Ohne Plan' ? ' draggable="true" title="Ziehen, um die ganze Mappe auf einen anderen Stapel zu legen"' : ''}><button class="mappe-klapp" data-klapp title="${istZu(g) ? 'Mappe aufklappen' : 'Mappe zuklappen'}"></button><span class="mappe-ic"></span><b data-klapp>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button><button class="btn klein" data-plan-pdf title="PDF-Datei in diese Mappe legen">+ PDF</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}${g !== 'Ohne Plan' && S.ansicht !== 'alle' ? `<select class="mappe-stapel" title="Ganze Mappe auf einen anderen Stapel legen"><option value="" disabled selected>Stapel …</option>${[{ id: '', name: 'Unsortiert' }, ...st].filter(x => x.id !== S.ansicht).map(x => `<option value="${x.id || '__ohne'}">→ ${esc(x.name)}</option>`).join('')}</select>` : ''}</div>
+      ${istZu(g) ? `<div class="mappe-inhalt mappe-zu" data-klapp title="Mappe aufklappen">${(planListe[g] || []).length ? '<span class="zu-plan">📋</span>' : ''}${sortiere(rs).slice(0, 14).map(r => `<div class="zu-blatt"><div class="zu-skala">${mini(r)}</div></div>`).join('')}${rs.length > 14 ? `<span class="zu-mehr">+${rs.length - 14}</span>` : ''}<span class="zu-text">${rs.length || (planListe[g] || []).length ? 'aufklappen' : 'leer – Blatt hierher ziehen'}</span></div>` : `<div class="mappe-inhalt">${!rs.length && !(planListe[g] || []).length ? '<div class="mappe-leer">Blatt hierher ziehen</div>' : ''}<div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${sortiere(rs).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>`}
     </section>`).join('');
 }
 $('#lib').addEventListener('click', async e => {
@@ -3583,6 +3616,8 @@ $('#lib').addEventListener('click', async e => {
   if (e.target.closest('[data-st-edit]')) return stapelBearbeiten(e.target.closest('.stk').dataset.st);
   const stk = e.target.closest('.stk');
   if (stk) { if (stk.dataset.st === '__neu') $('#stapelNeu').click(); else { S.ansicht = stk.dataset.st; renderStart(); $('#start').scrollTop = 0; } return; }
+  const kl = e.target.closest('[data-klapp]');
+  if (kl) { const m = kl.closest('.mappe'); return mappeKlappen(m.dataset.zu, !m.classList.contains('zu')); }
   const pk = e.target.closest('[data-plan-neu],[data-plan-ren],[data-plan-auf],[data-plan-anlegen],[data-plan-pdf]');
   if (pk) {
     const gr = pk.closest('.gruppe'), plan = gr.dataset.plan, echt = plan === 'Ohne Plan' ? '' : plan, prec = S.plaene.find(r => r.id === gr.dataset.planid);
@@ -3631,8 +3666,21 @@ $('#lib').addEventListener('change', e => {
 $('#lib').addEventListener('change', e => { const sel = e.target.closest('.mappe-stapel'); if (!sel) return; const m = sel.closest('.mappe'); mappeVerschieben(m.dataset.plan, m.dataset.planid || null, S.ansicht, sel.value === '__ohne' ? '' : sel.value); });
 $('#lib').addEventListener('dragstart', e => { const r = e.target.closest?.('.mappe-reiter[draggable]'); if (!r) return; const m = r.closest('.mappe'); e.dataTransfer.setData('text/x-help-mappe', JSON.stringify({ plan: m.dataset.plan, planId: m.dataset.planid || null, von: S.ansicht })); e.dataTransfer.effectAllowed = 'move'; });
 $('#lib').addEventListener('change', e => { const sel = e.target.closest('.karte-stapel'); if (sel) blattVerschieben(sel.closest('.karte').dataset.id, sel.value); });
-$('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
-$('#lib').addEventListener('dragend', e => { e.target.closest?.('.karte')?.classList.remove('zieht'); document.body.classList.remove('zieht-blatt'); $$('.mappe.drop').forEach(x => x.classList.remove('drop')); });
+let ziehMappe = null;
+const einreihZiel = e => { const k = e.target.closest?.('.karte.blatt:not(.plan-karte)'), m = k?.closest('.mappe'); return k && m && m === ziehMappe && k.dataset.id !== S.ziehId ? k : null; };
+$('#lib').addEventListener('dragover', e => {
+  $$('.karte.vor,.karte.nach').forEach(x => x.classList.remove('vor', 'nach'));
+  const k = einreihZiel(e); if (!k) return;
+  e.preventDefault(); e.stopImmediatePropagation(); e.dataTransfer.dropEffect = 'move';
+  const b = k.getBoundingClientRect(); k.classList.add(e.clientX > b.left + b.width / 2 ? 'nach' : 'vor');
+}, true);
+$('#lib').addEventListener('drop', e => {
+  const k = einreihZiel(e); $$('.karte.vor,.karte.nach').forEach(x => x.classList.remove('vor', 'nach')); if (!k) return;
+  e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.remove('zieht-blatt'); $$('.mappe.drop').forEach(x => x.classList.remove('drop'));
+  const b = k.getBoundingClientRect(); blattEinreihen(ziehMappe, S.ziehId, k.dataset.id, e.clientX > b.left + b.width / 2);
+}, true);
+$('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; S.ziehId = k.dataset.id; ziehMappe = k.classList.contains('plan-karte') ? null : k.closest('.mappe'); e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
+$('#lib').addEventListener('dragend', e => { ziehMappe = null; $$('.karte.vor,.karte.nach').forEach(x => x.classList.remove('vor', 'nach')); e.target.closest?.('.karte')?.classList.remove('zieht'); document.body.classList.remove('zieht-blatt'); $$('.mappe.drop').forEach(x => x.classList.remove('drop')); });
 $('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (k && [...S.lib, ...S.pdfs].some(r => r.id === k.dataset.id)) document.body.classList.add('zieht-blatt'); });
 // Blatt auf eine Mappe ziehen = dem Plan zuordnen; auf „Ohne Plan“ = aus dem Plan nehmen
 $('#lib').addEventListener('dragover', e => { const m = e.target.closest('.mappe'); if (!m || !document.body.classList.contains('zieht-blatt')) return; e.preventDefault(); $$('.mappe.drop').forEach(x => x !== m && x.classList.remove('drop')); m.classList.add('drop'); });
