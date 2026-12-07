@@ -613,6 +613,9 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .mappe-reiter .anz{font-size:12px;opacity:.85;white-space:nowrap}
 .mappe-reiter .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;padding:3px 9px}
 .mappe-reiter .btn:hover{background:rgba(255,255,255,.3)}
+.mappe-reiter[draggable]{cursor:grab}
+.mappe-reiter .mappe-stapel{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:7px;padding:3px 6px;font:inherit;font-size:12px;max-width:140px;cursor:pointer}
+.mappe-reiter .mappe-stapel option{color:#1F1D26}
 .mappe-ic{width:16px;height:12px;border:2px solid #fff;border-radius:2px;position:relative;flex:none}
 .mappe-ic::before{content:"";position:absolute;left:-2px;top:-5px;width:8px;height:4px;border:2px solid #fff;border-bottom:0;border-radius:2px 2px 0 0}
 .mappe-inhalt{background:color-mix(in srgb,var(--sf) 5%,#FCFBF8);border:2px solid var(--sf);border-radius:0 14px 14px 14px;padding:22px 20px 18px;box-shadow:0 2px 0 rgba(0,0,0,.05),0 8px 20px rgba(60,40,20,.08)}
@@ -3346,7 +3349,7 @@ async function importieren(txt, { handle, alsNeu } = {}) {
   const alt = DB.db ? await DB.get(doc.id) : null;
   for (const k in (alt ? JSON.parse(alt.json).assets || {} : {})) if (!doc.assets[k]) doc.assets[k] = JSON.parse(alt.json).assets[k];
   await layoutFlow(doc);
-  S.docStapel = alt ? alt.stapel : aktuellerStapel();
+  S.docStapel = alt ? alt.stapel : stapelFuerPlan(doc.meta) ?? aktuellerStapel();
   oeffneDoc(doc, { original: alt?.original, handle });
   return doc;
 }
@@ -3409,6 +3412,25 @@ const stapelSpeichern = l => { try { localStorage.setItem(LS('help-stapel'), JSO
 S.ansicht = 'alle';
 const aktuellerStapel = () => S.ansicht && S.ansicht !== 'alle' && stapelListe().some(x => x.id === S.ansicht) ? S.ansicht : undefined;
 const inStapelAkt = () => [...S.lib, ...S.pdfs].filter(r => S.ansicht === 'alle' || (r.stapel || '') === (S.ansicht || ''));
+// Liegt der Plan eines Blatts schon auf einem Stapel, kommt ein neues Blatt dorthin
+function stapelFuerPlan(m) {
+  if (!m || (!m.planId && !m.plan)) return null;
+  const ids = new Set(stapelListe().map(x => x.id)), gueltig = r => r && ids.has(r.stapel);
+  const pr = (m.planId && S.plaene.find(r => r.id === m.planId)) || S.plaene.find(r => m.plan && r.meta.plan === m.plan && gueltig(r));
+  if (gueltig(pr)) return pr.stapel;
+  const bl = m.plan && [...S.lib, ...S.pdfs].filter(r => r.meta?.plan === m.plan && gueltig(r)).sort((a, b) => b.geaendert - a.geaendert)[0];
+  return bl ? bl.stapel : null;
+}
+// Ganze Mappe (Plan + seine Blätter aus der aktuellen Ansicht) auf einen anderen Stapel legen
+async function mappeVerschieben(plan, planId, vonStapel, stapel) {
+  const ids = new Set(stapelListe().map(x => x.id)), sv = r => ids.has(r.stapel) ? r.stapel : '';
+  const passt = r => (vonStapel === 'alle' || sv(r) === vonStapel) && (r.id === planId || (planId && r.meta?.planId === planId) || (r.meta?.plan || '') === plan);
+  const recs = [...S.lib, ...S.pdfs, ...S.plaene].filter(passt);
+  for (const x of recs) { const rec = await DB.get(x.id); if (!rec) continue; rec.stapel = stapel || undefined; await DB.put(rec); if (S.doc?.id === rec.id) S.docStapel = rec.stapel; if (P.plan?.id === rec.id) P.stapel = rec.stapel; }
+  const st = stapelListe().find(x => x.id === stapel);
+  toast(`Mappe „${plan}“ (${recs.length} ${recs.length === 1 ? 'Eintrag' : 'Einträge'}) liegt jetzt ${st ? 'auf dem Stapel „' + st.name + '“' : 'bei „Unsortiert“'}.`);
+  ladeLib();
+}
 async function blattPlanSetzen(id, plan, planId) {
   const rec = await DB.get(id); if (!rec || rec.typ === 'plan') return;
   const o = rec.json ? JSON.parse(rec.json) : { meta: {} };
@@ -3552,7 +3574,7 @@ function renderStart() {
   if (ohneLeer) gruppen['Ohne Plan'] = [];
   box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `
     <section class="gruppe mappe${g === 'Ohne Plan' && ohneLeer ? ' nur-ziehen' : ''}" data-plan="${esc(g)}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
-      <div class="mappe-reiter"><span class="mappe-ic"></span><b>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button><button class="btn klein" data-plan-pdf title="PDF-Datei in diese Mappe legen">+ PDF</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}</div>
+      <div class="mappe-reiter"${g !== 'Ohne Plan' ? ' draggable="true" title="Ziehen, um die ganze Mappe auf einen anderen Stapel zu legen"' : ''}><span class="mappe-ic"></span><b>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button><button class="btn klein" data-plan-pdf title="PDF-Datei in diese Mappe legen">+ PDF</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}${g !== 'Ohne Plan' && S.ansicht !== 'alle' ? `<select class="mappe-stapel" title="Ganze Mappe auf einen anderen Stapel legen"><option value="" disabled selected>Stapel …</option>${[{ id: '', name: 'Unsortiert' }, ...st].filter(x => x.id !== S.ansicht).map(x => `<option value="${x.id || '__ohne'}">→ ${esc(x.name)}</option>`).join('')}</select>` : ''}</div>
       <div class="mappe-inhalt">${!rs.length && !(planListe[g] || []).length ? '<div class="mappe-leer">Blatt hierher ziehen</div>' : ''}<div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${rs.sort((x, y) => String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true })).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>
     </section>`).join('');
 }
@@ -3606,6 +3628,8 @@ $('#lib').addEventListener('change', e => {
   if (pw.value === '__neu') return stapelNameDialog('Neuer Plan für dieses Blatt', '', n => blattPlanSetzen(id, n, null));
   blattPlanSetzen(id, pw.value, pw.selectedOptions[0]?.dataset.pid || null);
 });
+$('#lib').addEventListener('change', e => { const sel = e.target.closest('.mappe-stapel'); if (!sel) return; const m = sel.closest('.mappe'); mappeVerschieben(m.dataset.plan, m.dataset.planid || null, S.ansicht, sel.value === '__ohne' ? '' : sel.value); });
+$('#lib').addEventListener('dragstart', e => { const r = e.target.closest?.('.mappe-reiter[draggable]'); if (!r) return; const m = r.closest('.mappe'); e.dataTransfer.setData('text/x-help-mappe', JSON.stringify({ plan: m.dataset.plan, planId: m.dataset.planid || null, von: S.ansicht })); e.dataTransfer.effectAllowed = 'move'; });
 $('#lib').addEventListener('change', e => { const sel = e.target.closest('.karte-stapel'); if (sel) blattVerschieben(sel.closest('.karte').dataset.id, sel.value); });
 $('#lib').addEventListener('dragstart', e => { const k = e.target.closest('.karte'); if (!k) return; e.dataTransfer.setData('text/x-help-blatt', k.dataset.id); e.dataTransfer.effectAllowed = 'move'; k.classList.add('zieht'); });
 $('#lib').addEventListener('dragend', e => { e.target.closest?.('.karte')?.classList.remove('zieht'); document.body.classList.remove('zieht-blatt'); $$('.mappe.drop').forEach(x => x.classList.remove('drop')); });
@@ -3639,9 +3663,9 @@ stLeiste.addEventListener('click', e => {
   }
   S.ansicht = id; $('#schSuche').value = ''; renderStart();
 });
-stLeiste.addEventListener('dragover', e => { const it = e.target.closest('.st'); if (!it || it.dataset.st === 'alle' || !e.dataTransfer.types.includes('text/x-help-blatt')) return; e.preventDefault(); $$('.st.drop').forEach(x => x !== it && x.classList.remove('drop')); it.classList.add('drop'); });
+stLeiste.addEventListener('dragover', e => { const it = e.target.closest('.st'); if (!it || it.dataset.st === 'alle' || !(e.dataTransfer.types.includes('text/x-help-blatt') || e.dataTransfer.types.includes('text/x-help-mappe'))) return; e.preventDefault(); $$('.st.drop').forEach(x => x !== it && x.classList.remove('drop')); it.classList.add('drop'); });
 stLeiste.addEventListener('dragleave', e => { const it = e.target.closest('.st'); if (it && !it.contains(e.relatedTarget)) it.classList.remove('drop'); });
-stLeiste.addEventListener('drop', e => { const it = e.target.closest('.st'); $$('.st.drop').forEach(x => x.classList.remove('drop')); if (!it || it.dataset.st === 'alle') return; e.preventDefault(); const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, it.dataset.st); });
+stLeiste.addEventListener('drop', e => { const it = e.target.closest('.st'); $$('.st.drop').forEach(x => x.classList.remove('drop')); if (!it || it.dataset.st === 'alle') return; e.preventDefault(); const mp = e.dataTransfer.getData('text/x-help-mappe'); if (mp) { const x = JSON.parse(mp); if (x.von !== it.dataset.st) mappeVerschieben(x.plan, x.planId, x.von, it.dataset.st); return; } const id = e.dataTransfer.getData('text/x-help-blatt'); if (id) blattVerschieben(id, it.dataset.st); });
 $('#stapelNeu').onclick = () => stapelDialog('Neuer Stapel', { name: '', farbe: STAPEL_FARBEN[stapelListe().length % STAPEL_FARBEN.length] }, (n, f) => { const l = stapelListe(); const x = { id: 's' + uid(), name: n, farbe: f }; l.push(x); stapelSpeichern(l); S.ansicht = x.id; renderStart(); });
 /* Beta: Stapel und Blätter einmalig aus der normalen Version kopieren (gleiche Herkunft → gleicher Browserspeicher) */
 async function ausLiveUebernehmen() {
