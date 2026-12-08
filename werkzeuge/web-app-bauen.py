@@ -74,6 +74,14 @@ icons = sorted(os.listdir(icon_quelle))
 for n in icons:
     shutil.copyfile(os.path.join(icon_quelle, n), os.path.join(ziel, 'icons', n))
 
+# Microsoft-Anmeldung (nur für Schulen mit Teams-Schlüssel; wird erst dann nachgeladen)
+msal_quelle = os.path.join(basis, 'werkzeuge', 'msal')
+msal_dateien = sorted(n for n in os.listdir(msal_quelle) if n.endswith('.js') or n == 'LICENSE')
+os.makedirs(os.path.join(ziel, 'msal'), exist_ok=True)
+for n in msal_dateien:
+    shutil.copyfile(os.path.join(msal_quelle, n), os.path.join(ziel, 'msal', n))
+shutil.copyfile(os.path.join(web, 'anmelden.html'), os.path.join(ziel, 'anmelden.html'))
+
 # Neuigkeiten aus den Commit-Nachrichten (nur Änderungen am Editor, ohne Merges und „intern:“)
 def neuigkeiten_lesen(anzahl=60):
     try:
@@ -101,6 +109,9 @@ for n in icons:
         inhalt += f.read()
 with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), 'rb') as f:
     inhalt += f.read()
+for p in [os.path.join(msal_quelle, n) for n in msal_dateien] + [os.path.join(web, 'anmelden.html')]:
+    with open(p, 'rb') as f:
+        inhalt += f.read()
 version = hashlib.sha256(inhalt).hexdigest()[:12]
 metas.append(f'<meta name="help-version" content="{version}">')
 

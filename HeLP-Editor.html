@@ -753,6 +753,18 @@ html.beta .beta-banner{display:flex}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ui-line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .opt:has(input:checked){border-color:var(--ui-pink);background:#FFF5FA}
 .opt b{display:block}
+/* Microsoft 365 / Teams (optional) */
+#btnM365.an::before{content:"";width:7px;height:7px;border-radius:50%;background:#1B7F4B;margin-right:-2px}
+.m365-feld{display:block;margin:0 0 10px}
+.m365-feld>span{display:block;font-weight:600;margin-bottom:4px}
+.m365-feld input{width:100%;border:1px solid var(--ui-line);border-radius:7px;padding:7px 9px;font:inherit;background:#fff}
+.m365-feld input.mono,.m365-aus{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.m365-feld input:invalid:not(:placeholder-shown){border-color:#E0485F}
+.m365-aus{display:flex;gap:8px;align-items:flex-start;background:#F7F6FA;border:1px solid var(--ui-line);border-radius:8px;padding:8px 10px;margin:0 0 8px;word-break:break-all}
+.m365-aus code{flex:1;min-width:0}
+.m365-status{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px}
+.m365-status>span{color:var(--ui-muted)}
+.m365-hinweis{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:12px}
 .opt span{color:var(--ui-muted);font-size:12px}
 .druck-tipp{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px}
 .druck-tipp ul{margin:4px 0 0;padding-left:18px}
@@ -1125,7 +1137,7 @@ html.beta .beta-banner{display:flex}
       <div class="sicherung-hinweis hidden" id="sicherungHinweis"><div>💾 <span id="sicherungText"></span> Blätter, Pläne und PDFs liegen nur in diesem Browser – eine Sicherungsdatei schützt vor Datenverlust.</div><div class="beta-akt"><button class="btn klein prim" id="sicherungJetzt">Jetzt sichern</button><button class="btn klein ghost" id="sicherungSpaeter">In 3 Tagen erinnern</button></div></div>
       <div class="start-kopf">
         <div><div class="sch-pfad" id="schPfad">Schreibtisch</div><h1 id="schTitel">Schreibtisch</h1><p id="schUnter">Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p></div>
-        <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
+        <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn hidden" id="btnM365" title="Microsoft 365 und Teams">☁ Microsoft 365</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
       </div>
       <div class="start-aktionen">
       <button class="sa" id="saNeu"><div class="ic" style="background:#FFE6F1;color:#C8005C">＋</div><b>Neues Blatt</b><span>Leere Seite mit HeLP-Kopf und Fußzeile.</span></button>
@@ -3942,9 +3954,13 @@ function hilfeDialog() {
     </table>
     <h3 style="margin:16px 0 6px;font-size:14px">Speichern</h3>
     <p style="margin:0">Maßgeblich ist die <b>.helpblatt-Datei</b>: Sie enthält alle Texte, Positionen und Bilder, lässt sich weitergeben und auf jedem Rechner wieder öffnen. Die Übersicht sichert zusätzlich automatisch im Browser – das ist bequem, ersetzt aber keine Datei.</p>
+    <h3 style="margin:16px 0 6px;font-size:14px">Microsoft 365 &amp; Teams <span style="font-weight:400;color:var(--ui-muted)">(optional)</span></h3>
+    <p style="margin:0 0 8px">${M.cfg ? `Die Anbindung für <b>${esc(M.cfg.schule)}</b> ist aktiv.` : 'Ist HeLP Desk an deiner Schule mit Microsoft 365 verbunden, aktivierst du die Anbindung mit dem Schlüssel der Schule. Ohne Schlüssel arbeitet HeLP Desk nur auf deinem Gerät.'}</p>
+    <button class="btn" id="hilfeM365">${M.cfg ? '☁ Microsoft 365 öffnen' : '☁ Schlüssel eingeben …'}</button>
     ${EIGENE_NEUIGKEITEN?.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Was ist neu?</summary><div style="margin-top:8px">${neuigkeitenHTML(EIGENE_NEUIGKEITEN.slice(0, 20))}</div></details>` : ''}`,
     [['Schließen', 'prim', null]]);
   $('#kiFormat').onclick = () => kopieren(KI_FORMAT, 'Format kopiert – in den Claude-Chat einfügen.');
+  $('#hilfeM365').onclick = e => { e.target.closest('.modal-bg')?.remove(); m365Dialog(); };
   $('#kiExport').onclick = () => { if (S.editing) stopEdit(); kopieren('Hier ist mein HeLP-Arbeitsblatt (Format helpblatt). Bitte überarbeite es wie folgt: …\nGib das vollständige Blatt als JSON zurück, behalte "id" und alle "asset"-Verweise bei.\n\n```json\n' + serialize(false) + '\n```', 'Blatt kopiert (ohne Bilddaten) – in Claude einfügen und Änderungswunsch ergänzen.'); };
 }
 async function kopieren(txt, msg) {
@@ -4943,6 +4959,208 @@ $('#schSicherung').onclick = sicherungDialog;
 $('#sicherungJetzt').onclick = () => sicherungErstellen();
 $('#sicherungSpaeter').onclick = () => { localStorage.setItem(LS('help-sicherung-spaeter'), String(Date.now() + 3 * 864e5)); sicherungStatus(); };
 
+/* =====================================================================
+   Microsoft 365 / Teams – optional, wird mit dem Schlüssel der Schule aktiviert.
+   Ohne Schlüssel bleibt alles wie bisher: keine Anmeldung, keine Abrufe bei Microsoft.
+   Der Schlüssel (HELP-T1-…) enthält nur Schulname, Anwendungs-ID und Verzeichnis-ID der
+   App-Registrierung der Schule – nichts Geheimes. Die Anmeldung (MSAL) liegt als eigene Datei
+   in msal/ und wird erst geladen, wenn ein Schlüssel aktiv ist.
+   ===================================================================== */
+const M365_LS = LS('help-m365');
+const M365_SCOPES = ['User.Read'];
+const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Anmelden geht nur in der Web-App (https oder localhost) – als einzelne Datei (file://) fehlen Rückkehrseite und MSAL
+const M365_MOEGLICH = !!document.querySelector('meta[name=help-webapp]') && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+const M = { cfg: null, pca: null, laden: null, konto: null };
+try { M.cfg = JSON.parse(localStorage.getItem(M365_LS) || 'null'); } catch { }
+
+const b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+// Prüfzeichen gegen Tipp- und Kopierfehler (FNV-1a, 4 Zeichen)
+function m365Pruef(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36).toUpperCase().padStart(4, '0').slice(-4); }
+function m365Schluessel(schule, client, tenant) {
+  const k = b64u(JSON.stringify({ s: schule.trim(), c: client.trim().toLowerCase(), t: tenant.trim().toLowerCase() }));
+  return `HELP-T1-${k}-${m365Pruef(k)}`;
+}
+function m365Lesen(text) {
+  const m = String(text || '').match(/HELP-T1-([A-Za-z0-9_-]+)-([0-9A-Z]{4})(?![A-Za-z0-9_-])/);
+  if (!m) throw new Error('Das ist kein HeLP-Teams-Schlüssel – er beginnt mit „HELP-T1-“.');
+  if (m365Pruef(m[1]) !== m[2]) throw new Error('Der Schlüssel ist unvollständig oder enthält einen Tippfehler.');
+  let d; try { d = JSON.parse(unb64u(m[1])); } catch { throw new Error('Der Schlüssel lässt sich nicht lesen.'); }
+  if (!GUID_RE.test(d.c || '') || !GUID_RE.test(d.t || '')) throw new Error('Im Schlüssel fehlen gültige Kennungen.');
+  return { schule: String(d.s || 'Schule').slice(0, 120), client: d.c.toLowerCase(), tenant: d.t.toLowerCase(), schluessel: m[0] };
+}
+
+function skriptLaden(src) {
+  return new Promise((ok, fehler) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok;
+    s.onerror = () => { s.remove(); fehler(new Error('Der Anmeldebaustein konnte nicht geladen werden. Bist du online?')); };
+    document.head.appendChild(s);
+  });
+}
+// MSAL einmal laden und einrichten; nimmt auch eine Antwort nach einer Anmeldung per Weiterleitung entgegen
+function m365Pca() {
+  if (!M.cfg) return Promise.reject(new Error('Die Teams-Anbindung ist nicht aktiviert.'));
+  if (!M365_MOEGLICH) return Promise.reject(new Error('Die Anmeldung bei Microsoft funktioniert nur in der Web-App, nicht in der einzelnen Datei.'));
+  M.laden ??= (async () => {
+    if (!window.msal) await skriptLaden('msal/msal-browser.min.js');
+    const pca = new msal.PublicClientApplication({
+      auth: { clientId: M.cfg.client, authority: 'https://login.microsoftonline.com/' + M.cfg.tenant, redirectUri: new URL('anmelden.html', location.href).href },
+      cache: { cacheLocation: 'localStorage' },
+    });
+    await pca.initialize();
+    const antwort = await pca.handleRedirectPromise().catch(e => { console.warn('Anmeldung', e); return null; });
+    const konto = antwort?.account || pca.getActiveAccount() || pca.getAllAccounts().find(a => a.tenantId === M.cfg.tenant) || null;
+    if (konto) pca.setActiveAccount(konto);
+    M.konto = konto; M.pca = pca;
+    return pca;
+  })().catch(e => { M.laden = null; throw e; });
+  return M.laden;
+}
+async function m365Anmelden() {
+  const pca = await m365Pca(), anfrage = { scopes: M365_SCOPES, prompt: 'select_account' };
+  try {
+    const r = await pca.loginPopup(anfrage);
+    pca.setActiveAccount(r.account); M.konto = r.account;
+  } catch (e) {
+    if (e?.errorCode === 'user_cancelled') return;
+    // Popup blockiert: dann per Weiterleitung (die Seite lädt danach neu, der Schreibtisch bleibt im Browser)
+    if (/popup_window_error|empty_window_error/.test(e?.errorCode || '')) { await pca.loginRedirect(anfrage); return; }
+    throw e;
+  }
+  m365Knopf();
+}
+// Abmelden nur in HeLP Desk – Teams und Outlook im selben Browser bleiben angemeldet
+async function m365Abmelden() {
+  const pca = M.pca || (M.cfg && M365_MOEGLICH ? await m365Pca().catch(() => null) : null);
+  if (pca) { await pca.clearCache({ account: M.konto || undefined }).catch(e => console.warn(e)); pca.setActiveAccount(null); }
+  M.konto = null; m365Knopf();
+}
+async function m365Token(scopes = M365_SCOPES) {
+  const pca = await m365Pca(), account = pca.getActiveAccount();
+  if (!account) throw new Error('Bitte zuerst bei Microsoft 365 anmelden.');
+  try { return (await pca.acquireTokenSilent({ scopes, account })).accessToken; }
+  catch (e) {
+    if (e instanceof msal.InteractionRequiredAuthError) return (await pca.acquireTokenPopup({ scopes, account })).accessToken;
+    throw e;
+  }
+}
+// Microsoft Graph im Namen der angemeldeten Lehrkraft
+async function graph(pfad, opt = {}) {
+  const token = await m365Token(opt.scopes);
+  const r = await fetch(/^https:/.test(pfad) ? pfad : 'https://graph.microsoft.com/v1.0' + pfad, {
+    method: opt.method || (opt.json ? 'POST' : 'GET'),
+    headers: { Authorization: 'Bearer ' + token, ...(opt.json ? { 'Content-Type': 'application/json' } : {}), ...opt.headers },
+    body: opt.json ? JSON.stringify(opt.json) : opt.body,
+  });
+  if (!r.ok) {
+    let msg = r.statusText; try { msg = (await r.json()).error?.message || msg; } catch { }
+    throw new Error(`Microsoft Graph (${r.status}): ${msg}`);
+  }
+  return r.status === 204 ? null : (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
+}
+
+async function m365Aktivieren(text) {
+  const cfg = m365Lesen(text);
+  if (M.cfg && (M.cfg.client !== cfg.client || M.cfg.tenant !== cfg.tenant)) await m365Abmelden();
+  localStorage.setItem(M365_LS, JSON.stringify({ ...cfg, seit: Date.now() }));
+  Object.assign(M, { cfg, pca: null, laden: null, konto: null });
+  m365Knopf();
+  if (M365_MOEGLICH) m365Pca().then(m365Knopf, e => console.warn(e));
+  return cfg;
+}
+async function m365Entfernen() {
+  await m365Abmelden();
+  localStorage.removeItem(M365_LS);
+  Object.assign(M, { cfg: null, pca: null, laden: null, konto: null });
+  m365Knopf();
+  toast('Teams-Anbindung entfernt. HeLP Desk arbeitet wieder nur auf diesem Gerät.');
+}
+function m365Knopf() {
+  const b = $('#btnM365'); if (!b) return;
+  b.classList.toggle('hidden', !M.cfg);
+  b.classList.toggle('an', !!M.konto);
+  b.textContent = M.konto ? '☁ ' + (M.konto.name || M.konto.username || '').split(/[ ,]/)[0] : '☁ Microsoft 365';
+  b.title = M.konto ? `Bei Microsoft 365 angemeldet als ${M.konto.name || ''} (${M.konto.username || ''})` : 'Microsoft 365 und Teams – nicht angemeldet';
+}
+
+function m365Dialog() {
+  if (!M.cfg) return m365AktivierenDialog();
+  const k = M.konto;
+  const bg = modal('Microsoft 365 &amp; Teams', `
+    <div class="m365-status">
+      <span>Schule</span><b>${esc(M.cfg.schule)}</b>
+      <span>Status</span><b>${k ? `<span class="si-ok">● angemeldet</span> als ${esc(k.name || '')} <span style="font-weight:400;color:var(--ui-muted)">(${esc(k.username || '')})</span>` : 'nicht angemeldet'}</b>
+    </div>
+    ${M365_MOEGLICH ? '' : '<div class="m365-hinweis">Die Anmeldung bei Microsoft funktioniert nur in der Web-App (Link der Schule), nicht in der einzelnen HTML-Datei.</div>'}
+    <p style="margin:0 0 6px">Mit der Anmeldung arbeitet HeLP Desk <b>in deinem Namen</b> mit dem Microsoft 365 der Schule – nur mit dem, was du in Teams ohnehin sehen und ändern darfst. Die Anmeldung bleibt in diesem Browser.</p>
+    <p class="fe-tipp">In Vorbereitung: Sicherung des Schreibtischs in deinem OneDrive und Lernaufgaben eines Plans als Teams-Aufgaben veröffentlichen.</p>
+    <p class="fe-tipp" id="m365Fehler" style="color:#B0102F"></p>`,
+    [['Anbindung entfernen', 'ghost', async () => {
+      if (!confirm(`Teams-Anbindung für „${M.cfg.schule}“ entfernen?\n\nDu wirst in HeLP Desk abgemeldet. Deine Blätter und Pläne bleiben in diesem Browser.`)) return false;
+      await m365Entfernen();
+    }],
+    k ? ['Abmelden', '', async () => { await m365Abmelden(); toast('In HeLP Desk abgemeldet.'); }]
+      : ['Anmelden', 'prim', async b => {
+        const f = $('#m365Fehler', b); f.textContent = '';
+        try { await m365Anmelden(); } catch (e) { f.textContent = 'Anmeldung fehlgeschlagen: ' + (e?.message || e); return false; }
+        if (M.konto) { toast(`Angemeldet als ${M.konto.name || M.konto.username}.`); setTimeout(m365Dialog, 50); }
+      }],
+    ['Schließen', k ? 'prim' : '', null]]);
+  if (!M365_MOEGLICH) $$('footer .btn', bg).find(b => b.textContent === 'Anmelden')?.setAttribute('disabled', '');
+  return bg;
+}
+function m365AktivierenDialog() {
+  const bg = modal('Microsoft 365 &amp; Teams anbinden', `
+    <p style="margin-top:0">Optional: Ist HeLP Desk an deiner Schule mit Microsoft 365 verbunden, bekommst du von der Schul-IT einen <b>Schlüssel</b> oder einen Aktivierungslink. Damit kannst du dich mit deinem Schulkonto anmelden.</p>
+    <label class="m365-feld"><span>Schlüssel der Schule</span><input id="m365Key" class="mono" placeholder="HELP-T1-…" autocomplete="off" spellcheck="false"></label>
+    <p class="fe-tipp" id="m365Fehler" style="color:#B0102F"></p>
+    <p class="fe-tipp">Ohne Schlüssel arbeitet HeLP Desk wie gewohnt nur auf deinem Gerät. Für die Schul-IT: <a href="#" id="m365Erzeugen">Schlüssel für die Schule erzeugen …</a></p>`,
+    [['Abbrechen', '', null], ['Aktivieren', 'prim', async b => {
+      try { const cfg = await m365Aktivieren($('#m365Key', b).value); toast(`Teams-Anbindung für ${cfg.schule} aktiviert.`); setTimeout(m365Dialog, 50); }
+      catch (e) { $('#m365Fehler', b).textContent = e.message; return false; }
+    }]]);
+  $('#m365Erzeugen', bg).onclick = e => { e.preventDefault(); bg.remove(); m365SchluesselDialog(); };
+  setTimeout(() => $('#m365Key', bg)?.focus(), 30);
+  return bg;
+}
+// Für die Schul-IT: aus den beiden Kennungen der App-Registrierung Schlüssel und Aktivierungslinks erzeugen
+function m365SchluesselDialog() {
+  const http = /^https?:$/.test(location.protocol);
+  const live = http ? new URL(BETA ? '../' : './', location.href).href : 'https://jaenes.github.io/help-editor/';
+  const bg = modal('Schlüssel für die Schule erzeugen', `
+    <p style="margin-top:0">Die beiden Kennungen stehen in <b>entra.microsoft.com</b> › App-Registrierungen › <i>HeLP Desk</i> › Übersicht. Sie sind nicht geheim. Anleitung: <code>TEAMS-ANBINDUNG.md</code>.</p>
+    <label class="m365-feld"><span>Name der Schule</span><input id="mkSchule" placeholder="z. B. BBS II Kaiserslautern" autocomplete="off"></label>
+    <label class="m365-feld"><span>Anwendungs-ID (Client)</span><input id="mkClient" class="mono" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" autocomplete="off" spellcheck="false"></label>
+    <label class="m365-feld"><span>Verzeichnis-ID (Mandant)</span><input id="mkTenant" class="mono" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" autocomplete="off" spellcheck="false"></label>
+    <div id="mkAus"></div>`,
+    [['Schließen', 'prim', null]]);
+  const aus = () => {
+    const s = $('#mkSchule', bg).value.trim(), c = $('#mkClient', bg).value.trim(), t = $('#mkTenant', bg).value.trim();
+    if (!s || !GUID_RE.test(c) || !GUID_RE.test(t)) { $('#mkAus', bg).innerHTML = '<p class="fe-tipp">Alle drei Felder ausfüllen – dann erscheinen hier Schlüssel und Links.</p>'; return; }
+    if (c.toLowerCase() === t.toLowerCase()) { $('#mkAus', bg).innerHTML = '<p class="fe-tipp" style="color:#B0102F">Anwendungs-ID und Verzeichnis-ID sind gleich – bitte prüfen.</p>'; return; }
+    const key = m365Schluessel(s, c, t), zeilen = [['Schlüssel', key], ['Aktivierungslink', live + '?teams=' + key], ['Link für die Beta', live + 'beta/?teams=' + key]];
+    $('#mkAus', bg).innerHTML = zeilen.map(([n, v], i) => `<div style="font-weight:600;margin:10px 0 4px">${n}</div><div class="m365-aus"><code>${esc(v)}</code><button class="btn klein" data-kopie="${i}">Kopieren</button></div>`).join('')
+      + '<p class="fe-tipp">Den Link an die Kolleg:innen geben: Einmal öffnen genügt, danach ist die Anbindung in deren HeLP Desk aktiv. Der Schlüssel lässt sich auch unter Hilfe › Microsoft 365 einfügen.</p>';
+    $$('[data-kopie]', bg).forEach(b => b.onclick = () => kopieren(zeilen[+b.dataset.kopie][1], zeilen[+b.dataset.kopie][0] + ' kopiert.'));
+  };
+  $$('input', bg).forEach(i => i.oninput = aus); aus();
+  setTimeout(() => $('#mkSchule', bg)?.focus(), 30);
+}
+// Beim Start: Aktivierungslink (?teams=…) übernehmen, bei aktiver Anbindung still anmelden
+async function m365Start() {
+  const url = new URL(location.href), key = url.searchParams.get('teams');
+  if (key) {
+    url.searchParams.delete('teams'); history.replaceState(null, '', url.pathname + url.search + url.hash);
+    try { const cfg = await m365Aktivieren(key); toast(`Teams-Anbindung für ${cfg.schule} aktiviert.`); setTimeout(m365Dialog, 300); }
+    catch (e) { toast('Teams-Schlüssel: ' + e.message); }
+    return;
+  }
+  m365Knopf();
+  if (M.cfg && M365_MOEGLICH) { try { await m365Pca(); } catch (e) { console.warn('Microsoft 365', e); } m365Knopf(); }
+}
+$('#btnM365').onclick = m365Dialog;
+
 /* ---------------------------------------------------------------- Start */
 (async () => {
   if (!/druck=/.test(location.hash)) { await DB.open(); if (DB.db) speicherDauerhaft(false); }
@@ -4959,6 +5177,7 @@ $('#sicherungSpaeter').onclick = () => { localStorage.setItem(LS('help-sicherung
     const m = h.match(/druck=(\w+)/);
     if (m) { S.hilfen = false; document.body.classList.add('druck-' + m[1]); render(); $$('#pages .page-wrap').filter(w => m[1] === 'alle' || w.classList.contains(m[1])).at(-1)?.classList.add('letzte'); }
   } else zeigeStart();
+  if (!/druck=/.test(h)) m365Start();
   // Web-App: .helpblatt-Dateien, die per Doppelklick an die installierte App übergeben werden
   if ('launchQueue' in window) launchQueue.setConsumer(async params => {
     for (const h of params.files || []) { await dateiLaden(await h.getFile(), h); break; }

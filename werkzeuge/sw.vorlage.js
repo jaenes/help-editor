@@ -36,8 +36,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Die Live-Version mischt sich nicht in die Beta ein (die liegt in einem Unterordner)
   if (KANAL === 'live' && url.pathname.startsWith(BASIS + 'beta/')) return;
+  // Die Microsoft-Anmeldung (msal/) lädt nur, wer die Teams-Anbindung aktiviert hat – sie kommt erst beim ersten Abruf in den Speicher.
+  const merken = url.pathname.startsWith(BASIS + 'msal/');
   e.respondWith(
-    caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(treffer => treffer || fetch(req).catch(() =>
+    caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(treffer => treffer || fetch(req).then(antwort => {
+      if (merken && antwort.ok) c.put(req, antwort.clone());
+      return antwort;
+    }).catch(() =>
       req.mode === 'navigate' ? c.match('./index.html') : Response.error())))
   );
 });

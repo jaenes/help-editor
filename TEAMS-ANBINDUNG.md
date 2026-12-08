@@ -1,5 +1,7 @@
 # HeLP Desk mit Microsoft Teams verbinden – App-Registrierung
 
+**Die Teams-Anbindung ist optional.** Ohne sie arbeitet HeLP Desk wie gewohnt nur auf dem Gerät der Lehrkraft. Erst mit dem **Schlüssel der Schule** (Schritt 5) erscheinen Anmeldung, OneDrive-Sicherung und Teams-Funktionen. Jede Schule registriert dafür ihre eigene App in ihrem Microsoft 365.
+
 Damit HeLP Desk Teams, Kanäle, Ordner und Aufgaben im Microsoft 365 der Schule nutzen darf, wird die App **einmalig** im Mandanten registriert. Dafür braucht es eine Person mit der Rolle **Globaler Administrator** (oder Anwendungsadministrator + Privilegierter Rollenadministrator für die Zustimmung). Dauer: ca. 10 Minuten.
 
 ## Was die App darf – und was nicht
@@ -15,15 +17,17 @@ Damit HeLP Desk Teams, Kanäle, Ordner und Aufgaben im Microsoft 365 der Schule 
 3. Ausfüllen:
    - **Name:** `HeLP Desk`
    - **Unterstützte Kontotypen:** *Nur Konten in diesem Organisationsverzeichnis (einzelner Mandant)*
-   - **Umleitungs-URI:** Plattform **Single-Page-Anwendung (SPA)**, Adresse `https://jaenes.github.io/help-editor/`
+   - **Umleitungs-URI:** Plattform **Single-Page-Anwendung (SPA)**, Adresse `https://jaenes.github.io/help-editor/anmelden.html`
 4. **Registrieren**.
 
 ## Schritt 2 – Weitere Adressen eintragen
 
 In der neuen App: **Authentifizierung** → bei *Single-Page-Anwendung* **URI hinzufügen**:
 
-- `https://jaenes.github.io/help-editor/beta/`
-- `http://localhost:8780/` (nur zum Testen beim Entwickeln)
+- `https://jaenes.github.io/help-editor/beta/anmelden.html`
+- `http://localhost:8780/web-app/anmelden.html` und `http://localhost:8780/web-app/beta/anmelden.html` (nur zum Testen beim Entwickeln)
+
+`anmelden.html` ist die kleine Rückkehrseite der Anmeldung. Wer die Registrierung schon mit den Adressen ohne `anmelden.html` angelegt hat: die drei Adressen oben ergänzen.
 
 **Speichern.** (Keine Häkchen bei „Zugriffstoken“ oder „ID-Token“ unter *Implizite Genehmigung* setzen – sie werden nicht gebraucht.)
 
@@ -34,6 +38,8 @@ In der neuen App: **Authentifizierung** → bei *Single-Page-Anwendung* **URI hi
 | Berechtigung | Wofür |
 |---|---|
 | `User.Read` | Wer ist angemeldet? (Name, Konto) |
+| `Files.ReadWrite.AppFolder` | Sicherung des Schreibtischs im OneDrive der Lehrkraft – nur im eigenen Ordner `Apps/HeLP Desk`, der Rest des OneDrive bleibt unsichtbar |
+| `EduRoster.ReadBasic` | Liste der Kursteams, in denen die Lehrkraft unterrichtet |
 | `Team.ReadBasic.All` | Liste der eigenen Teams |
 | `Channel.ReadBasic.All` | Kanäle eines Teams |
 | `Files.ReadWrite.All` | Ordner im Kanal anlegen, PDFs hochladen |
@@ -48,12 +54,15 @@ In der Spalte *Status* steht danach bei allen Einträgen ein grüner Haken.
 
 So muss nicht jede Lehrkraft einzeln zustimmen.
 
-## Schritt 5 – Kennungen weitergeben
+## Schritt 5 – Schlüssel erzeugen und verteilen
 
-Unter **Übersicht** stehen zwei Werte – bitte beide weitergeben:
+Unter **Übersicht** stehen zwei Werte: **Anwendungs-ID (Client)** und **Verzeichnis-ID (Mandant)**. Beide sind nicht geheim.
 
-- **Anwendungs-ID (Client)** – z. B. `1a2b3c4d-…`
-- **Verzeichnis-ID (Mandant)** – z. B. `9f8e7d6c-…`
+1. HeLP Desk öffnen → **Hilfe & KI-Schnittstelle** → *Microsoft 365 & Teams* → **Schlüssel eingeben …** → **Schlüssel für die Schule erzeugen …**
+2. Schulname und die beiden Kennungen eintragen. HeLP Desk zeigt den **Schlüssel** (`HELP-T1-…`) und einen **Aktivierungslink**.
+3. Den Aktivierungslink an die Lehrkräfte geben (Mail, Teams-Beitrag, Intranet). Einmal anklicken genügt, danach ist die Anbindung in deren HeLP Desk aktiv. Alternativ fügen sie den Schlüssel unter *Hilfe › Microsoft 365* ein.
+
+Der Schlüssel ist **kein Passwort**: Er sagt HeLP Desk nur, bei welcher Schule die Anmeldung läuft. Anmelden kann sich trotzdem nur, wer ein Konto dieser Schule hat. Eine Lehrkraft kann die Anbindung jederzeit unter *☁ Microsoft 365 › Anbindung entfernen* wieder abschalten; ihre Blätter bleiben dabei erhalten.
 
 ## Optional – nur Lehrkräfte zulassen
 

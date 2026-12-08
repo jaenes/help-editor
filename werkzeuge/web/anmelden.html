@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anmeldung – HeLP Desk</title>
+<!-- Rückkehrseite der Microsoft-Anmeldung (Umleitungs-URI der App-Registrierung).
+     Gibt die Antwort von Microsoft an das HeLP-Desk-Fenster weiter und schließt sich dann. -->
+<style>
+  html,body{margin:0;height:100%;background:#F4F3F7;color:#1F1D26;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  body{display:grid;place-items:center;text-align:center;padding:20px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<p id="t">Anmeldung wird abgeschlossen …</p>
+<script src="msal/msal-redirect-bridge.min.js"></script>
+<script>
+  msalRedirectBridge.broadcastResponseToMainFrame().catch(function (e) {
+    document.getElementById('t').textContent = 'Die Anmeldung konnte nicht abgeschlossen werden (' + (e && e.message || e) + '). Du kannst dieses Fenster schließen und es in HeLP Desk noch einmal versuchen.';
+  });
+</script>
+</body>
+</html>
