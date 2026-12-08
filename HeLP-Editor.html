@@ -776,6 +776,25 @@ html.beta .beta-banner{display:flex}
 .tm-tab td{border-bottom:1px solid var(--ui-line);padding:7px 6px;vertical-align:top}
 .tm-tab td:last-child{text-align:right;white-space:nowrap}
 .tm-tab a{color:inherit}
+.ta-faellig{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:4px 0 12px}
+.ta-faellig>b{flex:1 1 100%;font-size:13px;margin-bottom:-8px}
+.kal{border:1px solid var(--ui-line);border-radius:12px;padding:10px 12px 12px;width:340px;max-width:100%;user-select:none;background:var(--ui-panel)}
+.kal-kopf{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:6px}
+.kal-kopf button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;padding:6px 12px;border-radius:8px;color:var(--ui-text)}
+.kal-kopf button:hover:not(:disabled){background:var(--ui-sel)}
+.kal-kopf button:disabled{opacity:.3;cursor:default}
+.kal-gitter{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.kal-gitter span{text-align:center;font-size:12px;font-weight:600;color:var(--ui-muted);padding:4px 0}
+.kal-gitter button{height:40px;border:0;border-radius:9px;background:none;font-size:15px;cursor:pointer;color:var(--ui-text)}
+.kal-gitter button:hover:not(:disabled){background:var(--ui-sel)}
+.kal-gitter button.heute{box-shadow:inset 0 0 0 1.5px var(--ui-pink);font-weight:700}
+.kal-gitter button.we{color:var(--ui-muted)}
+.kal-gitter button.wahl{background:var(--ui-pink);color:#fff;font-weight:700}
+.kal-gitter button:disabled{opacity:.28;cursor:default}
+.ta-schnell{display:flex;flex-direction:column;gap:8px;min-width:190px;flex:1}
+.ta-schnell .ta-gewaehlt{font-size:15px;font-weight:700;line-height:1.3}
+.ta-schnell .btn{align-self:flex-start;min-width:150px;justify-content:flex-start}
+.ta-schnell input[type=time]{font-size:15px;padding:6px 8px;border:1px solid var(--ui-line);border-radius:8px;width:120px}
 .ta-vorschau{border:1px dashed var(--ui-line);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:12px;max-height:220px;overflow:auto}
 .m365-hinweis{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:12px}
 .opt span{color:var(--ui-muted);font-size:12px}
@@ -5819,7 +5838,10 @@ function teamsAufgabeDialog(klasseId, laId) {
     ${alt ? `<div class="m365-hinweis">Diese Lernaufgabe wurde am ${new Date(alt.datum).toLocaleDateString('de-DE')} schon als Aufgabe angelegt (${esc(alt.status)}). Es entsteht eine weitere Aufgabe.</div>` : ''}
     <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b>${z.kanal ? ` · die Aufgabe wird im Kanal <b>${esc(z.kanal.name)}</b> angekündigt` : ''}</p>
     <label class="m365-feld"><span>Titel der Aufgabe</span><input id="taTitel" maxlength="250" value="${esc(`${laNummer(la)} ${la.titel || ''}`.trim())}"></label>
-    <div style="display:flex;gap:10px"><label class="m365-feld" style="flex:1"><span>Fällig am</span><input type="date" id="taDatum" value="${datum}"></label><label class="m365-feld" style="width:120px"><span>Uhrzeit</span><input type="time" id="taZeit" value="23:59"></label></div>
+    <div class="ta-faellig"><b>Fällig am</b><input type="hidden" id="taDatum" value="${datum}"><div class="kal" id="taKal"></div>
+      <div class="ta-schnell"><div class="ta-gewaehlt" id="taGewaehlt"></div>
+        <button type="button" class="btn klein" data-tage="1">Morgen</button><button type="button" class="btn klein" data-tage="7">In einer Woche</button><button type="button" class="btn klein" data-tage="14">In zwei Wochen</button><button type="button" class="btn klein" data-tage="fr">Nächster Freitag</button>
+        <label style="font-size:13px;font-weight:600;margin-top:6px">Uhrzeit<br><input type="time" id="taZeit" value="23:59"></label></div></div>
     <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
@@ -5856,6 +5878,39 @@ function teamsAufgabeDialog(klasseId, laId) {
       }
     }]]);
   bg.querySelector('.modal').classList.add('breit');
+  kalender($('#taKal', bg), $('#taDatum', bg), d => { $('#taGewaehlt', bg).textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); });
+  $$('[data-tage]', bg).forEach(k => k.onclick = () => {
+    const d = new Date(); d.setHours(12, 0, 0, 0);
+    if (k.dataset.tage === 'fr') d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); else d.setDate(d.getDate() + +k.dataset.tage);
+    $('#taKal', bg).setzen(d);
+  });
+}
+// Großer Monatskalender statt des kleinen Datumswählers des Browsers. input: verstecktes Feld mit JJJJ-MM-TT;
+// vergangene Tage sind gesperrt. box.setzen(datum) wählt einen Tag von außen.
+function kalender(box, input, geaendert = () => { }) {
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  let wahl = input.value ? new Date(input.value + 'T12:00') : new Date(heute), monat = new Date(wahl.getFullYear(), wahl.getMonth(), 1);
+  const zeigen = () => {
+    const start = new Date(monat); start.setDate(1 - ((monat.getDay() + 6) % 7)); // Montag vor dem Monatsersten
+    let tage = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      if (i === 35 && d.getMonth() !== monat.getMonth()) break; // sechste Zeile nur, wenn nötig
+      const fremd = d.getMonth() !== monat.getMonth(), cls = [iso(d) === iso(wahl) && 'wahl', iso(d) === iso(heute) && 'heute', (d.getDay() === 0 || d.getDay() === 6) && 'we'].filter(Boolean).join(' ');
+      tage += `<button type="button" data-kt="${iso(d)}" class="${cls}"${d < heute ? ' disabled' : ''}${fremd ? ' style="opacity:.45"' : ''}>${d.getDate()}</button>`;
+    }
+    const vorher = new Date(monat.getFullYear(), monat.getMonth(), 0) < heute;
+    box.innerHTML = `<div class="kal-kopf"><button type="button" data-km="-1"${vorher ? ' disabled' : ''} title="Voriger Monat">‹</button><span>${monat.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</span><button type="button" data-km="1" title="Nächster Monat">›</button></div>
+      <div class="kal-gitter">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(t => `<span>${t}</span>`).join('')}${tage}</div>`;
+  };
+  box.setzen = d => { wahl = new Date(d); input.value = iso(wahl); monat = new Date(wahl.getFullYear(), wahl.getMonth(), 1); zeigen(); geaendert(wahl); };
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-kt]'), m = e.target.closest('[data-km]');
+    if (t && !t.disabled) box.setzen(new Date(t.dataset.kt + 'T12:00'));
+    if (m && !m.disabled) { monat.setMonth(monat.getMonth() + +m.dataset.km); zeigen(); }
+  });
+  box.setzen(wahl);
 }
 function teamsOrdnerDialog(klasseId) {
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId);
