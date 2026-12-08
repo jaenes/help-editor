@@ -69,7 +69,8 @@ Der Schlüssel ist **kein Passwort**: Er sagt HeLP Desk nur, bei welcher Schule 
 - **☁ Microsoft 365** (Startseite): mit dem Schulkonto anmelden. Danach sichert HeLP Desk den Schreibtisch automatisch im eigenen OneDrive (`Apps/HeLP Desk`); wiederherstellen unter *💾 Sicherung › Aus OneDrive wiederherstellen*.
 - **☁ Teams** (im geöffneten Plan): den Plan einem Kursteam und einem Kanal zuordnen (auch mehreren, z. B. Parallelklassen). Dann je Lernaufgabe:
   - **Ordner im Kanal anlegen** – im Kanal unter *Dateien › Planname › Nr. Titel* je Lernaufgabe ein Ordner mit ihrem Material (Links in `Links.html`) und einem leeren Unterordner *Handlungsprodukte*. Bestehende Ordner bleiben erhalten, gleichnamige Dateien werden ersetzt.
-  - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe und Fälligkeit, als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort. **Ohne Anhänge:** der Aufgabentext verweist mit Link auf den Ordner der Lernaufgabe im Kanal (fehlt er noch, wird er dabei angelegt).
+  - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe und Fälligkeit, als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort. **Ohne Anhänge:** der Aufgabentext verweist mit Link auf den Ordner der Lernaufgabe im Kanal (fehlt er noch, wird er dabei angelegt; hat sich ein Blatt oder das Material seit dem letzten Hochladen geändert, wird der Ordner vorher erneuert).
+  - Geänderte Lernaufgaben zeigt die Übersicht mit **⟳ geändert**; „Ordner im Kanal anlegen …“ wählt sie automatisch vor.
 - Material sind die PDFs, Arbeitsblätter und Links, die im Plan in der Spalte *Ressourcen* an einer Lernaufgabe hängen. Arbeitsblätter aus HeLP Desk werden dabei automatisch zur PDF (nur Materialseiten, ohne Lösung; als Bild-PDF). Das klappt in Chrome und Edge – also auch in der Teams-App –, nicht in Safari.
 
 ## Optional – nur Lehrkräfte zulassen

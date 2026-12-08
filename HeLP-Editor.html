@@ -5494,7 +5494,7 @@ function laMaterial(la) {
   la.ressourcen.forEach(r => {
     const pdf = r.pdf && S.pdfs.find(x => x.id === r.pdf && x.daten instanceof Blob), blatt = r.blatt && S.lib.find(x => x.id === r.blatt);
     if (pdf) pdfs.push({ name: name(r.titel || pdf.meta.titel), blob: pdf.daten });
-    else if (blatt) blaetter.push({ name: name(r.titel || blatt.meta.titel), id: blatt.id });
+    else if (blatt) blaetter.push({ name: name(r.titel || blatt.meta.titel), id: blatt.id, geaendert: blatt.geaendert || 0 });
     else if (r.link) links.push({ titel: r.titel || r.typ, link: r.link });
     else if (r.blatt) fehlt.push(r.titel || r.typ);
   });
@@ -5506,6 +5506,10 @@ async function materialPdfs(m, schritt = () => { }) {
   for (const b of m.blaetter) { schritt(`Blatt „${b.name.replace(/\.pdf$/, '')}“ wird zur PDF …`); l.push({ name: b.name, blob: await blattAlsPdf(b.id, 'material') }); }
   return l;
 }
+// Fingerabdruck des Materials: ändert sich, sobald ein Blatt bearbeitet oder Material hinzugefügt/entfernt wird
+const materialStand = m => JSON.stringify([m.blaetter.map(b => [b.id, b.geaendert]), m.pdfs.map(p => [p.name, p.blob.size]), m.links.map(l => [l.titel, l.link])]);
+// Liegt im Kanal-Ordner ein älterer Stand als im Plan? (Ordner ohne gemerkten Stand gelten als veraltet)
+const ordnerVeraltet = (o, m) => !!o && o.stand !== materialStand(m);
 const materialText = m => [m.pdfs.length && `${m.pdfs.length} PDF`, m.blaetter.length && `${m.blaetter.length} ${m.blaetter.length > 1 ? 'Blätter' : 'Blatt'}`, m.links.length && `${m.links.length} Link${m.links.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
 // Text der Teams-Aufgabe aus der Lernaufgabe (wie in der Plan-Tabelle, ohne Bearbeitungs-Markierungen)
 function laAnleitungHTML(la) {
@@ -5539,7 +5543,7 @@ async function laInKanal(z, la, planName, schritt = () => { }) {
     const html = `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Links</title><body style="font-family:sans-serif"><h1>${esc(laOrdnerName(la))}</h1><ul>${m.links.map(l => `<li><a href="${esc(l.link)}">${esc(l.titel)}</a></li>`).join('')}</ul></body></html>`;
     await graphHochladen(`${basis}/Links.html`, new Blob([html], { type: 'text/html' }), { scopes: T_SCOPES.dateien });
   }
-  return { datum: Date.now(), dateien: dateien.length + (m.links.length ? 1 : 0), webUrl: ordner.webUrl || '' };
+  return { datum: Date.now(), dateien: dateien.length + (m.links.length ? 1 : 0), webUrl: ordner.webUrl || '', stand: materialStand(m) };
 }
 // Lernaufgabe als Teams-Aufgabe – ohne Anhänge: Material und Handlungsprodukte liegen im Ordner der Lernaufgabe im Kanal,
 // der Aufgabentext verweist darauf. ordner: { webUrl, pfad } oder null
@@ -5583,7 +5587,7 @@ function teamsPlanDialog(klasseId) {
     const m = laMaterial(la), a = z.aufgaben?.[la.id], o = z.ordner?.[la.id];
     const mat = esc(materialText(m)) || '<span style="color:var(--ui-muted)">–</span>';
     const warn = m.fehlt.length ? ` <span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>` : '';
-    const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`)].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
+    const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`) + (ordnerVeraltet(o, m) ? ' <span class="si-warn" title="Ein Blatt oder das Material hat sich seit dem Hochladen geändert. „Ordner im Kanal anlegen …“ oder eine neue Aufgabe erneuert es.">⟳ geändert</span>' : '')].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
     return `<tr><td><b>${laNummer(la)}</b> ${esc(la.titel || 'Ohne Titel')}</td><td>${mat}${warn}</td><td>${st}</td><td>${z.kurs ? `<button class="btn klein" data-auf="${la.id}">${a ? 'Erneut …' : 'Als Aufgabe …'}</button>` : ''}</td></tr>`;
   }).join('');
   const bg = modal('Lernaufgaben in Teams', `
@@ -5642,14 +5646,14 @@ function teamsAufgabeDialog(klasseId, laId) {
   if (!z || !la) return;
   const m = laMaterial(la), alt = z.aufgaben?.[la.id], in7 = new Date(Date.now() + 7 * 864e5);
   const datum = `${in7.getFullYear()}-${String(in7.getMonth() + 1).padStart(2, '0')}-${String(in7.getDate()).padStart(2, '0')}`;
-  const planName = P.plan.plan.planname || 'HeLP-Plan', o = z.ordner?.[la.id];
+  const planName = P.plan.plan.planname || 'HeLP-Plan', o = z.ordner?.[la.id], alt2 = ordnerVeraltet(o, m);
   const pfad = z.kanal ? `Kanal ${z.kanal.name} › ${dateiName(planName)} › ${dateiName(laOrdnerName(la))}` : '';
   const bg = modal('Lernaufgabe als Teams-Aufgabe', `
     ${alt ? `<div class="m365-hinweis">Diese Lernaufgabe wurde am ${new Date(alt.datum).toLocaleDateString('de-DE')} schon als Aufgabe angelegt (${esc(alt.status)}). Es entsteht eine weitere Aufgabe.</div>` : ''}
     <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b></p>
     <label class="m365-feld"><span>Titel der Aufgabe</span><input id="taTitel" maxlength="250" value="${esc(`${laNummer(la)} ${la.titel || ''}`.trim())}"></label>
     <div style="display:flex;gap:10px"><label class="m365-feld" style="flex:1"><span>Fällig am</span><input type="date" id="taDatum" value="${datum}"></label><label class="m365-feld" style="width:120px"><span>Uhrzeit</span><input type="time" id="taZeit" value="23:59"></label></div>
-    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${o ? 'der Ordner ist schon angelegt' : 'wird mit Material und dem Ordner Handlungsprodukte angelegt'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
+    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
     <details><summary style="cursor:pointer;font-weight:600">Vorschau des Aufgabentexts</summary><div class="ta-vorschau">${laAnleitungHTML(la)}</div></details>
@@ -5665,8 +5669,9 @@ function teamsAufgabeDialog(klasseId, laId) {
         const schritt = s => { $('#taSchritt', b).textContent = s; knopf.textContent = s; };
         let ordner = null;
         if ($('#taOrdner', b).checked && z.kanal) {
+          await ladeLib(); // neuester Stand der Blätter, um Änderungen seit dem Hochladen zu erkennen
           let o2 = zuordnungen(planId).find(x => x.klasse.id === klasseId)?.ordner?.[la.id];
-          if (!o2?.webUrl) {
+          if (!o2?.webUrl || ordnerVeraltet(o2, laMaterial(la))) {
             o2 = await laInKanal(z, la, planName, schritt);
             const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[la.id] = o2; zuordnungSetzen(planId, neu);
           }
@@ -5692,7 +5697,7 @@ function teamsOrdnerDialog(klasseId) {
   const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) }));
   const bg = modal('Ordner im Kanal anlegen', `
     <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Jede Lernaufgabe bekommt dort einen Ordner mit ihrem Material (Links in einer Datei <i>Links.html</i>) und einem leeren Ordner <i>Handlungsprodukte</i>. Gleichnamige Dateien werden ersetzt, alles andere in den Ordnern bleibt.</p>
-    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${z.ordner?.[la.id] ? '' : ' checked'}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · schon angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}` : ''}</span></div></label>`).join('')}</div>
+    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${!z.ordner?.[la.id] || ordnerVeraltet(z.ordner[la.id], m) ? ' checked' : ''}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}${ordnerVeraltet(z.ordner[la.id], m) ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>`).join('')}</div>
     <p class="fe-tipp">Die Ordner sind für alle im Kanal sichtbar – auch für die Schülerinnen und Schüler.</p>
     <p class="fe-tipp" id="toSchritt"></p>`,
     [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Anlegen', 'prim', async b => {
