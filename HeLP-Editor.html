@@ -1175,7 +1175,7 @@ html.beta .beta-banner{display:flex}
     <button class="btn icon ghost" id="plRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
-    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn hidden" id="plTeams" title="Lernaufgaben in Teams veröffentlichen und Materialien in den Kanal kopieren">☁ Teams</button>
+    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen">☁ Teams</button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
     <button class="btn icon ghost" id="plFeedback" title="Wunsch oder Fehler melden">💡</button>
@@ -5396,7 +5396,7 @@ function m365Dialog() {
     ${M365_MOEGLICH ? '' : '<div class="m365-hinweis">Die Anmeldung bei Microsoft funktioniert nur in der Web-App (Link der Schule), nicht in der einzelnen HTML-Datei.</div>'}
     <p style="margin:0 0 6px">Mit der Anmeldung arbeitet HeLP Desk <b>in deinem Namen</b> mit dem Microsoft 365 der Schule – nur mit dem, was du in Teams ohnehin sehen und ändern darfst. Die Anmeldung bleibt in diesem Browser.</p>
     ${k ? odZeileHTML() : '<p class="fe-tipp">Nach der Anmeldung sichert HeLP Desk deinen Schreibtisch automatisch in deinem OneDrive.</p>'}
-    <p class="fe-tipp">Lernaufgaben als Teams-Aufgaben und Materialien in den Kanal: im Plan über den Knopf <b>☁ Teams</b>.</p>
+    <p class="fe-tipp">Lernaufgaben als Teams-Aufgaben und Ordner mit Material im Kanal: im Plan über den Knopf <b>☁ Teams</b>.</p>
     <p class="fe-tipp" id="m365Fehler" style="color:#B0102F"></p>`,
     [['Anbindung entfernen', 'ghost', async () => {
       if (!confirm(`Teams-Anbindung für „${M.cfg.schule}“ entfernen?\n\nDu wirst in HeLP Desk abgemeldet. Deine Blätter und Pläne bleiben in diesem Browser.`)) return false;
@@ -5450,7 +5450,7 @@ function m365SchluesselDialog() {
   $$('input', bg).forEach(i => i.oninput = aus); aus();
   setTimeout(() => $('#mkSchule', bg)?.focus(), 30);
 }
-/* ---------------------------------------------------------------- Teams: Plan → Kursteam, Materialien in den Kanal, Lernaufgaben als Aufgaben
+/* ---------------------------------------------------------------- Teams: Plan → Kursteam, Ordner je Lernaufgabe im Kanal, Lernaufgaben als Aufgaben (ohne Anhänge)
    Die Zuordnung (Plan ↔ Kurs/Kanal) und was schon veröffentlicht ist, gehört der Lehrkraft, nicht dem Plan:
    sie liegt im Browser (help-teams, kommt mit in die Sicherung) und nicht in der .helpplan-Datei, die man weitergibt.
    { [planId]: [ { klasse: {id, name}, kurs: true|false, kanal: {id, name}|null, aufgaben: { [laId]: {…} }, ordner: { [laId]: {…} } } ] } */
@@ -5519,42 +5519,40 @@ function laAnleitungHTML(la) {
   if (la.konsolidierungsfrage) h += `<p><b>Konsolidierung:</b> ${ohne(la.konsolidierungsfrage)}</p>`;
   return h;
 }
-// Materialien einer Lernaufgabe in den Kanal: Dateien › <Plan> › <Nr. Titel> › …
+// Ordner im Kanal anlegen – gibt es ihn schon, bleibt er mit seinem Inhalt erhalten
+async function graphOrdner(driveId, elternId, name) {
+  const sc = { scopes: T_SCOPES.dateien };
+  try { return await graph(`/drives/${driveId}/items/${elternId}/children`, { ...sc, json: { name, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } }); }
+  catch (e) { if (e.status !== 409) throw e; return graph(`/drives/${driveId}/items/${elternId}:/${encodeURIComponent(name)}`, sc); }
+}
+// Ordner einer Lernaufgabe im Kanal: Dateien › <Plan> › <Nr. Titel> › Material, Links.html und ein leerer Ordner Handlungsprodukte
 async function laInKanal(z, la, planName, schritt = () => { }) {
   const m = laMaterial(la), dateien = await materialPdfs(m, schritt);
-  schritt('wird hochgeladen …');
-  const f = await graph(`/teams/${z.klasse.id}/channels/${z.kanal.id}/filesFolder`, { scopes: T_SCOPES.dateien });
-  const basis = `/drives/${f.parentReference.driveId}/items/${f.id}:/${pfadTeil(planName)}/${pfadTeil(laOrdnerName(la))}`;
+  schritt('Ordner wird angelegt …');
+  const f = await graph(`/teams/${z.klasse.id}/channels/${z.kanal.id}/filesFolder`, { scopes: T_SCOPES.dateien }), d = f.parentReference.driveId;
+  const plan = await graphOrdner(d, f.id, dateiName(planName)), ordner = await graphOrdner(d, plan.id, dateiName(laOrdnerName(la)));
+  await graphOrdner(d, ordner.id, 'Handlungsprodukte');
+  if (dateien.length) schritt('Material wird hochgeladen …');
+  const basis = `/drives/${d}/items/${ordner.id}:`;
   for (const p of dateien) await graphHochladen(`${basis}/${encodeURIComponent(p.name)}`, p.blob, { scopes: T_SCOPES.dateien });
   if (m.links.length) {
     const html = `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Links</title><body style="font-family:sans-serif"><h1>${esc(laOrdnerName(la))}</h1><ul>${m.links.map(l => `<li><a href="${esc(l.link)}">${esc(l.titel)}</a></li>`).join('')}</ul></body></html>`;
     await graphHochladen(`${basis}/Links.html`, new Blob([html], { type: 'text/html' }), { scopes: T_SCOPES.dateien });
   }
-  return { datum: Date.now(), dateien: dateien.length + (m.links.length ? 1 : 0) };
+  return { datum: Date.now(), dateien: dateien.length + (m.links.length ? 1 : 0), webUrl: ordner.webUrl || '' };
 }
-// Lernaufgabe als Teams-Aufgabe: anlegen (Entwurf), Materialien anhängen, auf Wunsch veröffentlichen
-async function laAlsAufgabe(z, la, { titel, faellig, material, sofort }, schritt = () => { }) {
+// Lernaufgabe als Teams-Aufgabe – ohne Anhänge: Material und Handlungsprodukte liegen im Ordner der Lernaufgabe im Kanal,
+// der Aufgabentext verweist darauf. ordner: { webUrl, pfad } oder null
+async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt = () => { }) {
   const sc = { scopes: T_SCOPES.aufgaben }, k = `/education/classes/${z.klasse.id}/assignments`;
-  // Blätter vorher umwandeln – schlägt das fehl, entsteht keine halbe Aufgabe in Teams
-  const m = laMaterial(la), dateien = material ? await materialPdfs(m, schritt) : [];
+  let h = laAnleitungHTML(la);
+  if (ordner) h += `<p><b>Material und Abgabe:</b> ${ordner.webUrl ? `<a href="${esc(ordner.webUrl)}">${esc(ordner.pfad)}</a>` : esc(ordner.pfad)} – deine Ergebnisse legst du im Ordner <i>Handlungsprodukte</i> ab.</p>`;
   schritt('Aufgabe wird angelegt …');
   const a = await graph(k, { ...sc, json: {
     displayName: titel.slice(0, 250), dueDateTime: faellig.toISOString(), allowStudentsToAddResourcesToSubmission: true,
-    instructions: { contentType: 'html', content: laAnleitungHTML(la) },
+    instructions: { contentType: 'html', content: h },
     assignTo: { '@odata.type': '#microsoft.graph.educationAssignmentClassRecipient' },
   } });
-  if (material) {
-    if (dateien.length) {
-      schritt('Materialien werden angehängt …');
-      const r = await graph(`${k}/${a.id}/setUpResourcesFolder`, { ...sc, json: {} });
-      const ordner = r.resourcesFolderUrl.replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/, '');
-      for (const p of dateien) {
-        const item = await graphHochladen(`${ordner}:/${encodeURIComponent(p.name)}`, p.blob, { scopes: [...T_SCOPES.aufgaben, ...T_SCOPES.dateien] });
-        await graph(`${k}/${a.id}/resources`, { ...sc, json: { distributeForStudentWork: false, resource: { '@odata.type': '#microsoft.graph.educationFileResource', displayName: p.name, fileUrl: `https://graph.microsoft.com/v1.0/drives/${item.parentReference.driveId}/items/${item.id}` } } });
-      }
-    }
-    for (const l of m.links) await graph(`${k}/${a.id}/resources`, { ...sc, json: { distributeForStudentWork: false, resource: { '@odata.type': '#microsoft.graph.educationLinkResource', displayName: String(l.titel).slice(0, 250), link: l.link } } });
-  }
   if (sofort) { schritt('Aufgabe wird veröffentlicht …'); await graph(`${k}/${a.id}/publish`, { ...sc, method: 'POST' }); }
   return { id: a.id, webUrl: a.webUrl || '', titel, datum: Date.now(), faellig: faellig.getTime(), status: sofort ? 'veröffentlicht' : 'Entwurf' };
 }
@@ -5585,10 +5583,9 @@ function teamsPlanDialog(klasseId) {
     const m = laMaterial(la), a = z.aufgaben?.[la.id], o = z.ordner?.[la.id];
     const mat = esc(materialText(m)) || '<span style="color:var(--ui-muted)">–</span>';
     const warn = m.fehlt.length ? ` <span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>` : '';
-    const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && `<span title="Materialien im Kanal">📁 ${kurzDatum(o.datum)}</span>`].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
+    const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`)].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
     return `<tr><td><b>${laNummer(la)}</b> ${esc(la.titel || 'Ohne Titel')}</td><td>${mat}${warn}</td><td>${st}</td><td>${z.kurs ? `<button class="btn klein" data-auf="${la.id}">${a ? 'Erneut …' : 'Als Aufgabe …'}</button>` : ''}</td></tr>`;
   }).join('');
-  const mitMaterial = las.filter(la => { const m = laMaterial(la); return m.dateien || m.links.length; }).length;
   const bg = modal('Lernaufgaben in Teams', `
     <div class="tm-kopf">
       <label>Kurs <select id="tmKurs">${zs.map(x => `<option value="${esc(x.klasse.id)}"${x === z ? ' selected' : ''}>${esc(x.klasse.name)}</option>`).join('')}</select></label>
@@ -5597,11 +5594,11 @@ function teamsPlanDialog(klasseId) {
     </div>
     ${z.kurs ? '' : '<div class="m365-hinweis">Dieses Team ist kein Kursteam. Teams-Aufgaben gibt es nur in Kursteams – hier lassen sich die Materialien im Kanal ablegen.</div>'}
     ${las.length ? `<table class="tm-tab"><thead><tr><th>Lernaufgabe</th><th>Material</th><th>In Teams</th><th></th></tr></thead><tbody>${zeilen}</tbody></table>` : '<p>Der Plan hat noch keine Lernaufgaben.</p>'}
-    <p class="fe-tipp">Material sind die PDFs und Links, die in der Spalte Ressourcen an einer Lernaufgabe hängen. Verknüpfte Arbeitsblätter werden dabei automatisch zur PDF (nur die Materialseiten, ohne Lösung).</p>`,
-    [['Schließen', '', null], [`Materialien in den Kanal kopieren …`, 'prim', () => { setTimeout(() => teamsOrdnerDialog(z.klasse.id), 30); }]]);
+    <p class="fe-tipp">Im Kanal bekommt der Plan einen Ordner und darin jede Lernaufgabe einen eigenen Ordner mit ihrem Material und einem leeren Ordner <i>Handlungsprodukte</i>. Material sind die PDFs und Links aus der Spalte Ressourcen; verknüpfte Arbeitsblätter werden automatisch zur PDF (nur die Materialseiten, ohne Lösung). Teams-Aufgaben bekommen keine Anhänge, sondern verweisen auf diesen Ordner.</p>`,
+    [['Schließen', '', null], [`Ordner im Kanal anlegen …`, 'prim', () => { setTimeout(() => teamsOrdnerDialog(z.klasse.id), 30); }]]);
   bg.querySelector('.modal').classList.add('breit');
   const kopieren = $$('footer .btn', bg).at(-1);
-  if (!z.kanal || !mitMaterial) { kopieren.disabled = true; kopieren.title = !z.kanal ? 'Kein Kanal gewählt' : 'Keine Lernaufgabe hat Material'; }
+  if (!z.kanal || !las.length) { kopieren.disabled = true; kopieren.title = !z.kanal ? 'Kein Kanal gewählt' : 'Der Plan hat keine Lernaufgaben'; }
   $('#tmKurs', bg).onchange = e => { bg.remove(); teamsPlanDialog(e.target.value); };
   $('[data-tm=neu]', bg).onclick = () => { bg.remove(); teamsZuordnenDialog(); };
   $('[data-tm=weg]', bg).onclick = () => { if (!confirm(`Zuordnung zu „${z.klasse.name}“ entfernen?\n\nIn Teams bleibt alles, wie es ist – HeLP Desk vergisst nur, was es dorthin geschickt hat.`)) return; zuordnungEntfernen(planId, z.klasse.id); bg.remove(); teamsPlanDialog(); };
@@ -5645,13 +5642,14 @@ function teamsAufgabeDialog(klasseId, laId) {
   if (!z || !la) return;
   const m = laMaterial(la), alt = z.aufgaben?.[la.id], in7 = new Date(Date.now() + 7 * 864e5);
   const datum = `${in7.getFullYear()}-${String(in7.getMonth() + 1).padStart(2, '0')}-${String(in7.getDate()).padStart(2, '0')}`;
-  const matText = materialText(m) + (m.blaetter.length ? ' – Blätter werden als PDF angehängt (ohne Lösung)' : '');
+  const planName = P.plan.plan.planname || 'HeLP-Plan', o = z.ordner?.[la.id];
+  const pfad = z.kanal ? `Kanal ${z.kanal.name} › ${dateiName(planName)} › ${dateiName(laOrdnerName(la))}` : '';
   const bg = modal('Lernaufgabe als Teams-Aufgabe', `
     ${alt ? `<div class="m365-hinweis">Diese Lernaufgabe wurde am ${new Date(alt.datum).toLocaleDateString('de-DE')} schon als Aufgabe angelegt (${esc(alt.status)}). Es entsteht eine weitere Aufgabe.</div>` : ''}
     <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b></p>
     <label class="m365-feld"><span>Titel der Aufgabe</span><input id="taTitel" maxlength="250" value="${esc(`${laNummer(la)} ${la.titel || ''}`.trim())}"></label>
     <div style="display:flex;gap:10px"><label class="m365-feld" style="flex:1"><span>Fällig am</span><input type="date" id="taDatum" value="${datum}"></label><label class="m365-feld" style="width:120px"><span>Uhrzeit</span><input type="time" id="taZeit" value="23:59"></label></div>
-    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taMaterial"${matText ? ' checked' : ' disabled'}><div><b>Materialien anhängen</b><span>${esc(matText) || 'An dieser Lernaufgabe hängen keine PDFs, Blätter oder Links.'}${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
+    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${o ? 'der Ordner ist schon angelegt' : 'wird mit Material und dem Ordner Handlungsprodukte angelegt'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
     <details><summary style="cursor:pointer;font-weight:600">Vorschau des Aufgabentexts</summary><div class="ta-vorschau">${laAnleitungHTML(la)}</div></details>
@@ -5664,7 +5662,17 @@ function teamsAufgabeDialog(klasseId, laId) {
       const sofort = $('input[name=taArt]:checked', b).value === 'sofort', knopf = $$('footer .btn', b).at(-1);
       $$('footer .btn', b).forEach(x => x.disabled = true);
       try {
-        const a = await laAlsAufgabe(z, la, { titel, faellig, material: $('#taMaterial', b).checked, sofort }, s => { $('#taSchritt', b).textContent = s; knopf.textContent = s; });
+        const schritt = s => { $('#taSchritt', b).textContent = s; knopf.textContent = s; };
+        let ordner = null;
+        if ($('#taOrdner', b).checked && z.kanal) {
+          let o2 = zuordnungen(planId).find(x => x.klasse.id === klasseId)?.ordner?.[la.id];
+          if (!o2?.webUrl) {
+            o2 = await laInKanal(z, la, planName, schritt);
+            const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[la.id] = o2; zuordnungSetzen(planId, neu);
+          }
+          ordner = { webUrl: o2.webUrl, pfad };
+        }
+        const a = await laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt);
         const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z;
         (neu.aufgaben ||= {})[la.id] = a; zuordnungSetzen(planId, neu);
         toast(sofort ? `„${titel}“ ist in ${z.klasse.name} veröffentlicht.` : `„${titel}“ liegt als Entwurf in ${z.klasse.name}.`);
@@ -5681,28 +5689,28 @@ function teamsOrdnerDialog(klasseId) {
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId);
   if (!z?.kanal) return;
   const planName = P.plan.plan.planname || 'HeLP-Plan';
-  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) })).filter(x => x.m.dateien || x.m.links.length);
-  const bg = modal('Materialien in den Kanal kopieren', `
-    <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Für jede Lernaufgabe entsteht ein eigener Ordner; Links landen dort in einer Datei <i>Links.html</i>. Gleichnamige Dateien werden ersetzt.</p>
-    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${z.ordner?.[la.id] ? '' : ' checked'}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m))}${z.ordner?.[la.id] ? ` · schon kopiert am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}` : ''}</span></div></label>`).join('')}</div>
+  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) }));
+  const bg = modal('Ordner im Kanal anlegen', `
+    <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Jede Lernaufgabe bekommt dort einen Ordner mit ihrem Material (Links in einer Datei <i>Links.html</i>) und einem leeren Ordner <i>Handlungsprodukte</i>. Gleichnamige Dateien werden ersetzt, alles andere in den Ordnern bleibt.</p>
+    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${z.ordner?.[la.id] ? '' : ' checked'}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · schon angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}` : ''}</span></div></label>`).join('')}</div>
     <p class="fe-tipp">Die Ordner sind für alle im Kanal sichtbar – auch für die Schülerinnen und Schüler.</p>
     <p class="fe-tipp" id="toSchritt"></p>`,
-    [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Kopieren', 'prim', async b => {
+    [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Anlegen', 'prim', async b => {
       const ids = $$('.tm-liste input:checked', b).map(i => i.value); if (!ids.length) return false;
       const knopf = $$('footer .btn', b).at(-1); $$('footer .btn', b).forEach(x => x.disabled = true);
       let fertig = 0;
       try {
         for (const id of ids) {
           const la = P.plan.lernaufgaben.find(l => l.id === id);
-          knopf.textContent = `Kopiert ${fertig + 1} von ${ids.length} …`; $('#toSchritt', b).textContent = laOrdnerName(la);
+          knopf.textContent = `Ordner ${fertig + 1} von ${ids.length} …`; $('#toSchritt', b).textContent = laOrdnerName(la);
           const o = await laInKanal(z, la, planName, s => { $('#toSchritt', b).textContent = `${laOrdnerName(la)}: ${s}`; });
           const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[id] = o; zuordnungSetzen(planId, neu);
           fertig++;
         }
-        toast(`${fertig} ${fertig === 1 ? 'Ordner' : 'Ordner'} im Kanal ${z.kanal.name} angelegt.`);
+        toast(`${fertig} Ordner im Kanal ${z.kanal.name} angelegt.`);
         setTimeout(() => teamsPlanDialog(klasseId), 30);
       } catch (e) {
-        $('#toSchritt', b).innerHTML = `<span class="si-warn">${fertig ? `${fertig} von ${ids.length} kopiert, dann ` : ''}abgebrochen: ${esc(e?.message || e)}</span>`;
+        $('#toSchritt', b).innerHTML = `<span class="si-warn">${fertig ? `${fertig} von ${ids.length} angelegt, dann ` : ''}abgebrochen: ${esc(e?.message || e)}</span>`;
         $$('footer .btn', b).forEach(x => x.disabled = false); knopf.textContent = 'Erneut versuchen';
         return false;
       }

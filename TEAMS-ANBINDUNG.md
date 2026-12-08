@@ -43,7 +43,7 @@ In der neuen App: **Authentifizierung** → bei *Single-Page-Anwendung* **URI hi
 | `Team.ReadBasic.All` | Liste der eigenen Teams (nur, wenn es keine Kursteams gibt) |
 | `Channel.ReadBasic.All` | Kanäle eines Teams |
 | `Files.ReadWrite.All` | Ordner im Kanal anlegen, PDFs hochladen; außerdem Ersatzweg für die Sicherung (Ordner `Apps/HeLP Desk` im OneDrive), falls der Mandant den App-Ordner nicht zulässt |
-| `EduAssignments.ReadWrite` | Lernaufgaben als Teams-Aufgabe anlegen, Materialien anhängen und veröffentlichen |
+| `EduAssignments.ReadWrite` | Lernaufgaben als Teams-Aufgabe anlegen und veröffentlichen |
 
 `openid`, `profile` und `offline_access` ergänzt Microsoft beim Anmelden selbst; falls sie in der Liste auftauchen, dürfen sie mit rein.
 
@@ -68,8 +68,8 @@ Der Schlüssel ist **kein Passwort**: Er sagt HeLP Desk nur, bei welcher Schule 
 
 - **☁ Microsoft 365** (Startseite): mit dem Schulkonto anmelden. Danach sichert HeLP Desk den Schreibtisch automatisch im eigenen OneDrive (`Apps/HeLP Desk`); wiederherstellen unter *💾 Sicherung › Aus OneDrive wiederherstellen*.
 - **☁ Teams** (im geöffneten Plan): den Plan einem Kursteam und einem Kanal zuordnen (auch mehreren, z. B. Parallelklassen). Dann je Lernaufgabe:
-  - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe, Fälligkeit und den angehängten PDFs und Links; als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort.
-  - **Materialien in den Kanal kopieren** – im Kanal unter *Dateien › Planname › Nr. Titel* je Lernaufgabe ein Ordner mit den PDFs (Links in `Links.html`).
+  - **Ordner im Kanal anlegen** – im Kanal unter *Dateien › Planname › Nr. Titel* je Lernaufgabe ein Ordner mit ihrem Material (Links in `Links.html`) und einem leeren Unterordner *Handlungsprodukte*. Bestehende Ordner bleiben erhalten, gleichnamige Dateien werden ersetzt.
+  - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe und Fälligkeit, als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort. **Ohne Anhänge:** der Aufgabentext verweist mit Link auf den Ordner der Lernaufgabe im Kanal (fehlt er noch, wird er dabei angelegt).
 - Material sind die PDFs, Arbeitsblätter und Links, die im Plan in der Spalte *Ressourcen* an einer Lernaufgabe hängen. Arbeitsblätter aus HeLP Desk werden dabei automatisch zur PDF (nur Materialseiten, ohne Lösung; als Bild-PDF). Das klappt in Chrome und Edge – also auch in der Teams-App –, nicht in Safari.
 
 ## Optional – nur Lehrkräfte zulassen
