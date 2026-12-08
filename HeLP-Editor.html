@@ -812,6 +812,12 @@ html.beta .beta-banner{display:flex}
 .kal-gitter button.wahl{background:var(--ui-pink);color:#fff;font-weight:700}
 .kal-gitter button:disabled{opacity:.28;cursor:default}
 .ta-optionen{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:4px 0 6px}
+.ta-stunden{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;min-width:250px;flex:1.3}
+.ta-stunden>b{grid-column:1/-1;font-size:13px}
+.ta-stunden>b span{font-weight:400;color:var(--ui-muted)}
+.ta-stunden .btn{justify-content:flex-start;font-variant-numeric:tabular-nums}
+.ta-stunden .btn:last-child{grid-column:1/-1}
+.ta-stunden .btn.an{background:#FE0176;border-color:#FE0176;color:#fff}
 .ta-schnell{display:flex;flex-direction:column;gap:8px;min-width:190px;flex:1}
 .ta-schnell .ta-gewaehlt{font-size:15px;font-weight:700;line-height:1.3}
 .ta-schnell .btn{align-self:flex-start;min-width:150px;justify-content:flex-start}
@@ -5877,7 +5883,8 @@ async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner, punkte = 0,
   const sc = { scopes: T_SCOPES.aufgaben }, k = `/education/classes/${z.klasse.id}/assignments`;
   let h = laAnleitungHTML(la);
   if (KI_RICHTLINIEN[ki]) h += `<p><b>KI-Richtlinie: ${esc(KI_RICHTLINIEN[ki][0])}.</b> ${esc(KI_RICHTLINIEN[ki][1])}</p>`;
-  if (ordner) h += `<p><b>Material und Abgabe:</b> ${ordner.webUrl ? `<a href="${esc(ordner.webUrl)}">${esc(ordner.pfad)}</a>` : esc(ordner.pfad)} – deine Ergebnisse legst du im Ordner <i>Handlungsprodukte</i> ab.</p>`;
+  if (ordner) h += `<p><b>Material:</b> ${ordner.webUrl ? `<a href="${esc(ordner.webUrl)}">${esc(ordner.pfad)}</a>` : esc(ordner.pfad)}</p>`;
+  h += `<p><b>Abgabe:</b> Gib dein Ergebnis hier in der Aufgabe ab – die Abgabe ist für alle verpflichtend.${ordner ? ' In den Ordner <i>Handlungsprodukte</i> kommen erst nach der Konsolidierung die Handlungsprodukte, die ihr gemeinsam abgesprochen habt.' : ''}</p>`;
   schritt('Aufgabe wird angelegt …');
   const daten = {
     displayName: titel.slice(0, 250), dueDateTime: faellig.toISOString(), allowStudentsToAddResourcesToSubmission: true,
@@ -5986,6 +5993,9 @@ async function teamsZuordnenDialog() {
   } catch (e) { $('#tzKurs', bg).innerHTML = ''; info('Kurse konnten nicht geladen werden: ' + (e?.message || e)); }
 }
 const TA_LS = LS('help-teams-aufgabe');
+// Stundenraster der Schule: [Stunde, Beginn, Ende]
+const SCHULSTUNDEN = [[1, '08:00', '08:45'], [2, '08:45', '09:30'], [3, '09:45', '10:30'], [4, '10:30', '11:15'], [5, '11:30', '12:15'], [6, '12:15', '13:00'], [7, '13:30', '14:15'], [8, '14:15', '15:00']];
+const stundeZu = d => SCHULSTUNDEN.find(([, von]) => von === `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
 function teamsAufgabeDialog(klasseId, laId) {
   let taWahl = {}; try { taWahl = JSON.parse(localStorage.getItem(TA_LS) || '{}') || {}; } catch { }
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId), la = P.plan.lernaufgaben.find(l => l.id === laId);
@@ -6001,14 +6011,17 @@ function teamsAufgabeDialog(klasseId, laId) {
     <div class="ta-faellig"><b>Fällig am</b><input type="hidden" id="taDatum" value="${datum}"><div class="kal" id="taKal"></div>
       <div class="ta-schnell"><div class="ta-gewaehlt" id="taGewaehlt"></div>
         <button type="button" class="btn klein" data-tage="1">Morgen</button><button type="button" class="btn klein" data-tage="7">In einer Woche</button><button type="button" class="btn klein" data-tage="14">In zwei Wochen</button><button type="button" class="btn klein" data-tage="fr">Nächster Freitag</button>
-        <label style="font-size:13px;font-weight:600;margin-top:6px">Uhrzeit<br><input type="time" id="taZeit" value="23:59"></label></div></div>
+        <label style="font-size:13px;font-weight:600;margin-top:6px">Uhrzeit<br><input type="time" id="taZeit" value="23:59"></label></div>
+      <div class="ta-stunden"><b>Schulstunde <span>(optional) – fällig zu Beginn</span></b>
+        ${SCHULSTUNDEN.map(([n, von, bis]) => `<button type="button" class="btn klein" data-stunde="${von}"><b>${n}.</b> ${von} – ${bis}</button>`).join('')}
+        <button type="button" class="btn klein" data-stunde="23:59">Tagesende (23:59)</button></div></div>
     <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <div class="ta-optionen">
       <label class="m365-feld"><span>☆ Bewertung</span><select id="taPunkte"><option value="0">Keine Punkte</option><option value="100"${taWahl.punkte === 100 ? ' selected' : ''}>100 Punkte</option></select></label>
       <label class="m365-feld"><span>✦ KI-Richtlinie für Lernende</span><select id="taKI"><option value="">Keine Auswahl</option>${Object.entries(KI_RICHTLINIEN).map(([k, [t]]) => `<option value="${k}"${taWahl.ki === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     </div>
     <p class="fe-tipp" style="margin-top:-4px">Die KI-Richtlinie kann HeLP Desk in Teams nicht direkt setzen – sie steht deshalb im Aufgabentext. Soll sie auch in Teams als Einstellung erscheinen: als Entwurf anlegen und dort unter „KI-Richtlinien für Lernende festlegen“ wählen.</p>
-    <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
+    <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, ein Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
     <details><summary style="cursor:pointer;font-weight:600">Vorschau des Aufgabentexts</summary><div class="ta-vorschau">${laAnleitungHTML(la)}</div></details>
     <p class="fe-tipp" id="taSchritt"></p>`,
@@ -6051,6 +6064,9 @@ function teamsAufgabeDialog(klasseId, laId) {
     }]]);
   bg.querySelector('.modal').classList.add('breit');
   kalender($('#taKal', bg), $('#taDatum', bg), d => { $('#taGewaehlt', bg).textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); });
+  const stundeMarkieren = () => $$('[data-stunde]', bg).forEach(k => k.classList.toggle('an', k.dataset.stunde === $('#taZeit', bg).value));
+  $$('[data-stunde]', bg).forEach(k => k.onclick = () => { $('#taZeit', bg).value = k.dataset.stunde; stundeMarkieren(); });
+  $('#taZeit', bg).addEventListener('input', stundeMarkieren); stundeMarkieren();
   $$('[data-tage]', bg).forEach(k => k.onclick = () => {
     const d = new Date(); d.setHours(12, 0, 0, 0);
     if (k.dataset.tage === 'fr') d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); else d.setDate(d.getDate() + +k.dataset.tage);
@@ -6156,7 +6172,7 @@ function wochenDialog() {
   const bg = modal('HeLP-Week', '<div id="woInhalt"></div>', [['Schließen', '', null]]);
   $('.modal', bg).classList.add('breit');
   const karte = (e, i, mitDatum) => {
-    const f = new Date(e.a.faellig), zeit = f.getHours() === 23 && f.getMinutes() === 59 ? 'bis Tagesende' : `bis ${f.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+    const f = new Date(e.a.faellig), zeit = f.getHours() === 23 && f.getMinutes() === 59 ? 'bis Tagesende' : stundeZu(f) ? `zur ${stundeZu(f)[0]}. Stunde` : `bis ${f.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
     const st = e.a.status === 'veröffentlicht' ? 'veröffentlicht' : e.a.status === 'geplant' ? '⏱ geplant' : '✎ Entwurf';
     return `<div class="wo-karte${e.kons ? ' ok' : !e.kons && e.a.faellig < Date.now() ? ' faellig' : ''}" style="--k:${kursFarbe(e.z.klasse.id)}">
       <div class="wo-kurs">${esc(e.z.klasse.name)}</div>
