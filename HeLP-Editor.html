@@ -1207,7 +1207,7 @@ html.beta .beta-banner{display:flex}
         <div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div>
       <span class="sa-luecke"></span>
       <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
-        <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus Claude einfügen<small>Von Claude erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
+        <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
     </div>
       <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
       <div id="lib"></div>
@@ -3718,7 +3718,7 @@ function renderStart() {
       <div class="stk neu" data-st="__neu" title="Neuen Stapel anlegen"><div class="stk-papier"><div class="stk-blatt l1"><div class="stk-plus">+</div></div></div><div class="stk-info"><b>Neuer Stapel</b><span>z. B. Fach oder Schulform</span></div></div></div>`;
     const zuletzt = [...S.lib, ...S.pdfs, ...S.plaene].sort((a, b) => b.geaendert - a.geaendert).slice(0, 6);
     if (zuletzt.length) html += `<div class="abschnitt"><h2>Zuletzt bearbeitet</h2><div class="blaetter">${zuletzt.map(r => r.typ === 'plan' ? planKarte(r, true) : blatt(r, true)).join('')}</div></div>`;
-    else html += `<div class="leer-lib" style="margin-top:20px">Noch keine Blätter. Lege oben ein neues an, öffne eine Datei oder füge ein Blatt aus Claude ein.</div>`;
+    else html += `<div class="leer-lib" style="margin-top:20px">Noch keine Blätter. Lege oben ein neues an, öffne eine Datei oder füge ein Blatt aus der KI ein.</div>`;
     box.innerHTML = html;
     return;
   }
@@ -3928,10 +3928,20 @@ function drucken(modus) {
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('druck-material', 'druck-loesung', 'druck-alle'));
 function kiDialog() {
-  modal('Blatt aus Claude einfügen', `<p style="margin-top:0">Kopiere die Antwort von Claude (den JSON-Block oder den Inhalt der <code>.helpblatt</code>-Datei) und füge sie hier ein. Text vor oder nach dem Block wird ignoriert.</p>
-    <textarea id="kiText" placeholder='{ "format": "helpblatt", "meta": { … }, "seiten": [ … ] }'></textarea>
-    <p style="font-size:12px;color:var(--ui-muted)">Hat das eingefügte Blatt dieselbe ID wie ein vorhandenes, wird dieses aktualisiert – Bilder bleiben erhalten.</p>`,
-    [['Abbrechen', '', null], ['Öffnen', 'prim', async bg => { try { const d = await importieren($('#kiText', bg).value); if (!d) return; if (!d.meta.ki || !d.meta.autor) { const v = vorgaben(); mutate(() => { if (!S.doc.meta.ki) S.doc.meta.ki = 'ki'; if (!S.doc.meta.autor && v.autor) S.doc.meta.autor = v.autor; }); } toast('Blatt aus Claude geöffnet.'); } catch (err) { toast('Konnte nicht gelesen werden: ' + err.message); return false; } }]]);
+  const webapp = !!document.querySelector('meta[name=help-webapp]');
+  const bg = modal('Blatt aus KI einfügen', `<p style="margin-top:0">Füge das JSON aus Claude, ChatGPT oder Gemini ein (Format <code>helpblatt</code>, auch der Inhalt einer <code>.helpblatt</code>-Datei). Codeblock-Markierungen und Text drumherum werden ignoriert.</p>
+    <textarea id="kiText" spellcheck="false" placeholder='{ "format": "helpblatt", "meta": { … }, "seiten": [ … ] }'></textarea>
+    <div class="pi-knoepfe"><button class="btn" id="kiDatei">Datei wählen …</button></div>
+    <details class="pi-ki" open><summary>Noch kein JSON? So geht's mit der KI</summary>
+      <ol>
+        <li><b>Claude:</b> Skill ${webapp ? '<a class="btn klein" href="help-arbeitsblatt.zip" download>✦ help-arbeitsblatt</a> herunterladen' : '<b>help-arbeitsblatt</b> (ZIP in der Web-App auf der Startseite unter „KI-Helfer“) '} und in Claude unter <i>Einstellungen › Fähigkeiten</i> hochladen. Dann: „Erstelle mir ein HeLP-Arbeitsblatt zu …“.</li>
+        <li><b>ChatGPT, Gemini oder Claude ohne Skill:</b> zuerst <button class="btn klein" id="kiFormatKopieren">Format kopieren</button> in einen neuen Chat einfügen, dann beschreiben, welches Blatt du brauchst.</li>
+        <li>Das ausgegebene JSON hier einfügen und <b>Öffnen</b>.</li>
+      </ol></details>
+    <p style="font-size:12px;color:var(--ui-muted);margin-bottom:0">Hat das eingefügte Blatt dieselbe ID wie ein vorhandenes, wird dieses aktualisiert – Bilder bleiben erhalten.</p>`,
+    [['Abbrechen', '', null], ['Öffnen', 'prim', async bg => { try { const d = await importieren($('#kiText', bg).value); if (!d) return; if (!d.meta.ki || !d.meta.autor) { const v = vorgaben(); mutate(() => { if (!S.doc.meta.ki) S.doc.meta.ki = 'ki'; if (!S.doc.meta.autor && v.autor) S.doc.meta.autor = v.autor; }); } toast('Blatt aus KI geöffnet.'); } catch (err) { toast('Konnte nicht gelesen werden: ' + err.message); return false; } }]]);
+  $('#kiFormatKopieren', bg).onclick = () => kopieren(KI_FORMAT, 'Format kopiert – in den KI-Chat einfügen.');
+  $('#kiDatei', bg).onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.helpblatt,.json,.txt,application/json'; i.onchange = async () => { const f = i.files[0]; if (f) $('#kiText', bg).value = await f.text(); }; i.click(); };
   setTimeout(() => $('#kiText')?.focus(), 50);
 }
 const KI_FORMAT = `Erzeuge ein HeLP-Arbeitsblatt als JSON im Format "helpblatt" (Version 1). Gib NUR den JSON-Block aus.
