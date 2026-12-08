@@ -1159,6 +1159,7 @@ html.beta .beta-banner{display:flex}
       <button class="sa" id="saKI"><div class="ic" style="background:#E3FBF8;color:#0E7C8B">✦</div><b>Aus Claude einfügen</b><span>Von Claude erzeugtes Blatt einfügen und weiterbearbeiten.</span></button>
       <button class="sa" id="saPlanKI"><div class="ic" style="background:#EAF2FF;color:#0060D0">✦</div><b>Plan aus KI einfügen</b><span>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren.</span></button>
       <button class="sa" id="saBeispiel"><div class="ic" style="background:#EAF8EE;color:#1B7F4B">◐</div><b>Beispielblatt</b><span>„Brüche darstellen“ mit Lösungsseite ansehen.</span></button>
+      <button class="sa" id="saBeispielPlan"><div class="ic" style="background:#E8F8E8;color:#138A13">◑</div><b>Beispielplan</b><span>Plan „Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt – zum Ausprobieren.</span></button>
     </div>
       <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
       <div id="lib"></div>
@@ -3447,6 +3448,63 @@ async function beispiel() {
   await importieren(JSON.stringify(raw));
 }
 
+// Beispielplan zum Ausprobieren (Plan-Ansicht, Ressourcen, Teams): drei Lernaufgaben mit Vertiefung,
+// LA 1 mit dem Beispielblatt verknüpft, LA 2 und 3 mit leeren Ressourcen zum Selbst-Verknüpfen
+const BEISPIEL_PLAN_ID = 'beispiel-plan-brueche';
+function beispielPlanDaten() {
+  return {
+    format: 'helpplan', version: 2, id: BEISPIEL_PLAN_ID, status: 'Entwurf',
+    plan: {
+      planname: 'Beispielplan Bruchrechnung', fach: 'Mathe', kurs: '', zeitraum: '', schuljahr: schuljahrJetzt(),
+      lernsituation: '<p>Die Klasse plant ein Pizza-Fest. Beim Aufteilen der Pizzen und beim Einkauf der Zutaten tauchen immer wieder Brüche auf: Wer bekommt wie viel, und welcher Anteil ist größer?</p>',
+      kompetenzcodes: [],
+    },
+    lernaufgaben: [
+      { id: 'bp-la1', reihenfolge: 1, vertiefungsstufe: 0, titel: 'Wie stelle ich einen Anteil als Bruch dar?', sozialform: 'Einzelarbeit',
+        input: 'Kurzer Impuls: eine Pizza in 8 Stücke teilen',
+        auftraege: [{ operator: 'Bearbeite', text: 'das Arbeitsblatt „Brüche darstellen“.' }, { operator: 'Erkläre', text: 'deinem Partner, was Zähler und Nenner bedeuten.', sozialform: 'Partnerarbeit' }],
+        ressourcen: [{ typ: 'Arbeitsblatt', titel: 'Brüche darstellen', ort: 'Teams Ordner', blatt: 'beispiel-brueche' }, { typ: 'Online-Recherche', titel: 'Brüche bei Serlo', link: 'https://de.serlo.org/mathe' }],
+        arbeitszeit: { input: 5, erarbeitung: 30, konsolidierung: 10 },
+        konsolidierungsfrage: 'Warum müssen die Teile gleich groß sein, damit man von Achteln sprechen kann?' },
+      { id: 'bp-la1v', reihenfolge: 1, vertiefungsstufe: 1, titel: 'Wo begegnen mir Brüche im Alltag?', sozialform: 'Partnerarbeit',
+        auftraege: [{ operator: 'Sammle', text: 'fünf Beispiele für Brüche aus deinem Alltag und stelle sie zeichnerisch dar.' }],
+        ressourcen: [],
+        arbeitszeit: { input: 0, erarbeitung: 20, konsolidierung: 5 } },
+      { id: 'bp-la2', reihenfolge: 2, vertiefungsstufe: 0, titel: 'Welcher Anteil ist größer?', sozialform: 'Einzelarbeit',
+        auftraege: [{ operator: 'Vergleiche', text: 'die Brüche auf dem Arbeitsblatt und ordne sie der Größe nach.' }],
+        ressourcen: [{ typ: 'Arbeitsblatt', titel: null, ort: 'Teams Ordner' }],
+        arbeitszeit: { input: 0, erarbeitung: 35, konsolidierung: 10 },
+        konsolidierungsfrage: 'Warum ist 1/3 größer als 1/4, obwohl 4 größer ist als 3?' },
+      { id: 'bp-la3', reihenfolge: 3, vertiefungsstufe: 0, titel: 'Wie kann ich Brüche erweitern und kürzen?', sozialform: 'Gruppenarbeit',
+        auftraege: [{ operator: 'Lies', text: 'den Infotext.' }, { operator: 'Erweitere und kürze', text: 'die Brüche aus dem Pizza-Fest und überprüfe dein Ergebnis mit einer Zeichnung.' }],
+        ressourcen: [{ typ: 'Infotext', titel: 'Erweitern und Kürzen', ort: 'Teams Ordner' }, { typ: 'Video', titel: 'Erklärvideo Kürzen', link: 'https://www.youtube.com/results?search_query=Br%C3%BCche+k%C3%BCrzen' }],
+        arbeitszeit: { input: 5, erarbeitung: 40, konsolidierung: 10 },
+        konsolidierungsfrage: 'Warum ändert sich der Wert eines Bruchs beim Kürzen nicht?' },
+    ],
+  };
+}
+async function beispielPlan() {
+  await ladeLib();
+  const da = S.plaene.find(r => r.id === BEISPIEL_PLAN_ID);
+  if (da) { planOeffnen(da); toast('Der Beispielplan liegt schon auf dem Schreibtisch.'); return; }
+  const stapel = aktuellerStapel(), meta = { plan: 'Beispielplan Bruchrechnung', planId: BEISPIEL_PLAN_ID, la: 'LA 1', lernaufgabe: 'Wie stelle ich einen Anteil als Bruch dar?' };
+  // Beispielblatt dazulegen (oder das vorhandene an LA 1 hängen) – ohne es zu öffnen
+  const alt = await DB.get('beispiel-brueche');
+  if (alt) { const o = JSON.parse(alt.json); Object.assign(o.meta, meta); Object.assign(alt.meta, meta); alt.json = JSON.stringify(o); await DB.put(alt); if (S.doc?.id === alt.id) Object.assign(S.doc.meta, meta); }
+  else {
+    const raw = JSON.parse($('#beispiel').textContent.replace(/\/\*BEISPIEL-(START|ENDE)\*\//g, '') || 'null');
+    if (raw) {
+      raw.id = 'beispiel-brueche'; raw.meta = { ...raw.meta, ...meta };
+      const doc = normDoc(raw); await layoutFlow(doc);
+      const json = JSON.stringify(doc);
+      await DB.put({ id: doc.id, meta: clone(doc.meta), geaendert: Date.now(), json, original: json, stapel });
+    }
+  }
+  await ladeLib();
+  planOeffnenDoc(normPlan(beispielPlanDaten()), stapel);
+  toast('Beispielplan angelegt – LA 1 ist mit dem Beispielblatt verknüpft, bei LA 2 kannst du ein Blatt verknüpfen.');
+}
+
 /* =====================================================================
    Startseite / Übersicht
    ===================================================================== */
@@ -3778,6 +3836,7 @@ $('#start').addEventListener('drop', async e => {
 });
 $('#saKI').onclick = kiDialog;
 $('#saBeispiel').onclick = beispiel;
+$('#saBeispielPlan').onclick = beispielPlan;
 $('#btnStart').onclick = zeigeStart;
 $('#zurStart').onclick = zeigeStart;
 $('#startHilfe').onclick = hilfeDialog;
