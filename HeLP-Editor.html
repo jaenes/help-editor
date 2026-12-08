@@ -1214,7 +1214,7 @@ html.beta .beta-banner{display:flex}
       <div class="sicherung-hinweis hidden" id="sicherungHinweis"><div>💾 <span id="sicherungText"></span> Blätter, Pläne und PDFs liegen nur in diesem Browser – eine Sicherungsdatei schützt vor Datenverlust.</div><div class="beta-akt"><button class="btn klein prim" id="sicherungJetzt">Jetzt sichern</button><button class="btn klein ghost" id="sicherungSpaeter">In 3 Tagen erinnern</button></div></div>
       <div class="start-kopf">
         <div><div class="sch-pfad" id="schPfad">Schreibtisch</div><h1 id="schTitel">Schreibtisch</h1><p id="schUnter">Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p></div>
-        <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn hidden" id="btnM365" title="Microsoft 365 und Teams">☁ Microsoft 365</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
+        <div style="display:flex;gap:8px"><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn hidden" id="btnM365" title="Microsoft 365 und Teams">☁ Microsoft 365</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button></div>
       </div>
       <div class="start-aktionen">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1228,8 +1228,8 @@ html.beta .beta-banner{display:flex}
       </svg>
       <button class="sa-gross" id="saPlan" style="--f:#FE0176" title="Neuer HeLP-Plan mit Lernaufgaben und Vertiefungen"><span class="ic"><svg><use href="#i-plan"/></svg></span><span><b>Neuer Plan</b></span></button>
       <button class="sa-gross" id="saNeu" style="--f:#138A13" title="Leere Seite mit HeLP-Kopf und Fußzeile"><span class="ic"><svg><use href="#i-blatt"/></svg></span><span><b>Neues Blatt</b></span></button>
+      <button class="sa-gross hidden" id="saWoche" style="--f:#5F6673" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><span class="ic"><svg><use href="#i-woche"/></svg></span><span><b>HeLP-Week</b></span></button>
       <button class="sa-klein" id="saOeffnen" title="Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen"><svg><use href="#i-oeffnen"/></svg>Öffnen</button>
-      <button class="sa-klein hidden" id="saWoche" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><svg><use href="#i-woche"/></svg>HeLP-Week</button>
       <div class="sa-menue"><button class="sa-klein" data-menue title="Beispiele zum Ausprobieren"><svg><use href="#i-beispiel"/></svg>Beispiele ▾</button>
         <div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div>
       <span class="sa-luecke"></span>
@@ -3914,7 +3914,6 @@ $('#saBeispiel').onclick = beispiel;
 $('#saBeispielPlan').onclick = beispielPlan;
 $('#btnStart').onclick = zeigeStart;
 $('#zurStart').onclick = zeigeStart;
-$('#startHilfe').onclick = hilfeDialog;
 
 /* =====================================================================
    Dialoge
@@ -4175,14 +4174,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && docum
   navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline-Speicher nicht verfügbar', err));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (warSchonAktiv) updateMelden(); });
 }
-if (document.querySelector('meta[name=help-webapp]')) { $('#btnSkill').classList.remove('hidden'); $('#saSkill').classList.remove('hidden'); }
+if (document.querySelector('meta[name=help-webapp]')) { $('#saSkill').classList.remove('hidden'); }
 // Aufklappmenüs der Startseite (Beispiele, KI-Helfer)
 const saMenuesZu = () => $$('.sa-pop').forEach(x => x.classList.add('hidden'));
 $$('.sa-menue > [data-menue]').forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling, auf = p.classList.contains('hidden'); saMenuesZu(); p.classList.toggle('hidden', !auf); });
 $$('.sa-pop').forEach(p => p.addEventListener('click', () => setTimeout(saMenuesZu, 0)));
 document.addEventListener('click', e => { if (!e.target.closest('.sa-menue')) saMenuesZu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') saMenuesZu(); });
-$('#saHilfe').onclick = () => $('#startHilfe').click();
+$('#saHilfe').onclick = () => hilfeDialog();
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; $('#btnInstall').classList.remove('hidden'); });
 window.addEventListener('appinstalled', () => { $('#btnInstall').classList.add('hidden'); toast('HeLP Desk ist jetzt als App installiert.'); });
 $('#btnInstall').onclick = async () => { if (!installHinweis) return; installHinweis.prompt(); await installHinweis.userChoice; installHinweis = null; $('#btnInstall').classList.add('hidden'); };
