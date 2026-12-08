@@ -5708,11 +5708,22 @@ async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt =
   let h = laAnleitungHTML(la);
   if (ordner) h += `<p><b>Material und Abgabe:</b> ${ordner.webUrl ? `<a href="${esc(ordner.webUrl)}">${esc(ordner.pfad)}</a>` : esc(ordner.pfad)} – deine Ergebnisse legst du im Ordner <i>Handlungsprodukte</i> ab.</p>`;
   schritt('Aufgabe wird angelegt …');
-  const a = await graph(k, { ...sc, json: {
+  const daten = {
     displayName: titel.slice(0, 250), dueDateTime: faellig.toISOString(), allowStudentsToAddResourcesToSubmission: true,
     instructions: { contentType: 'html', content: h },
     assignTo: { '@odata.type': '#microsoft.graph.educationAssignmentClassRecipient' },
-  } });
+  };
+  // Ankündigung im zugeordneten Kanal (ohne Angabe nimmt Teams „Allgemein“); Kursteam-ID = Klassen-ID
+  if (z.kanal) daten.notificationChannelUrl = `https://graph.microsoft.com/v1.0/teams/${z.klasse.id}/channels/${z.kanal.id}`;
+  let a;
+  try { a = await graph(k, { ...sc, json: daten }); }
+  catch (e) {
+    // Kanal nicht nutzbar (z. B. privater Kanal) – dann eben in „Allgemein“, statt gar keine Aufgabe
+    if (e.status !== 400 || !daten.notificationChannelUrl) throw e;
+    console.warn('Teams: Kanal für die Ankündigung abgelehnt, nehme „Allgemein“', e);
+    delete daten.notificationChannelUrl; a = await graph(k, { ...sc, json: daten });
+    toast(`Teams hat den Kanal „${z.kanal.name}“ für die Ankündigung abgelehnt – die Aufgabe erscheint in „Allgemein“.`);
+  }
   if (sofort) { schritt('Aufgabe wird veröffentlicht …'); await graph(`${k}/${a.id}/publish`, { ...sc, method: 'POST' }); }
   return { id: a.id, webUrl: a.webUrl || '', titel, datum: Date.now(), faellig: faellig.getTime(), status: sofort ? 'veröffentlicht' : 'Entwurf' };
 }
@@ -5806,7 +5817,7 @@ function teamsAufgabeDialog(klasseId, laId) {
   const pfad = z.kanal ? `Kanal ${z.kanal.name} › ${dateiName(planName)} › ${dateiName(laOrdnerName(la))}` : '';
   const bg = modal('Lernaufgabe als Teams-Aufgabe', `
     ${alt ? `<div class="m365-hinweis">Diese Lernaufgabe wurde am ${new Date(alt.datum).toLocaleDateString('de-DE')} schon als Aufgabe angelegt (${esc(alt.status)}). Es entsteht eine weitere Aufgabe.</div>` : ''}
-    <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b></p>
+    <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b>${z.kanal ? ` · die Aufgabe wird im Kanal <b>${esc(z.kanal.name)}</b> angekündigt` : ''}</p>
     <label class="m365-feld"><span>Titel der Aufgabe</span><input id="taTitel" maxlength="250" value="${esc(`${laNummer(la)} ${la.titel || ''}`.trim())}"></label>
     <div style="display:flex;gap:10px"><label class="m365-feld" style="flex:1"><span>Fällig am</span><input type="date" id="taDatum" value="${datum}"></label><label class="m365-feld" style="width:120px"><span>Uhrzeit</span><input type="time" id="taZeit" value="23:59"></label></div>
     <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
