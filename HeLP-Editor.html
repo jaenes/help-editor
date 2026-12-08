@@ -721,12 +721,32 @@ html.beta .beta-banner{display:flex}
 .start-kopf h1{margin:0;font-size:26px;letter-spacing:-.4px;display:flex;align-items:center;gap:12px}
 .start-kopf h1 .mk{width:38px;height:38px;border-radius:10px;font-size:19px}
 .start-kopf p{margin:4px 0 0;color:var(--ui-muted)}
-.start-aktionen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:34px}
-.sa{border:1px solid var(--ui-line);background:#fff;border-radius:14px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:.12s}
-.sa:hover{border-color:var(--ui-pink);transform:translateY(-1px);box-shadow:0 6px 18px rgba(254,1,118,.10)}
-.sa .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;margin-bottom:4px}
-.sa b{font-size:14px}
-.sa span{color:var(--ui-muted);font-size:12px;line-height:1.4}
+.start-aktionen{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.sa-gross{display:flex;align-items:center;gap:11px;border:0;border-radius:14px;padding:10px 20px 10px 10px;background:var(--f);color:#fff;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(40,20,30,.14);transition:transform .12s,box-shadow .12s}
+.sa-gross:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(40,20,30,.2)}
+.sa-gross .ic{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.sa-gross svg{width:24px;height:24px}
+.sa-gross b{display:block;font-size:15px}
+.sa-gross small{display:block;font-size:11.5px;opacity:.9}
+.sa-klein{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ui-line);background:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:600;color:var(--ui-text);cursor:pointer}
+.sa-klein:hover{border-color:var(--ui-pink)}
+.sa-klein svg{width:18px;height:18px}
+.sa-luecke{flex:1}
+.sa-menue{position:relative}
+.sa-ki{display:inline-flex;align-items:center;gap:8px;border:1px solid #BFE3E8;background:#F0FAFB;border-radius:999px;padding:3px 15px 3px 5px;font-size:13.5px;font-weight:700;color:#0E7C8B;cursor:pointer}
+.sa-ki:hover{border-color:#0E7C8B}
+.sa-ki svg{width:40px;height:35px}
+.sa-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;min-width:290px;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(30,20,50,.18);padding:6px;display:flex;flex-direction:column}
+.sa-pop.rechts{left:auto;right:0}
+.sa-pop>*{display:block;text-align:left;border:0;background:none;border-radius:9px;padding:9px 11px;font-size:13.5px;font-weight:600;color:var(--ui-text);cursor:pointer;text-decoration:none}
+.sa-pop>*:hover{background:#F4F3F7}
+.sa-pop small{display:block;font-weight:400;font-size:12px;color:var(--ui-muted);margin-top:2px}
+.sa-pop.hidden,.sa-pop>.hidden{display:none}
+@media (max-width:760px){.sa-luecke{display:none}.sa-pop.rechts{right:auto;left:0}}
+#plTeams{display:inline-flex;align-items:center;gap:6px}
+#plTeams.hidden{display:none}
+#plTeams svg{width:18px;height:18px;color:#5B5FC7;flex:none}
+#plTeams span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gruppe{margin-bottom:26px}
 .gruppe h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ui-muted);margin:0 0 10px}
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
@@ -1172,13 +1192,22 @@ html.beta .beta-banner{display:flex}
         <div style="display:flex;gap:8px"><a class="btn hidden" id="btnSkill" href="help-arbeitsblatt.zip" download title="Skill für Claude: damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor">✦ Claude-Skill herunterladen</a><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn hidden" id="btnM365" title="Microsoft 365 und Teams">☁ Microsoft 365</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button><button class="btn" id="startHilfe">Hilfe &amp; KI-Schnittstelle</button></div>
       </div>
       <div class="start-aktionen">
-      <button class="sa" id="saNeu"><div class="ic" style="background:#FFE6F1;color:#C8005C">＋</div><b>Neues Blatt</b><span>Leere Seite mit HeLP-Kopf und Fußzeile.</span></button>
-      <button class="sa" id="saPlan"><div class="ic" style="background:#E8F8E8;color:#138A13">▤</div><b>Neuer HeLP-Plan</b><span>Tabellarischer Plan mit Lernaufgaben und Vertiefungen.</span></button>
-      <button class="sa" id="saOeffnen"><div class="ic" style="background:#EEF1FE;color:#3A4FC4">⤒</div><b>Datei öffnen</b><span>Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen.</span></button>
-      <button class="sa" id="saKI"><div class="ic" style="background:#E3FBF8;color:#0E7C8B">✦</div><b>Aus Claude einfügen</b><span>Von Claude erzeugtes Blatt einfügen und weiterbearbeiten.</span></button>
-      <button class="sa" id="saPlanKI"><div class="ic" style="background:#EAF2FF;color:#0060D0">✦</div><b>Plan aus KI einfügen</b><span>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren.</span></button>
-      <button class="sa" id="saBeispiel"><div class="ic" style="background:#EAF8EE;color:#1B7F4B">◐</div><b>Beispielblatt</b><span>„Brüche darstellen“ mit Lösungsseite ansehen.</span></button>
-      <button class="sa" id="saBeispielPlan"><div class="ic" style="background:#E8F8E8;color:#138A13">◑</div><b>Beispielplan</b><span>Plan „Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt – zum Ausprobieren.</span></button>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-plan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M3 14.5h6"/><path d="M15 12.5v5M12.5 15h5"/></g></symbol>
+        <symbol id="i-blatt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></g></symbol>
+        <symbol id="i-oeffnen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></symbol>
+        <symbol id="i-beispiel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></g></symbol>
+        <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
+        <symbol id="i-kihelfer" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="1" fill="#FE0176"/><rect x="6" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="9" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="7" y="1" width="2" height="2" fill="#0B6E78"/><rect x="3" y="3" width="10" height="7" fill="#14A3B2"/><rect x="3" y="3" width="1" height="7" fill="#0F8794"/><rect x="1" y="6" width="2" height="2" fill="#14A3B2"/><rect x="13" y="6" width="2" height="2" fill="#14A3B2"/><rect x="5" y="5" width="2" height="2" fill="#1F1D26"/><rect x="9" y="5" width="2" height="2" fill="#1F1D26"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="11" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="6" y="8" width="4" height="1" fill="#0B6E78"/><rect x="4" y="10" width="3" height="2" fill="#14A3B2"/><rect x="9" y="10" width="3" height="2" fill="#14A3B2"/><rect x="4" y="10" width="1" height="2" fill="#0F8794"/><rect x="12" y="2" width="3" height="4" fill="#fff" stroke="#B9B4C0" stroke-width=".25"/><rect x="12.5" y="2.8" width="2" height=".4" fill="#FE0176"/><rect x="12.5" y="3.8" width="2" height=".4" fill="#B9B4C0"/><rect x="12.5" y="4.8" width="1.4" height=".4" fill="#B9B4C0"/></symbol>
+      </svg>
+      <button class="sa-gross" id="saPlan" style="--f:#FE0176"><span class="ic"><svg><use href="#i-plan"/></svg></span><span><b>Neuer Plan</b><small>Lernaufgaben und Vertiefungen</small></span></button>
+      <button class="sa-gross" id="saNeu" style="--f:#138A13"><span class="ic"><svg><use href="#i-blatt"/></svg></span><span><b>Neues Blatt</b><small>Leere Seite mit HeLP-Kopf und Fußzeile</small></span></button>
+      <button class="sa-klein" id="saOeffnen" title="Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen"><svg><use href="#i-oeffnen"/></svg>Öffnen</button>
+      <div class="sa-menue"><button class="sa-klein" data-menue title="Beispiele zum Ausprobieren"><svg><use href="#i-beispiel"/></svg>Beispiele ▾</button>
+        <div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div>
+      <span class="sa-luecke"></span>
+      <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
+        <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus Claude einfügen<small>Von Claude erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
     </div>
       <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
       <div id="lib"></div>
@@ -1195,7 +1224,7 @@ html.beta .beta-banner{display:flex}
     <button class="btn icon ghost" id="plRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
-    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen">☁ Teams</button>
+    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
     <button class="btn icon ghost" id="plFeedback" title="Wunsch oder Fehler melden">💡</button>
@@ -4109,7 +4138,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && docum
   navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline-Speicher nicht verfügbar', err));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (warSchonAktiv) updateMelden(); });
 }
-if (document.querySelector('meta[name=help-webapp]')) $('#btnSkill').classList.remove('hidden');
+if (document.querySelector('meta[name=help-webapp]')) { $('#btnSkill').classList.remove('hidden'); $('#saSkill').classList.remove('hidden'); }
+// Aufklappmenüs der Startseite (Beispiele, KI-Helfer)
+const saMenuesZu = () => $$('.sa-pop').forEach(x => x.classList.add('hidden'));
+$$('.sa-menue > [data-menue]').forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling, auf = p.classList.contains('hidden'); saMenuesZu(); p.classList.toggle('hidden', !auf); });
+$$('.sa-pop').forEach(p => p.addEventListener('click', () => setTimeout(saMenuesZu, 0)));
+document.addEventListener('click', e => { if (!e.target.closest('.sa-menue')) saMenuesZu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') saMenuesZu(); });
+$('#saHilfe').onclick = () => $('#startHilfe').click();
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; $('#btnInstall').classList.remove('hidden'); });
 window.addEventListener('appinstalled', () => { $('#btnInstall').classList.add('hidden'); toast('HeLP Desk ist jetzt als App installiert.'); });
 $('#btnInstall').onclick = async () => { if (!installHinweis) return; installHinweis.prompt(); await installHinweis.userChoice; installHinweis = null; $('#btnInstall').classList.add('hidden'); };
@@ -4256,6 +4292,7 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
 /* ---------------------------------------------------------------- Öffnen, Speichern, Rückgängig */
 function planZeigen() {
   if (S.editing) stopEdit();
+  try { teamsKnopf(); } catch { /* beim Start noch nicht geladen */ }
   $('#start').classList.add('hidden');
   $('#planAnsicht').classList.remove('hidden');
   planRender();
@@ -5551,8 +5588,15 @@ async function m365Entfernen() {
   m365Knopf();
   toast('Teams-Anbindung entfernt. HeLP Desk arbeitet wieder nur auf diesem Gerät.');
 }
+// Teams-Knopf im Plan: Rucksack, nach dem Zuordnen mit dem Kursnamen
+function teamsKnopf() {
+  const k = $('#plTeams'); if (!k) return;
+  const zs = M.cfg && P.plan ? zuordnungen(P.plan.id) : [];
+  k.querySelector('span').textContent = zs.length ? `${zs.map(z => z.klasse.name).join(', ')} ✓` : 'Teams';
+}
 function m365Knopf() {
   $('#plTeams')?.classList.toggle('hidden', !M.cfg);
+  teamsKnopf();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
   b.classList.toggle('an', !!M.konto);
@@ -5637,11 +5681,13 @@ function zuordnungSetzen(planId, z) {
   const d = teamsDaten(), l = (d[planId] ||= []), i = l.findIndex(x => x.klasse.id === z.klasse.id);
   if (i >= 0) l[i] = z; else l.push(z);
   localStorage.setItem(T_LS, JSON.stringify(d));
+  teamsKnopf();
 }
 function zuordnungEntfernen(planId, klasseId) {
   const d = teamsDaten(); d[planId] = (d[planId] || []).filter(x => x.klasse.id !== klasseId);
   if (!d[planId].length) delete d[planId];
   localStorage.setItem(T_LS, JSON.stringify(d));
+  teamsKnopf();
 }
 async function graphAlle(pfad, opt) {
   let r = await graph(pfad, opt), v = r.value || [];
