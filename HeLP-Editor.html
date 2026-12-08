@@ -4323,12 +4323,14 @@ function planNeu(vor = {}) {
 function planSchliessen() { planSpeichern(true); $('#planAnsicht').classList.add('hidden'); zeigeStart(); }
 function planSpeichern(sofort) {
   clearTimeout(P.saveT);
-  P.saveT = setTimeout(async () => {
-    if (!P.plan || !DB.db) return;
-    const p = P.plan.plan;
-    await DB.put({ id: P.plan.id, typ: 'plan', meta: { titel: p.planname || 'Neuer HeLP-Plan', plan: p.planname, fach: p.fach, kurs: p.kurs, status: P.plan.status }, geaendert: Date.now(), json: JSON.stringify(P.plan), stapel: P.stapel });
-    ladeLib();
-  }, sofort ? 0 : 600);
+  P.saveT = setTimeout(planSpeichernJetzt, sofort ? 0 : 600);
+}
+async function planSpeichernJetzt() {
+  clearTimeout(P.saveT);
+  if (!P.plan || !DB.db) return;
+  const p = P.plan.plan;
+  await DB.put({ id: P.plan.id, typ: 'plan', meta: { titel: p.planname || 'Neuer HeLP-Plan', plan: p.planname, fach: p.fach, kurs: p.kurs, status: P.plan.status }, geaendert: Date.now(), json: JSON.stringify(P.plan), stapel: P.stapel });
+  ladeLib();
 }
 function planMutate(fn, { panel = true } = {}) {
   P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = []; planFeldAktiv = null;
@@ -5239,6 +5241,10 @@ async function seiteAlsBild(seite) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}"><foreignObject x="0" y="0" width="${wpx}" height="${hpx}">`
     + `<div xmlns="http://www.w3.org/1999/xhtml" id="pages" class="${esc(pages.className)}" style="${esc(pages.getAttribute('style') || '')};zoom:1;margin:0;padding:0;background:#fff">`
     + `<style><![CDATA[${druckCSS()}]]></style><div class="${esc(wrap.className)}">${new XMLSerializer().serializeToString(seite)}</div></div></foreignObject></svg>`;
+  return svgAlsSeite(svg, wpx, hpx, wmm, hmm);
+}
+// Eine Seite als SVG (foreignObject) → JPEG in Druckauflösung
+async function svgAlsSeite(svg, wpx, hpx, wmm, hmm) {
   // Als data:-Adresse – mit blob: sperrt Chrome die Leinwand bei foreignObject
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   {
@@ -5295,10 +5301,48 @@ async function pdfRahmenModus(id, modus) {
     antwort({ ok: true, blob: pdfAusBildern(bilder, [doc.meta.la, doc.meta.titel].filter(Boolean).join(' – ') || 'HeLP-Blatt') });
   } catch (e) { antwort({ ok: false, fehler: e?.message || String(e) }); }
 }
+// Im unsichtbaren Rahmen: Plan wie beim Drucken (A4 quer) darstellen und zwischen den Zeilen auf Seiten verteilen
+async function planPdfRahmenModus(id) {
+  DB.put = async () => { };
+  const antwort = d => parent.postMessage({ typ: 'help-pdf', id, ...d }, location.origin === 'null' ? '*' : location.origin);
+  try {
+    const r = await DB.get(id);
+    if (!r?.json || r.typ !== 'plan') throw new Error('Der Plan wurde nicht gefunden.');
+    const doc = normPlan(JSON.parse(r.json));
+    P.plan = doc; P.sel = null;
+    const css = druckCSS(), st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    document.body.classList.add('druck-plan');
+    const blatt = $('#plBlatt'); blatt.innerHTML = planBlattHTML(doc); blatt.style.width = '277mm';
+    await document.fonts.ready;
+    await Promise.all($$('img', blatt).map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })));
+    const B = blatt.getBoundingClientRect(), W = B.width, H = Math.ceil(blatt.scrollHeight), seiteH = 190 * MM;
+    // Mögliche Schnittstellen: Oberkanten von Tabellenzeilen und Abschnitten – nie mitten durch eine Zeile
+    const schnitte = [...new Set($$('tr, .pl-kopf, .pl-ls, .pl-zeit, table', blatt).filter(e => e.offsetParent).map(e => Math.floor(e.getBoundingClientRect().top - B.top)))].sort((a, b) => a - b);
+    const bereiche = [];
+    for (let y = 0; y < H - 2;) {
+      let ende = y + seiteH;
+      if (ende < H) { const c = schnitte.filter(x => x > y + 40 && x <= ende).pop(); if (c) ende = c; } else ende = H;
+      bereiche.push([y, ende]); y = ende;
+    }
+    const inhalt = new XMLSerializer().serializeToString(blatt).replace(/^<div /, '<div ');
+    const wpx = 297 * MM, hpx = 210 * MM, rand = 10 * MM, bilder = [];
+    for (const [y, ende] of bereiche) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}"><foreignObject x="${rand}" y="${rand}" width="${W}" height="${ende - y}">`
+        + `<body xmlns="http://www.w3.org/1999/xhtml" class="druck-plan" style="margin:0;background:#fff"><style><![CDATA[${css}]]></style>`
+        + `<div id="planAnsicht" style="position:static;display:block"><div class="pl-body"><main class="pl-canvas"><div style="margin-top:${-y}px">${inhalt}</div></main></div></div></body></foreignObject></svg>`;
+      bilder.push(await svgAlsSeite(svg, wpx, hpx, 297, 210));
+    }
+    antwort({ ok: true, blob: pdfAusBildern(bilder, 'HeLP-Plan ' + (doc.plan.planname || '')) });
+  } catch (e) { antwort({ ok: false, fehler: e?.message || String(e) }); }
+}
 // Im Hauptfenster: PDF eines gespeicherten Blatts (modus: material | loesung | alle). Ergebnisse werden je Stand gemerkt.
 const pdfMerker = new Map();
 function blattAlsPdf(id, modus = 'material') {
-  const key = `${id}:${S.lib.find(x => x.id === id)?.geaendert || 0}:${modus}`;
+  return rahmenPdf(`${id}:${S.lib.find(x => x.id === id)?.geaendert || 0}:${modus}`, '#pdfblatt=' + encodeURIComponent(id) + '&modus=' + modus);
+}
+// PDF des gespeicherten Plans (vorher planSpeichernJetzt) – A4 quer, Seitenumbruch zwischen den Zeilen
+const planAlsPdf = id => rahmenPdf(`plan:${id}:${S.plaene?.find(x => x.id === id)?.geaendert || Date.now()}`, '#pdfplan=' + encodeURIComponent(id));
+function rahmenPdf(key, hash) {
   if (pdfMerker.has(key)) return pdfMerker.get(key);
   const p = new Promise((ok, fehler) => {
     const f = document.createElement('iframe');
@@ -5308,7 +5352,7 @@ function blattAlsPdf(id, modus = 'material') {
     const t = setTimeout(() => ende(fehler, new Error('Die PDF-Erzeugung hat zu lange gedauert.')), 120e3);
     function ende(fn, x) { clearTimeout(t); removeEventListener('message', an); f.remove(); fn(x); }
     addEventListener('message', an);
-    f.src = location.pathname + location.search + '#pdfblatt=' + encodeURIComponent(id) + '&modus=' + modus;
+    f.src = location.pathname + location.search + hash;
     document.body.appendChild(f);
   });
   pdfMerker.set(key, p); p.catch(() => pdfMerker.delete(key));
@@ -5760,6 +5804,22 @@ async function graphOrdner(driveId, elternId, name) {
   try { return await graph(`/drives/${driveId}/items/${elternId}/children`, { ...sc, json: { name, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } }); }
   catch (e) { if (e.status !== 409) throw e; return graph(`/drives/${driveId}/items/${elternId}:/${encodeURIComponent(name)}`, sc); }
 }
+// Fingerabdruck des Plans – ändert er sich, ist die Plan-PDF im Kanal veraltet
+const planStand = () => { let h = 0x811c9dc5; for (const c of JSON.stringify(P.plan)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const planPdfName = planName => dateiName(/^help/i.test(planName) ? planName : 'HeLP-Plan ' + planName) + '.pdf';
+const planPdfVeraltet = z => !z.planPdf || z.planPdf.stand !== planStand();
+// Der Plan selbst als PDF ganz oben im Planordner: Dateien › <Plan> › HeLP-Plan <Plan>.pdf
+async function planInKanal(z, planName, schritt = () => { }) {
+  const stand = planStand();
+  schritt('Plan wird zur PDF …');
+  await planSpeichernJetzt(); await ladeLib();
+  const blob = await planAlsPdf(P.plan.id);
+  schritt('Plan wird hochgeladen …');
+  const f = await graph(`/teams/${z.klasse.id}/channels/${z.kanal.id}/filesFolder`, { scopes: T_SCOPES.dateien }), d = f.parentReference.driveId;
+  const plan = await graphOrdner(d, f.id, dateiName(planName));
+  const r = await graphHochladen(`/drives/${d}/items/${plan.id}:/${encodeURIComponent(planPdfName(planName))}`, blob, { scopes: T_SCOPES.dateien });
+  return { datum: Date.now(), stand, webUrl: r?.webUrl || '' };
+}
 // Ordner einer Lernaufgabe im Kanal: Dateien › <Plan> › <Nr. Titel> › Material, Links.html und ein leerer Ordner Handlungsprodukte
 async function laInKanal(z, la, planName, schritt = () => { }) {
   const m = laMaterial(la), dateien = await materialPdfs(m, schritt);
@@ -5920,6 +5980,11 @@ function teamsAufgabeDialog(klasseId, laId) {
             o2 = await laInKanal(z, la, planName, schritt);
             const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[la.id] = o2; zuordnungSetzen(planId, neu);
           }
+          const zp = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z;
+          if (planPdfVeraltet(zp)) {
+            try { zp.planPdf = await planInKanal(z, planName, schritt); zuordnungSetzen(planId, zp); }
+            catch (e) { console.warn('Teams: Plan-PDF nicht hochgeladen', e); toast('Die Plan-PDF konnte nicht hochgeladen werden: ' + (e?.message || e)); }
+          }
           ordner = { webUrl: o2.webUrl, pfad };
         }
         const a = await laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt);
@@ -5975,7 +6040,7 @@ function teamsOrdnerDialog(klasseId) {
   const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) }));
   const bg = modal('Ordner im Kanal anlegen', `
     <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Jede Lernaufgabe bekommt dort einen Ordner mit ihrem Material (Links in einer Datei <i>Links.html</i>) und einem leeren Ordner <i>Handlungsprodukte</i>. Gleichnamige Dateien werden ersetzt, alles andere in den Ordnern bleibt.</p>
-    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${!z.ordner?.[la.id] || ordnerVeraltet(z.ordner[la.id], m) ? ' checked' : ''}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}${ordnerVeraltet(z.ordner[la.id], m) ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>`).join('')}</div>
+    <div class="tm-liste"><label class="opt"><input type="checkbox" value="__plan"${planPdfVeraltet(z) ? ' checked' : ''}><div><b>📄 ${esc(planPdfName(planName))}</b><span>Der Plan als PDF, ganz oben im Ordner ${esc(dateiName(planName))}${z.planPdf ? ` · hochgeladen am ${new Date(z.planPdf.datum).toLocaleDateString('de-DE')}${planPdfVeraltet(z) ? ' · <b>⟳ Plan geändert</b>' : ''}` : ''}</span></div></label>${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${!z.ordner?.[la.id] || ordnerVeraltet(z.ordner[la.id], m) ? ' checked' : ''}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}${ordnerVeraltet(z.ordner[la.id], m) ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>`).join('')}</div>
     <p class="fe-tipp">Die Ordner sind für alle im Kanal sichtbar – auch für die Schülerinnen und Schüler.</p>
     <p class="fe-tipp" id="toSchritt"></p>`,
     [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Anlegen', 'prim', async b => {
@@ -5984,13 +6049,19 @@ function teamsOrdnerDialog(klasseId) {
       let fertig = 0;
       try {
         for (const id of ids) {
+          if (id === '__plan') {
+            knopf.textContent = `Datei ${fertig + 1} von ${ids.length} …`;
+            const o = await planInKanal(z, planName, s => { $('#toSchritt', b).textContent = s; });
+            const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; neu.planPdf = o; zuordnungSetzen(planId, neu);
+            fertig++; continue;
+          }
           const la = P.plan.lernaufgaben.find(l => l.id === id);
           knopf.textContent = `Ordner ${fertig + 1} von ${ids.length} …`; $('#toSchritt', b).textContent = laOrdnerName(la);
           const o = await laInKanal(z, la, planName, s => { $('#toSchritt', b).textContent = `${laOrdnerName(la)}: ${s}`; });
           const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[id] = o; zuordnungSetzen(planId, neu);
           fertig++;
         }
-        toast(`${fertig} Ordner im Kanal ${z.kanal.name} angelegt.`);
+        { const n = fertig - (ids.includes('__plan') ? 1 : 0); toast(n ? `${n} Ordner${ids.includes('__plan') ? ' und die Plan-PDF' : ''} im Kanal ${z.kanal.name} angelegt.` : `Plan-PDF im Kanal ${z.kanal.name} hochgeladen.`); }
         setTimeout(() => teamsPlanDialog(klasseId), 30);
       } catch (e) {
         $('#toSchritt', b).innerHTML = `<span class="si-warn">${fertig ? `${fertig} von ${ids.length} angelegt, dann ` : ''}abgebrochen: ${esc(e?.message || e)}</span>`;
@@ -6024,6 +6095,8 @@ $('#btnM365').onclick = m365Dialog;
   // Direktaufruf: #beispiel oder #laden=<relative Datei> (z. B. für automatische Druckprüfung mit &druck=alle)
   const laden = h.match(/laden=([^&]+)/), planL = h.match(/plan=([^&]+)/), pdfB = h.match(/pdfblatt=([^&]+)/);
   // Unsichtbarer Rahmen für „PDF ohne Druckdialog“
+  const pdfP = h.match(/pdfplan=([^&]+)/);
+  if (pdfP && window.parent !== window) { await planPdfRahmenModus(decodeURIComponent(pdfP[1])); return; }
   if (pdfB && window.parent !== window) { await pdfRahmenModus(decodeURIComponent(pdfB[1]), (h.match(/modus=(\w+)/) || [])[1] || 'material'); return; }
   if (planL) {
     const raw = jsonAusText(await (await fetch(decodeURIComponent(planL[1]))).text());
