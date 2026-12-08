@@ -3804,8 +3804,9 @@ function druckDialog() {
     <label class="opt"><input type="radio" name="dm" value="alle"${nL ? '' : ' disabled'}><div><b>Mit Lösung</b><span>Materialseiten, danach die Lösungsseiten${nL ? ` (${nL})` : ' – keine vorhanden'}.</span></div></label>
     <label class="opt"><input type="radio" name="dm" value="loesung"${nL ? '' : ' disabled'}><div><b>Nur Lösung</b><span>Nur die Lösungsseiten – für die Lehrkraft.</span></div></label>
     <div class="druck-tipp"><b>Im Druckdialog einstellen</b>, sonst verschiebt der Browser die Geometrie:
-      <ul><li>Ziel: <b>Als PDF speichern</b> (oder Drucker)</li><li>Ränder: <b>Keine</b></li><li>Skalierung: <b>100 %</b> / Standard</li><li>Hintergrundgrafiken: <b>an</b></li><li>Kopf- und Fußzeilen des Browsers: <b>aus</b></li></ul></div>`,
-    [['Abbrechen', '', null], ['Druckdialog öffnen', 'prim', bg => { const m = $('input[name=dm]:checked', bg).value; setTimeout(() => drucken(m), 80); }]]);
+      <ul><li>Ziel: <b>Als PDF speichern</b> (oder Drucker)</li><li>Ränder: <b>Keine</b></li><li>Skalierung: <b>100 %</b> / Standard</li><li>Hintergrundgrafiken: <b>an</b></li><li>Kopf- und Fußzeilen des Browsers: <b>aus</b></li></ul></div>
+    <p class="fe-tipp"><b>PDF-Datei erstellen</b> geht ohne Druckdialog und ohne Einstellungen – die Seiten werden dabei zu Bildern (Text nicht markierbar). Für bestes Druckbild: Druckdialog.</p>`,
+    [['Abbrechen', '', null], ['PDF-Datei erstellen', '', async bg => { const knopf = $$('footer .btn', bg).find(b => b.textContent === 'PDF-Datei erstellen'); return (await pdfDateiErstellen($('input[name=dm]:checked', bg).value, knopf)) ? undefined : false; }], ['Druckdialog öffnen', 'prim', bg => { const m = $('input[name=dm]:checked', bg).value; setTimeout(() => drucken(m), 80); }]]);
 }
 function drucken(modus) {
   select(null);
@@ -4989,6 +4990,125 @@ $('#sicherungJetzt').onclick = () => sicherungErstellen();
 $('#sicherungSpaeter').onclick = () => { localStorage.setItem(LS('help-sicherung-spaeter'), String(Date.now() + 3 * 864e5)); sicherungStatus(); };
 
 /* =====================================================================
+   PDF ohne Druckdialog (Bild-PDF)
+   Das Blatt wird in einem unsichtbaren Rahmen geöffnet (#pdfblatt=<id>) – der Schreibtisch und ein
+   gerade offenes Blatt bleiben unberührt. Jede Seite wird mit den Druck-Stilen über SVG/foreignObject
+   auf eine Leinwand gezeichnet (ca. 250 dpi) und als JPEG in eine schlichte PDF-Datei gelegt.
+   Der Text ist im PDF ein Bild (nicht markierbar) – für Schülermaterial in Teams genügt das.
+   ===================================================================== */
+const PDF_DPI = 250;
+let druckCssCache = null;
+// Alle Stile wie beim Drucken: @media-print-Regeln an ihrer Stelle ausgepackt, andere @media-Regeln weggelassen
+function druckCSS() {
+  if (druckCssCache) return druckCssCache;
+  let css = '';
+  for (const sh of document.styleSheets) {
+    let regeln; try { regeln = sh.cssRules; } catch { continue; }
+    for (const r of regeln) {
+      if (r instanceof CSSMediaRule) { if (/\bprint\b/.test(r.media.mediaText)) for (const x of r.cssRules) css += x.cssText + '\n'; }
+      else css += r.cssText + '\n';
+    }
+  }
+  return (druckCssCache = css.replace(/\]\]>/g, ''));
+}
+async function seiteAlsBild(seite) {
+  const wrap = seite.closest('.page-wrap'), pages = $('#pages'), quer = istQuer();
+  const wmm = quer ? 297 : 210, hmm = quer ? 210 : 297, wpx = wmm * MM, hpx = hmm * MM;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}"><foreignObject x="0" y="0" width="${wpx}" height="${hpx}">`
+    + `<div xmlns="http://www.w3.org/1999/xhtml" id="pages" class="${esc(pages.className)}" style="${esc(pages.getAttribute('style') || '')};zoom:1;margin:0;padding:0;background:#fff">`
+    + `<style><![CDATA[${druckCSS()}]]></style><div class="${esc(wrap.className)}">${new XMLSerializer().serializeToString(seite)}</div></div></foreignObject></svg>`;
+  // Als data:-Adresse – mit blob: sperrt Chrome die Leinwand bei foreignObject
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  {
+    const img = new Image(); img.src = url; await img.decode();
+    const f = PDF_DPI / 96, c = document.createElement('canvas'); c.width = Math.round(wpx * f); c.height = Math.round(hpx * f);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    // Schriften im Bild sind beim ersten Zeichnen manchmal noch nicht fertig – kurz warten und neu zeichnen
+    await new Promise(r => setTimeout(r, 120)); g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    let blob;
+    try { blob = await new Promise((ok, fehler) => c.toBlob(b => b ? ok(b) : fehler(new Error('Bild leer')), 'image/jpeg', 0.92)); }
+    catch { throw new Error('Dieser Browser erlaubt das Umwandeln in PDF nicht (Safari). Bitte Chrome oder Edge verwenden – oder über „Druckdialog öffnen“ als PDF speichern.'); }
+    return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, wpt: wmm * 72 / 25.4, hpt: hmm * 72 / 25.4 };
+  }
+}
+// Schlichte PDF 1.4: je Seite ein JPEG-Bild über die ganze Seite
+function pdfAusBildern(seiten, titel) {
+  const enc = new TextEncoder(), teile = [], offs = [];
+  let pos = 0;
+  const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; teile.push(b); pos += b.length; };
+  const obj = (n, kopf, strom) => { offs[n] = pos; add(`${n} 0 obj\n${kopf}\n`); if (strom) { add('stream\n'); add(strom); add('\nendstream\n'); } add('endobj\n'); };
+  const text16 = s => '<FEFF' + [...String(s)].map(c => { let h = ''; for (let i = 0; i < c.length; i++) h += c.charCodeAt(i).toString(16).padStart(4, '0'); return h; }).join('').toUpperCase() + '>';
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  add('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${seiten.length} /Kids [${seiten.map((_, i) => `${4 + 3 * i} 0 R`).join(' ')}] >>`);
+  obj(3, `<< /Title ${text16(titel)} /Producer (HeLP Desk) /CreationDate (D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}) >>`);
+  seiten.forEach((s, i) => {
+    const p = 4 + 3 * i, w = s.wpt.toFixed(2), h = s.hpt.toFixed(2), inhalt = enc.encode(`q ${w} 0 0 ${h} 0 0 cm /Bild Do Q`);
+    obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Bild ${p + 2} 0 R >> >> /Contents ${p + 1} 0 R >>`);
+    obj(p + 1, `<< /Length ${inhalt.length} >>`, inhalt);
+    obj(p + 2, `<< /Type /XObject /Subtype /Image /Width ${s.w} /Height ${s.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${s.jpeg.length} >>`, s.jpeg);
+  });
+  const xref = pos, anzahl = 4 + 3 * seiten.length;
+  add(`xref\n0 ${anzahl}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  add(`trailer\n<< /Size ${anzahl} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(teile, { type: 'application/pdf' });
+}
+// Im unsichtbaren Rahmen: Blatt laden, wie beim Drucken darstellen, PDF an das Hauptfenster zurückgeben
+async function pdfRahmenModus(id, modus) {
+  DB.put = async () => { }; // hier nie etwas zurückschreiben
+  const antwort = d => parent.postMessage({ typ: 'help-pdf', id, ...d }, location.origin === 'null' ? '*' : location.origin);
+  try {
+    const r = await DB.get(id);
+    if (!r?.json) throw new Error('Das Blatt wurde nicht gefunden.');
+    const doc = normDoc(JSON.parse(r.json)); await layoutFlow(doc);
+    S.doc = doc; S.hilfen = false; S.sel = null; S.cur = null;
+    render();
+    await document.fonts.ready;
+    await Promise.all($$('#pages img').map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })));
+    const seiten = $$('#pages .page-wrap').filter(w => modus === 'alle' || w.classList.contains(modus)).map(w => $('.page', w)).filter(Boolean);
+    if (!seiten.length) throw new Error(modus === 'loesung' ? 'Das Blatt hat keine Lösungsseiten.' : 'Das Blatt hat keine Seiten.');
+    const bilder = []; for (const s of seiten) bilder.push(await seiteAlsBild(s));
+    antwort({ ok: true, blob: pdfAusBildern(bilder, [doc.meta.la, doc.meta.titel].filter(Boolean).join(' – ') || 'HeLP-Blatt') });
+  } catch (e) { antwort({ ok: false, fehler: e?.message || String(e) }); }
+}
+// Im Hauptfenster: PDF eines gespeicherten Blatts (modus: material | loesung | alle). Ergebnisse werden je Stand gemerkt.
+const pdfMerker = new Map();
+function blattAlsPdf(id, modus = 'material') {
+  const key = `${id}:${S.lib.find(x => x.id === id)?.geaendert || 0}:${modus}`;
+  if (pdfMerker.has(key)) return pdfMerker.get(key);
+  const p = new Promise((ok, fehler) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = 'position:fixed;left:-30000px;top:0;width:1300px;height:1700px;border:0;opacity:0;pointer-events:none';
+    const an = e => { if (e.source !== f.contentWindow || e.data?.typ !== 'help-pdf') return; e.data.ok ? ende(ok, e.data.blob) : ende(fehler, new Error(e.data.fehler)); };
+    const t = setTimeout(() => ende(fehler, new Error('Die PDF-Erzeugung hat zu lange gedauert.')), 120e3);
+    function ende(fn, x) { clearTimeout(t); removeEventListener('message', an); f.remove(); fn(x); }
+    addEventListener('message', an);
+    f.src = location.pathname + location.search + '#pdfblatt=' + encodeURIComponent(id) + '&modus=' + modus;
+    document.body.appendChild(f);
+  });
+  pdfMerker.set(key, p); p.catch(() => pdfMerker.delete(key));
+  return p;
+}
+// Aus dem Druckdialog: offenes Blatt sichern, PDF erzeugen, herunterladen
+async function pdfDateiErstellen(modus, knopf) {
+  if (!S.doc || !DB.db) return toast('Der Speicher ist in diesem Browser nicht verfügbar – bitte „Druckdialog öffnen“ verwenden.');
+  if (S.editing) stopEdit();
+  const alt = knopf?.textContent; if (knopf) { knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …'; }
+  try {
+    autosave(true); await new Promise(r => setTimeout(r, 250)); await ladeLib();
+    const blob = await blattAlsPdf(S.doc.id, modus);
+    const name = dateiname().replace(/\.helpblatt$/, '') + (modus === 'loesung' ? '_LOESUNG' : modus === 'alle' ? '_mit_Loesung' : '') + '.pdf';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`PDF erstellt: ${name} (${Math.max(1, Math.round(blob.size / 1e3))} KB)`);
+    return true;
+  } catch (e) { toast('PDF konnte nicht erstellt werden: ' + (e?.message || e)); return false; }
+  finally { if (knopf) { knopf.disabled = false; knopf.textContent = alt; } }
+}
+
+/* =====================================================================
    Microsoft 365 / Teams – optional, wird mit dem Schlüssel der Schule aktiviert.
    Ohne Schlüssel bleibt alles wie bisher: keine Anmeldung, keine Abrufe bei Microsoft.
    Der Schlüssel (HELP-T1-…) enthält nur Schulname, Anwendungs-ID und Verzeichnis-ID der
@@ -5366,19 +5486,27 @@ const teamsKanaele = id => graphAlle(`/teams/${id}/channels?$select=id,displayNa
 const dateiName = s => String(s || '').replace(/["*:<>?/\\|#%~&{}]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 100) || 'Ohne Titel';
 const pfadTeil = s => encodeURIComponent(dateiName(s));
 const laOrdnerName = la => `${laNummer(la)} ${la.titel || 'Lernaufgabe'}`;
-// Was sich von einer Lernaufgabe nach Teams bringen lässt: verknüpfte PDFs (als Datei), Links; Blätter nur, wenn eine PDF daran hängt
+// Was sich von einer Lernaufgabe nach Teams bringen lässt: verknüpfte PDFs, Blätter (werden beim Hochladen zur PDF,
+// nur Materialseiten) und Links. fehlt: Blätter, die nicht mehr auf dem Schreibtisch liegen.
 function laMaterial(la) {
-  const pdfs = [], links = [], fehlt = [], namen = new Set();
+  const pdfs = [], blaetter = [], links = [], fehlt = [], namen = new Set();
+  const name = t => { const b = dateiName(t || 'Material'); let n = b, i = 2; while (namen.has(n.toLowerCase())) n = `${b} (${i++})`; namen.add(n.toLowerCase()); return n + '.pdf'; };
   la.ressourcen.forEach(r => {
-    const pdf = r.pdf && S.pdfs.find(x => x.id === r.pdf && x.daten instanceof Blob);
-    if (pdf) {
-      let n = dateiName(r.titel || pdf.meta.titel || 'Material'), i = 2; while (namen.has(n.toLowerCase())) n = `${dateiName(r.titel || pdf.meta.titel || 'Material')} (${i++})`;
-      namen.add(n.toLowerCase()); pdfs.push({ name: n + '.pdf', blob: pdf.daten });
-    } else if (r.link) links.push({ titel: r.titel || r.typ, link: r.link });
-    else if (r.blatt) fehlt.push(r.titel || S.lib.find(x => x.id === r.blatt)?.meta.titel || r.typ);
+    const pdf = r.pdf && S.pdfs.find(x => x.id === r.pdf && x.daten instanceof Blob), blatt = r.blatt && S.lib.find(x => x.id === r.blatt);
+    if (pdf) pdfs.push({ name: name(r.titel || pdf.meta.titel), blob: pdf.daten });
+    else if (blatt) blaetter.push({ name: name(r.titel || blatt.meta.titel), id: blatt.id });
+    else if (r.link) links.push({ titel: r.titel || r.typ, link: r.link });
+    else if (r.blatt) fehlt.push(r.titel || r.typ);
   });
-  return { pdfs, links, fehlt };
+  return { pdfs, blaetter, links, fehlt, dateien: pdfs.length + blaetter.length };
 }
+// Alle Dateien einer Lernaufgabe als PDF – Blätter werden dafür umgewandelt
+async function materialPdfs(m, schritt = () => { }) {
+  const l = [...m.pdfs];
+  for (const b of m.blaetter) { schritt(`Blatt „${b.name.replace(/\.pdf$/, '')}“ wird zur PDF …`); l.push({ name: b.name, blob: await blattAlsPdf(b.id, 'material') }); }
+  return l;
+}
+const materialText = m => [m.pdfs.length && `${m.pdfs.length} PDF`, m.blaetter.length && `${m.blaetter.length} ${m.blaetter.length > 1 ? 'Blätter' : 'Blatt'}`, m.links.length && `${m.links.length} Link${m.links.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
 // Text der Teams-Aufgabe aus der Lernaufgabe (wie in der Plan-Tabelle, ohne Bearbeitungs-Markierungen)
 function laAnleitungHTML(la) {
   const ohne = h => String(h || '').replace(/\sdata-[\w-]+="[^"]*"/g, '');
@@ -5392,20 +5520,23 @@ function laAnleitungHTML(la) {
   return h;
 }
 // Materialien einer Lernaufgabe in den Kanal: Dateien › <Plan> › <Nr. Titel> › …
-async function laInKanal(z, la, planName) {
+async function laInKanal(z, la, planName, schritt = () => { }) {
+  const m = laMaterial(la), dateien = await materialPdfs(m, schritt);
+  schritt('wird hochgeladen …');
   const f = await graph(`/teams/${z.klasse.id}/channels/${z.kanal.id}/filesFolder`, { scopes: T_SCOPES.dateien });
   const basis = `/drives/${f.parentReference.driveId}/items/${f.id}:/${pfadTeil(planName)}/${pfadTeil(laOrdnerName(la))}`;
-  const m = laMaterial(la);
-  for (const p of m.pdfs) await graphHochladen(`${basis}/${encodeURIComponent(p.name)}`, p.blob, { scopes: T_SCOPES.dateien });
+  for (const p of dateien) await graphHochladen(`${basis}/${encodeURIComponent(p.name)}`, p.blob, { scopes: T_SCOPES.dateien });
   if (m.links.length) {
     const html = `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Links</title><body style="font-family:sans-serif"><h1>${esc(laOrdnerName(la))}</h1><ul>${m.links.map(l => `<li><a href="${esc(l.link)}">${esc(l.titel)}</a></li>`).join('')}</ul></body></html>`;
     await graphHochladen(`${basis}/Links.html`, new Blob([html], { type: 'text/html' }), { scopes: T_SCOPES.dateien });
   }
-  return { datum: Date.now(), dateien: m.pdfs.length + (m.links.length ? 1 : 0) };
+  return { datum: Date.now(), dateien: dateien.length + (m.links.length ? 1 : 0) };
 }
 // Lernaufgabe als Teams-Aufgabe: anlegen (Entwurf), Materialien anhängen, auf Wunsch veröffentlichen
 async function laAlsAufgabe(z, la, { titel, faellig, material, sofort }, schritt = () => { }) {
   const sc = { scopes: T_SCOPES.aufgaben }, k = `/education/classes/${z.klasse.id}/assignments`;
+  // Blätter vorher umwandeln – schlägt das fehl, entsteht keine halbe Aufgabe in Teams
+  const m = laMaterial(la), dateien = material ? await materialPdfs(m, schritt) : [];
   schritt('Aufgabe wird angelegt …');
   const a = await graph(k, { ...sc, json: {
     displayName: titel.slice(0, 250), dueDateTime: faellig.toISOString(), allowStudentsToAddResourcesToSubmission: true,
@@ -5413,12 +5544,11 @@ async function laAlsAufgabe(z, la, { titel, faellig, material, sofort }, schritt
     assignTo: { '@odata.type': '#microsoft.graph.educationAssignmentClassRecipient' },
   } });
   if (material) {
-    const m = laMaterial(la);
-    if (m.pdfs.length) {
+    if (dateien.length) {
       schritt('Materialien werden angehängt …');
       const r = await graph(`${k}/${a.id}/setUpResourcesFolder`, { ...sc, json: {} });
       const ordner = r.resourcesFolderUrl.replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/, '');
-      for (const p of m.pdfs) {
+      for (const p of dateien) {
         const item = await graphHochladen(`${ordner}:/${encodeURIComponent(p.name)}`, p.blob, { scopes: [...T_SCOPES.aufgaben, ...T_SCOPES.dateien] });
         await graph(`${k}/${a.id}/resources`, { ...sc, json: { distributeForStudentWork: false, resource: { '@odata.type': '#microsoft.graph.educationFileResource', displayName: p.name, fileUrl: `https://graph.microsoft.com/v1.0/drives/${item.parentReference.driveId}/items/${item.id}` } } });
       }
@@ -5453,12 +5583,12 @@ function teamsPlanDialog(klasseId) {
   const z = zs.find(x => x.klasse.id === klasseId) || zs[0], las = P.plan.lernaufgaben;
   const zeilen = las.map(la => {
     const m = laMaterial(la), a = z.aufgaben?.[la.id], o = z.ordner?.[la.id];
-    const mat = [m.pdfs.length && `${m.pdfs.length} PDF`, m.links.length && `${m.links.length} Link${m.links.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || '<span style="color:var(--ui-muted)">–</span>';
-    const warn = m.fehlt.length ? ` <span class="si-warn" title="Ohne PDF – in die Teams-Aufgabe kommt nur der Name:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt ohne PDF</span>` : '';
+    const mat = esc(materialText(m)) || '<span style="color:var(--ui-muted)">–</span>';
+    const warn = m.fehlt.length ? ` <span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>` : '';
     const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && `<span title="Materialien im Kanal">📁 ${kurzDatum(o.datum)}</span>`].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
     return `<tr><td><b>${laNummer(la)}</b> ${esc(la.titel || 'Ohne Titel')}</td><td>${mat}${warn}</td><td>${st}</td><td>${z.kurs ? `<button class="btn klein" data-auf="${la.id}">${a ? 'Erneut …' : 'Als Aufgabe …'}</button>` : ''}</td></tr>`;
   }).join('');
-  const mitMaterial = las.filter(la => { const m = laMaterial(la); return m.pdfs.length || m.links.length; }).length;
+  const mitMaterial = las.filter(la => { const m = laMaterial(la); return m.dateien || m.links.length; }).length;
   const bg = modal('Lernaufgaben in Teams', `
     <div class="tm-kopf">
       <label>Kurs <select id="tmKurs">${zs.map(x => `<option value="${esc(x.klasse.id)}"${x === z ? ' selected' : ''}>${esc(x.klasse.name)}</option>`).join('')}</select></label>
@@ -5467,7 +5597,7 @@ function teamsPlanDialog(klasseId) {
     </div>
     ${z.kurs ? '' : '<div class="m365-hinweis">Dieses Team ist kein Kursteam. Teams-Aufgaben gibt es nur in Kursteams – hier lassen sich die Materialien im Kanal ablegen.</div>'}
     ${las.length ? `<table class="tm-tab"><thead><tr><th>Lernaufgabe</th><th>Material</th><th>In Teams</th><th></th></tr></thead><tbody>${zeilen}</tbody></table>` : '<p>Der Plan hat noch keine Lernaufgaben.</p>'}
-    <p class="fe-tipp">Material sind die PDFs und Links, die in der Spalte Ressourcen an einer Lernaufgabe hängen. Ein Arbeitsblatt kommt als PDF mit: Blatt als PDF speichern und die PDF an die Ressource hängen.</p>`,
+    <p class="fe-tipp">Material sind die PDFs und Links, die in der Spalte Ressourcen an einer Lernaufgabe hängen. Verknüpfte Arbeitsblätter werden dabei automatisch zur PDF (nur die Materialseiten, ohne Lösung).</p>`,
     [['Schließen', '', null], [`Materialien in den Kanal kopieren …`, 'prim', () => { setTimeout(() => teamsOrdnerDialog(z.klasse.id), 30); }]]);
   bg.querySelector('.modal').classList.add('breit');
   const kopieren = $$('footer .btn', bg).at(-1);
@@ -5515,13 +5645,13 @@ function teamsAufgabeDialog(klasseId, laId) {
   if (!z || !la) return;
   const m = laMaterial(la), alt = z.aufgaben?.[la.id], in7 = new Date(Date.now() + 7 * 864e5);
   const datum = `${in7.getFullYear()}-${String(in7.getMonth() + 1).padStart(2, '0')}-${String(in7.getDate()).padStart(2, '0')}`;
-  const matText = [m.pdfs.length && `${m.pdfs.length} PDF${m.pdfs.length > 1 ? 's' : ''}`, m.links.length && `${m.links.length} Link${m.links.length > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+  const matText = materialText(m) + (m.blaetter.length ? ' – Blätter werden als PDF angehängt (ohne Lösung)' : '');
   const bg = modal('Lernaufgabe als Teams-Aufgabe', `
     ${alt ? `<div class="m365-hinweis">Diese Lernaufgabe wurde am ${new Date(alt.datum).toLocaleDateString('de-DE')} schon als Aufgabe angelegt (${esc(alt.status)}). Es entsteht eine weitere Aufgabe.</div>` : ''}
     <p style="margin-top:0">Kurs <b>${esc(z.klasse.name)}</b></p>
     <label class="m365-feld"><span>Titel der Aufgabe</span><input id="taTitel" maxlength="250" value="${esc(`${laNummer(la)} ${la.titel || ''}`.trim())}"></label>
     <div style="display:flex;gap:10px"><label class="m365-feld" style="flex:1"><span>Fällig am</span><input type="date" id="taDatum" value="${datum}"></label><label class="m365-feld" style="width:120px"><span>Uhrzeit</span><input type="time" id="taZeit" value="23:59"></label></div>
-    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taMaterial"${matText ? ' checked' : ' disabled'}><div><b>Materialien anhängen</b><span>${matText || 'An dieser Lernaufgabe hängen keine PDFs oder Links.'}${m.fehlt.length ? ` · ⚠ ohne PDF: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
+    <label class="opt" style="cursor:pointer"><input type="checkbox" id="taMaterial"${matText ? ' checked' : ' disabled'}><div><b>Materialien anhängen</b><span>${esc(matText) || 'An dieser Lernaufgabe hängen keine PDFs, Blätter oder Links.'}${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
     <details><summary style="cursor:pointer;font-weight:600">Vorschau des Aufgabentexts</summary><div class="ta-vorschau">${laAnleitungHTML(la)}</div></details>
@@ -5551,10 +5681,10 @@ function teamsOrdnerDialog(klasseId) {
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId);
   if (!z?.kanal) return;
   const planName = P.plan.plan.planname || 'HeLP-Plan';
-  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) })).filter(x => x.m.pdfs.length || x.m.links.length);
+  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) })).filter(x => x.m.dateien || x.m.links.length);
   const bg = modal('Materialien in den Kanal kopieren', `
     <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Für jede Lernaufgabe entsteht ein eigener Ordner; Links landen dort in einer Datei <i>Links.html</i>. Gleichnamige Dateien werden ersetzt.</p>
-    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${z.ordner?.[la.id] ? '' : ' checked'}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${[m.pdfs.length && `${m.pdfs.length} PDF`, m.links.length && `${m.links.length} Link${m.links.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}${z.ordner?.[la.id] ? ` · schon kopiert am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}` : ''}</span></div></label>`).join('')}</div>
+    <div class="tm-liste">${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${z.ordner?.[la.id] ? '' : ' checked'}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m))}${z.ordner?.[la.id] ? ` · schon kopiert am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}` : ''}</span></div></label>`).join('')}</div>
     <p class="fe-tipp">Die Ordner sind für alle im Kanal sichtbar – auch für die Schülerinnen und Schüler.</p>
     <p class="fe-tipp" id="toSchritt"></p>`,
     [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Kopieren', 'prim', async b => {
@@ -5565,7 +5695,7 @@ function teamsOrdnerDialog(klasseId) {
         for (const id of ids) {
           const la = P.plan.lernaufgaben.find(l => l.id === id);
           knopf.textContent = `Kopiert ${fertig + 1} von ${ids.length} …`; $('#toSchritt', b).textContent = laOrdnerName(la);
-          const o = await laInKanal(z, la, planName);
+          const o = await laInKanal(z, la, planName, s => { $('#toSchritt', b).textContent = `${laOrdnerName(la)}: ${s}`; });
           const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[id] = o; zuordnungSetzen(planId, neu);
           fertig++;
         }
@@ -5601,7 +5731,9 @@ $('#btnM365').onclick = m365Dialog;
   await ladeLib();
   const h = location.hash;
   // Direktaufruf: #beispiel oder #laden=<relative Datei> (z. B. für automatische Druckprüfung mit &druck=alle)
-  const laden = h.match(/laden=([^&]+)/), planL = h.match(/plan=([^&]+)/);
+  const laden = h.match(/laden=([^&]+)/), planL = h.match(/plan=([^&]+)/), pdfB = h.match(/pdfblatt=([^&]+)/);
+  // Unsichtbarer Rahmen für „PDF ohne Druckdialog“
+  if (pdfB && window.parent !== window) { await pdfRahmenModus(decodeURIComponent(pdfB[1]), (h.match(/modus=(\w+)/) || [])[1] || 'material'); return; }
   if (planL) {
     const raw = jsonAusText(await (await fetch(decodeURIComponent(planL[1]))).text());
     planOeffnenDoc(normPlan(raw), undefined);

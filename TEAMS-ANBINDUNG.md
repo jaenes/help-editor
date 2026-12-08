@@ -70,7 +70,7 @@ Der Schlüssel ist **kein Passwort**: Er sagt HeLP Desk nur, bei welcher Schule 
 - **☁ Teams** (im geöffneten Plan): den Plan einem Kursteam und einem Kanal zuordnen (auch mehreren, z. B. Parallelklassen). Dann je Lernaufgabe:
   - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe, Fälligkeit und den angehängten PDFs und Links; als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort.
   - **Materialien in den Kanal kopieren** – im Kanal unter *Dateien › Planname › Nr. Titel* je Lernaufgabe ein Ordner mit den PDFs (Links in `Links.html`).
-- Material sind die PDFs und Links, die im Plan in der Spalte *Ressourcen* an einer Lernaufgabe hängen. Arbeitsblätter aus HeLP Desk kommen mit, wenn sie als PDF an der Ressource hängen.
+- Material sind die PDFs, Arbeitsblätter und Links, die im Plan in der Spalte *Ressourcen* an einer Lernaufgabe hängen. Arbeitsblätter aus HeLP Desk werden dabei automatisch zur PDF (nur Materialseiten, ohne Lösung; als Bild-PDF). Das klappt in Chrome und Edge – also auch in der Teams-App –, nicht in Safari.
 
 ## Optional – nur Lehrkräfte zulassen
 
