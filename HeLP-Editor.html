@@ -811,6 +811,7 @@ html.beta .beta-banner{display:flex}
 .kal-gitter button.we{color:var(--ui-muted)}
 .kal-gitter button.wahl{background:var(--ui-pink);color:#fff;font-weight:700}
 .kal-gitter button:disabled{opacity:.28;cursor:default}
+.ta-optionen{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:4px 0 6px}
 .ta-schnell{display:flex;flex-direction:column;gap:8px;min-width:190px;flex:1}
 .ta-schnell .ta-gewaehlt{font-size:15px;font-weight:700;line-height:1.3}
 .ta-schnell .btn{align-self:flex-start;min-width:150px;justify-content:flex-start}
@@ -5865,9 +5866,17 @@ async function laInKanal(z, la, planName, schritt = () => { }) {
 }
 // Lernaufgabe als Teams-Aufgabe – ohne Anhänge: Material und Handlungsprodukte liegen im Ordner der Lernaufgabe im Kanal,
 // der Aufgabentext verweist darauf. ordner: { webUrl, pfad } oder null
-async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt = () => { }) {
+// KI-Richtlinien wie in Teams – die Schnittstelle (Graph) kennt sie nicht, darum stehen sie im Aufgabentext
+const KI_RICHTLINIEN = {
+  voll: ['Vollständige KI-Nutzung zulässig', 'Du darfst KI-Werkzeuge nutzen. Gib an, wofür du sie genutzt hast.'],
+  ueberarbeiten: ['KI-Verwendung nur für die Bearbeitung', 'KI darfst du nur nutzen, um deine eigene Arbeit zu überarbeiten (z. B. Rechtschreibung, Formulierungen).'],
+  ideen: ['KI-Nutzung nur für Lernen und Brainstorming', 'KI darfst du nur zum Lernen und zum Sammeln von Ideen nutzen – ausarbeiten musst du selbst.'],
+  keine: ['Keine KI-Verwendung zulässig', 'Bearbeite die Aufgabe vollständig ohne KI-Werkzeuge.'],
+};
+async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner, punkte = 0, ki = '' }, schritt = () => { }) {
   const sc = { scopes: T_SCOPES.aufgaben }, k = `/education/classes/${z.klasse.id}/assignments`;
   let h = laAnleitungHTML(la);
+  if (KI_RICHTLINIEN[ki]) h += `<p><b>KI-Richtlinie: ${esc(KI_RICHTLINIEN[ki][0])}.</b> ${esc(KI_RICHTLINIEN[ki][1])}</p>`;
   if (ordner) h += `<p><b>Material und Abgabe:</b> ${ordner.webUrl ? `<a href="${esc(ordner.webUrl)}">${esc(ordner.pfad)}</a>` : esc(ordner.pfad)} – deine Ergebnisse legst du im Ordner <i>Handlungsprodukte</i> ab.</p>`;
   schritt('Aufgabe wird angelegt …');
   const daten = {
@@ -5875,6 +5884,7 @@ async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt =
     instructions: { contentType: 'html', content: h },
     assignTo: { '@odata.type': '#microsoft.graph.educationAssignmentClassRecipient' },
   };
+  if (punkte > 0) daten.grading = { '@odata.type': '#microsoft.graph.educationAssignmentPointsGradeType', maxPoints: punkte };
   // Ankündigung im zugeordneten Kanal (ohne Angabe nimmt Teams „Allgemein“); Kursteam-ID = Klassen-ID
   if (z.kanal) daten.notificationChannelUrl = `https://graph.microsoft.com/v1.0/teams/${z.klasse.id}/channels/${z.kanal.id}`;
   let a;
@@ -5975,7 +5985,9 @@ async function teamsZuordnenDialog() {
     await kanalLaden();
   } catch (e) { $('#tzKurs', bg).innerHTML = ''; info('Kurse konnten nicht geladen werden: ' + (e?.message || e)); }
 }
+const TA_LS = LS('help-teams-aufgabe');
 function teamsAufgabeDialog(klasseId, laId) {
+  let taWahl = {}; try { taWahl = JSON.parse(localStorage.getItem(TA_LS) || '{}') || {}; } catch { }
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId), la = P.plan.lernaufgaben.find(l => l.id === laId);
   if (!z || !la) return;
   const m = laMaterial(la), alt = z.aufgaben?.[la.id], in7 = new Date(Date.now() + 7 * 864e5);
@@ -5991,6 +6003,11 @@ function teamsAufgabeDialog(klasseId, laId) {
         <button type="button" class="btn klein" data-tage="1">Morgen</button><button type="button" class="btn klein" data-tage="7">In einer Woche</button><button type="button" class="btn klein" data-tage="14">In zwei Wochen</button><button type="button" class="btn klein" data-tage="fr">Nächster Freitag</button>
         <label style="font-size:13px;font-weight:600;margin-top:6px">Uhrzeit<br><input type="time" id="taZeit" value="23:59"></label></div></div>
     <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
+    <div class="ta-optionen">
+      <label class="m365-feld"><span>☆ Bewertung</span><select id="taPunkte"><option value="0">Keine Punkte</option><option value="100"${taWahl.punkte === 100 ? ' selected' : ''}>100 Punkte</option></select></label>
+      <label class="m365-feld"><span>✦ KI-Richtlinie für Lernende</span><select id="taKI"><option value="">Keine Auswahl</option>${Object.entries(KI_RICHTLINIEN).map(([k, [t]]) => `<option value="${k}"${taWahl.ki === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+    </div>
+    <p class="fe-tipp" style="margin-top:-4px">Die KI-Richtlinie kann HeLP Desk in Teams nicht direkt setzen – sie steht deshalb im Aufgabentext. Soll sie auch in Teams als Einstellung erscheinen: als Entwurf anlegen und dort unter „KI-Richtlinien für Lernende festlegen“ wählen.</p>
     <label class="opt"><input type="radio" name="taArt" value="entwurf" checked><div><b>Als Entwurf anlegen</b><span>Die Aufgabe erscheint in Teams unter Aufgaben › Entwürfe. Dort kannst du sie prüfen, Punkte oder Bewertungsraster ergänzen und veröffentlichen.</span></div></label>
     <label class="opt"><input type="radio" name="taArt" value="sofort"><div><b>Sofort veröffentlichen</b><span>Die Schülerinnen und Schüler sehen die Aufgabe gleich.</span></div></label>
     <details><summary style="cursor:pointer;font-weight:600">Vorschau des Aufgabentexts</summary><div class="ta-vorschau">${laAnleitungHTML(la)}</div></details>
@@ -6019,7 +6036,9 @@ function teamsAufgabeDialog(klasseId, laId) {
           }
           ordner = { webUrl: o2.webUrl, pfad };
         }
-        const a = await laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt);
+        const punkte = +$('#taPunkte', b).value, ki = $('#taKI', b).value;
+        localStorage.setItem(TA_LS, JSON.stringify({ punkte, ki }));
+        const a = await laAlsAufgabe(z, la, { titel, faellig, sofort, ordner, punkte, ki }, schritt);
         const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z;
         (neu.aufgaben ||= {})[la.id] = a; zuordnungSetzen(planId, neu);
         toast(sofort ? `„${titel}“ ist in ${z.klasse.name} veröffentlicht.` : `„${titel}“ liegt als Entwurf in ${z.klasse.name}.`);
