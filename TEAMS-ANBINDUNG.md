@@ -42,7 +42,7 @@ In der neuen App: **Authentifizierung** → bei *Single-Page-Anwendung* **URI hi
 | `EduRoster.ReadBasic` | Liste der Kursteams, in denen die Lehrkraft unterrichtet |
 | `Team.ReadBasic.All` | Liste der eigenen Teams |
 | `Channel.ReadBasic.All` | Kanäle eines Teams |
-| `Files.ReadWrite.All` | Ordner im Kanal anlegen, PDFs hochladen |
+| `Files.ReadWrite.All` | Ordner im Kanal anlegen, PDFs hochladen; außerdem Ersatzweg für die Sicherung (Ordner `Apps/HeLP Desk` im OneDrive), falls der Mandant den App-Ordner nicht zulässt |
 | `EduAssignments.ReadWrite` | Lernaufgaben als Teams-Aufgabe anlegen und veröffentlichen (Stufe 2) |
 
 `openid`, `profile` und `offline_access` ergänzt Microsoft beim Anmelden selbst; falls sie in der Liste auftauchen, dürfen sie mit rein.

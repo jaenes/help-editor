@@ -764,6 +764,9 @@ html.beta .beta-banner{display:flex}
 .m365-aus code{flex:1;min-width:0}
 .m365-status{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px}
 .m365-status>span{color:var(--ui-muted)}
+.si-zeilen>.od-unter{display:flex;flex-wrap:wrap;margin:-4px 0 0 180px;gap:6px;align-items:center}
+.od-auto{font-size:12px;color:var(--ui-muted);cursor:pointer}
+@media (max-width:600px){.si-zeilen>.od-unter{margin-left:0}}
 .m365-hinweis{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:12px}
 .opt span{color:var(--ui-muted);font-size:12px}
 .druck-tipp{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px}
@@ -4858,17 +4861,31 @@ const blobZuDataUrl = b => new Promise((ok, f) => { const r = new FileReader(); 
 async function dataUrlZuBlob(u) { const [kopf, daten] = u.split(','), typ = (kopf.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream'; const bin = atob(daten), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: typ }); }
 const zaehle = l => ({ blaetter: l.filter(r => !r.typ).length, plaene: l.filter(r => r.typ === 'plan').length, pdfs: l.filter(r => r.typ === 'pdf').length });
 const zaehlText = z => [`${z.blaetter} ${z.blaetter === 1 ? 'Blatt' : 'Blätter'}`, `${z.plaene} ${z.plaene === 1 ? 'Plan' : 'Pläne'}`, `${z.pdfs} ${z.pdfs === 1 ? 'PDF' : 'PDFs'}`].join(', ');
-async function sicherungErstellen() {
-  if (!DB.db) { toast('Der Speicher ist in diesem Browser nicht verfügbar.'); return false; }
-  if (S.editing) stopEdit();
-  if (S.doc) autosave(true);
-  if (P.plan) planSpeichern(true);
-  await new Promise(r => setTimeout(r, 150));
+// Fingerabdruck des Schreibtischs: ändert sich, sobald ein Blatt, Plan, PDF oder Stapel geändert wird
+function sicherungFingerabdruck(alle) {
+  const s = alle.map(r => r.id + ':' + (r.geaendert || 0)).sort().join('|') + '#' + SICHERUNG_LS.map(k => localStorage.getItem(LS(k)) || '').join('#');
+  let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return alle.length + '-' + h.toString(36);
+}
+// Inhalt der Sicherung (.helpdesk). still: im Hintergrund – laufende Bearbeitung nicht unterbrechen
+async function sicherungDaten({ still = false } = {}) {
+  if (!DB.db) return null;
+  if (!still) {
+    if (S.editing) stopEdit();
+    if (S.doc) autosave(true);
+    if (P.plan) planSpeichern(true);
+    await new Promise(r => setTimeout(r, 150));
+  }
   const alle = await DB.all(), eintraege = [];
   for (const r of alle) { const e = { ...r }; if (r.typ === 'pdf' && r.daten instanceof Blob) e.daten = await blobZuDataUrl(r.daten); eintraege.push(e); }
   const einstellungen = {};
   SICHERUNG_LS.forEach(k => { const v = localStorage.getItem(LS(k)); if (v != null) einstellungen[k] = v; });
   const daten = JSON.stringify({ format: SICHERUNG_FORMAT, version: 1, erstellt: new Date().toISOString(), kanal: KANAL, app: APP_VERSION, eintraege, einstellungen });
+  return { daten, alle, fp: sicherungFingerabdruck(alle) };
+}
+async function sicherungErstellen() {
+  if (!DB.db) { toast('Der Speicher ist in diesem Browser nicht verfügbar.'); return false; }
+  const { daten, alle } = await sicherungDaten();
   const ok = await dateiAusgeben(daten, `HeLP-Desk-Sicherung_${new Date().toISOString().slice(0, 10)}.helpdesk`, 'HeLP-Desk-Sicherung', '.helpdesk');
   if (ok === false) return false;
   localStorage.setItem(LS('help-letzte-sicherung'), String(Date.now()));
@@ -4923,8 +4940,10 @@ async function sicherungDialog() {
       <div><span>Letzte Sicherung</span><b class="${letzte && tageSeit(letzte) < SICHERUNG_TAGE ? 'si-ok' : 'si-warn'}">${letzte ? `${datumLang(letzte)} (${tageSeit(letzte) === 0 ? 'heute' : tageSeit(letzte) === 1 ? 'gestern' : `vor ${tageSeit(letzte)} Tagen`})` : 'noch nie'}</b></div>
       <div><span>Speicher im Browser</span><b class="${dauerhaft ? 'si-ok' : 'si-warn'}">${dauerhaft ? '✔ dauerhaft – der Browser löscht nichts von selbst' : dauerhaft === null ? 'unbekannt' : 'nicht zugesichert'}</b>${dauerhaft ? '' : ' <button class="btn klein" id="siDauer">Dauerhaft anfordern</button>'}</div>
     </div>
-    <p class="fe-tipp">Blätter, Pläne und PDFs liegen <b>nur in diesem Browser</b>. „Browserdaten löschen“, ein neuer Rechner oder eine Deinstallation mit Datenlöschung lassen sie verschwinden. Eine Sicherungsdatei (<code>.helpdesk</code>) enthält alles – leg sie in <b>OneDrive oder Teams</b> ab. Damit holst du auch alles auf einen anderen Rechner.</p>`,
+    ${M.cfg ? odZeileHTML() : ''}
+    <p class="fe-tipp">Blätter, Pläne und PDFs liegen <b>nur in diesem Browser</b>. „Browserdaten löschen“, ein neuer Rechner oder eine Deinstallation mit Datenlöschung lassen sie verschwinden. ${M.konto ? 'Die <b>OneDrive-Sicherung</b> läuft automatisch, sobald sich etwas ändert (höchstens stündlich). Damit holst du auch alles auf einen anderen Rechner.' : 'Eine Sicherungsdatei (<code>.helpdesk</code>) enthält alles – leg sie in <b>OneDrive oder Teams</b> ab. Damit holst du auch alles auf einen anderen Rechner.'}</p>`,
     [['Schließen', '', null], ['Sicherung wiederherstellen …', '', () => { sicherungOeffnen(); }], ['Jetzt sichern', 'prim', async () => { await sicherungErstellen(); }]]);
+  odZeileVerdrahten(bg);
   $('#siDauer', bg)?.addEventListener('click', async e => { const ok = await speicherDauerhaft(true); e.target.replaceWith(Object.assign(document.createElement('span'), { textContent: ok ? ' ✔ zugesichert' : ' – vom Browser abgelehnt. Als App installieren hilft meist.' })); });
 }
 function sicherungOeffnen() {
@@ -4944,7 +4963,7 @@ function sicherungStatus() {
     $('#sicherungText').innerHTML = letzte ? `Deine letzte Sicherung ist <b>${tageSeit(letzte)} Tage</b> her.` : 'Du hast deinen Schreibtisch <b>noch nie gesichert</b>.';
   }
   const sl = $('#schSicherung');
-  if (sl) { sl.innerHTML = `💾 ${letzte ? `Gesichert: ${tageSeit(letzte) === 0 ? 'heute' : tageSeit(letzte) === 1 ? 'gestern' : `vor ${tageSeit(letzte)} Tagen`}` : 'Noch nie gesichert'}`; sl.classList.toggle('warn', !letzte || tageSeit(letzte) >= SICHERUNG_TAGE); }
+  if (sl) { sl.innerHTML = `${M.konto && odStand().zuletzt ? '☁' : '💾'} ${letzte ? `Gesichert: ${tageSeit(letzte) === 0 ? 'heute' : tageSeit(letzte) === 1 ? 'gestern' : `vor ${tageSeit(letzte)} Tagen`}` : 'Noch nie gesichert'}`; sl.classList.toggle('warn', !letzte || tageSeit(letzte) >= SICHERUNG_TAGE); }
 }
 $('#btnSicherung').onclick = sicherungDialog;
 // Kaffeeflecken: nach 45 Minuten der erste, nach 2 Stunden der zweite (#kaffee zeigt sie sofort)
@@ -5036,18 +5055,22 @@ async function m365Abmelden() {
   if (pca) { await pca.clearCache({ account: M.konto || undefined }).catch(e => console.warn(e)); pca.setActiveAccount(null); }
   M.konto = null; m365Knopf();
 }
-async function m365Token(scopes = M365_SCOPES) {
+// still: nur ohne Rückfrage (für Arbeiten im Hintergrund) – braucht Microsoft eine neue Anmeldung, gibt es einen Fehler statt eines Popups
+async function m365Token(scopes = M365_SCOPES, still = false) {
   const pca = await m365Pca(), account = pca.getActiveAccount();
-  if (!account) throw new Error('Bitte zuerst bei Microsoft 365 anmelden.');
+  if (!account) throw Object.assign(new Error('Bitte zuerst bei Microsoft 365 anmelden.'), { interaktion: true });
   try { return (await pca.acquireTokenSilent({ scopes, account })).accessToken; }
   catch (e) {
-    if (e instanceof msal.InteractionRequiredAuthError) return (await pca.acquireTokenPopup({ scopes, account })).accessToken;
+    if (e instanceof msal.InteractionRequiredAuthError) {
+      if (still) throw Object.assign(new Error('Microsoft möchte, dass du dich kurz neu anmeldest.'), { interaktion: true });
+      return (await pca.acquireTokenPopup({ scopes, account })).accessToken;
+    }
     throw e;
   }
 }
 // Microsoft Graph im Namen der angemeldeten Lehrkraft
 async function graph(pfad, opt = {}) {
-  const token = await m365Token(opt.scopes);
+  const token = await m365Token(opt.scopes, opt.still);
   const r = await fetch(/^https:/.test(pfad) ? pfad : 'https://graph.microsoft.com/v1.0' + pfad, {
     method: opt.method || (opt.json ? 'POST' : 'GET'),
     headers: { Authorization: 'Bearer ' + token, ...(opt.json ? { 'Content-Type': 'application/json' } : {}), ...opt.headers },
@@ -5055,9 +5078,152 @@ async function graph(pfad, opt = {}) {
   });
   if (!r.ok) {
     let msg = r.statusText; try { msg = (await r.json()).error?.message || msg; } catch { }
-    throw new Error(`Microsoft Graph (${r.status}): ${msg}`);
+    throw Object.assign(new Error(`Microsoft Graph (${r.status}): ${msg}`), { status: r.status });
   }
   return r.status === 204 ? null : (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
+}
+
+/* ---------------------------------------------------------------- OneDrive-Sicherung
+   Die Sicherung (.helpdesk, dasselbe Format wie die Sicherungsdatei) landet im OneDrive der Lehrkraft:
+   im App-Ordner (Apps/HeLP Desk, Recht Files.ReadWrite.AppFolder – die App sieht nur diesen Ordner).
+   Lässt der Mandant den App-Ordner nicht zu, im Ordner Apps/HeLP Desk über Files.ReadWrite.All.
+   Automatisch: sobald sich etwas geändert hat, höchstens einmal pro Stunde. Die letzten 14 bleiben. */
+const OD_ORDNER = BETA ? 'Sicherungen-Beta' : 'Sicherungen', OD_BEHALTEN = 14, OD_ABSTAND = 60 * 6e4;
+const OD_LS = LS('help-onedrive');
+const OD_WEGE = {
+  approot: { basis: '/me/drive/special/approot', scopes: ['Files.ReadWrite.AppFolder'] },
+  apps: { basis: '/me/drive/root:/Apps/HeLP Desk', scopes: ['Files.ReadWrite.All'] },
+};
+let odLaeuft = null;
+function odStand() { try { return JSON.parse(localStorage.getItem(OD_LS) || '{}') || {}; } catch { return {}; } }
+const odStandSetzen = o => localStorage.setItem(OD_LS, JSON.stringify({ ...odStand(), ...o }));
+// Pfad unterhalb des Ordners der App, z. B. „Sicherungen/xy.helpdesk“ → /me/drive/special/approot:/Sicherungen/xy.helpdesk
+function odPfad(weg, rel) {
+  const b = OD_WEGE[weg].basis, teile = rel.split('/').map(encodeURIComponent).join('/');
+  return weg === 'approot' ? `${b}:/${teile}` : `${b.split(':/')[0]}:/${b.split(':/')[1].split('/').map(encodeURIComponent).join('/')}/${teile}`;
+}
+async function odWeg(still) {
+  const st = odStand(); if (st.weg && OD_WEGE[st.weg]) return st.weg;
+  try {
+    await graph(OD_WEGE.approot.basis + '?$select=id', { scopes: OD_WEGE.approot.scopes, still });
+    odStandSetzen({ weg: 'approot' }); return 'approot';
+  } catch (e) {
+    // Netz- oder Serverfehler und nötige Neuanmeldung: später noch einmal; sonst (keine Zustimmung, nicht unterstützt) den anderen Weg
+    if (e.interaktion || e.errorCode === 'user_cancelled' || (!e.status && !e.errorCode) || e.status >= 500 || e.status === 429) throw e;
+    console.warn('OneDrive: App-Ordner nicht nutzbar, nehme Apps/HeLP Desk', e);
+  }
+  await graph('/me/drive/root?$select=id', { scopes: OD_WEGE.apps.scopes, still });
+  odStandSetzen({ weg: 'apps' }); return 'apps';
+}
+async function odHochladen(rel, text, still) {
+  const weg = await odWeg(still), scopes = OD_WEGE[weg].scopes, blob = new Blob([text], { type: 'application/json' });
+  if (blob.size < 4e6) return graph(odPfad(weg, rel) + ':/content', { method: 'PUT', body: blob, headers: { 'Content-Type': 'application/json' }, scopes, still });
+  // Große Sicherungen (PDFs, Bilder): in Stücken zu 5 MiB (Vielfaches von 320 KiB)
+  const sitzung = await graph(odPfad(weg, rel) + ':/createUploadSession', { json: { item: { '@microsoft.graph.conflictBehavior': 'replace' } }, scopes, still });
+  const STUECK = 320 * 1024 * 16;
+  let antwort = null;
+  for (let i = 0; i < blob.size; i += STUECK) {
+    const teil = blob.slice(i, i + STUECK);
+    antwort = await fetch(sitzung.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${i}-${i + teil.size - 1}/${blob.size}` }, body: teil });
+    if (!antwort.ok) throw Object.assign(new Error(`OneDrive: Hochladen abgebrochen (${antwort.status})`), { status: antwort.status });
+  }
+  return antwort.json();
+}
+async function odListe(still) {
+  const weg = await odWeg(still);
+  try {
+    const r = await graph(odPfad(weg, OD_ORDNER) + ':/children?$select=id,name,size,lastModifiedDateTime&$top=200', { scopes: OD_WEGE[weg].scopes, still });
+    return (r.value || []).filter(x => /\.helpdesk$/.test(x.name)).sort((a, b) => b.name.localeCompare(a.name));
+  } catch (e) { if (e.status === 404) return []; throw e; }
+}
+async function odAufraeumen(still) {
+  const weg = await odWeg(still);
+  for (const x of (await odListe(still)).slice(OD_BEHALTEN))
+    await graph(odPfad(weg, OD_ORDNER + '/' + x.name), { method: 'DELETE', scopes: OD_WEGE[weg].scopes, still });
+}
+async function odLaden(name) {
+  const weg = await odWeg(false);
+  // Über die vorab freigegebene Download-Adresse – die Weiterleitung von …/content verliert im Browser die Anmeldung
+  const item = await graph(odPfad(weg, OD_ORDNER + '/' + name), { scopes: OD_WEGE[weg].scopes });
+  const r = await fetch(item['@microsoft.graph.downloadUrl']);
+  if (!r.ok) throw new Error(`OneDrive: Sicherung konnte nicht geladen werden (${r.status})`);
+  return r.json();
+}
+const odZeit = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}`;
+// Sichert jetzt in OneDrive. still: im Hintergrund, ohne Meldungen und ohne Popups
+function odSichern({ still = false } = {}) {
+  if (odLaeuft) return odLaeuft;
+  odLaeuft = (async () => {
+    try {
+      const s = await sicherungDaten({ still });
+      if (!s) throw new Error('Der Speicher ist in diesem Browser nicht verfügbar.');
+      await odHochladen(`${OD_ORDNER}/HeLP-Desk-Sicherung_${odZeit()}.helpdesk`, s.daten, still);
+      const jetzt = Date.now();
+      odStandSetzen({ zuletzt: jetzt, fp: s.fp, groesse: s.daten.length, fehler: null });
+      localStorage.setItem(LS('help-letzte-sicherung'), String(jetzt));
+      sicherungStatus();
+      odAufraeumen(still).catch(e => console.warn('OneDrive aufräumen', e));
+      if (!still) toast(`In OneDrive gesichert: ${zaehlText(zaehle(s.alle))}.`);
+      return true;
+    } catch (e) {
+      odStandSetzen({ fehler: e?.message || String(e), fehlerZeit: Date.now() });
+      if (!still) throw e;
+      console.warn('OneDrive-Sicherung', e);
+      return false;
+    } finally { odLaeuft = null; }
+  })();
+  return odLaeuft;
+}
+// Im Hintergrund: nur wenn angemeldet, eingeschaltet, etwas geändert und die letzte Sicherung mindestens eine Stunde her ist
+async function odAutomatisch() {
+  if (!M.konto || !DB.db || odLaeuft || !navigator.onLine) return;
+  const st = odStand();
+  if (st.auto === false || (st.zuletzt && Date.now() - st.zuletzt < OD_ABSTAND)) return;
+  if (st.fehlerZeit && Date.now() - st.fehlerZeit < 15 * 6e4) return;
+  if (sicherungFingerabdruck(await DB.all()) === st.fp) return;
+  await odSichern({ still: true });
+}
+setInterval(odAutomatisch, 10 * 6e4);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') odAutomatisch(); });
+
+const vorZeit = t => { const min = Math.round((Date.now() - t) / 6e4); return min < 1 ? 'gerade eben' : min < 60 ? `vor ${min} Min.` : tageSeit(t) === 0 ? 'heute ' + new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : tageSeit(t) === 1 ? 'gestern' : `vor ${tageSeit(t)} Tagen`; };
+// Zeile „OneDrive“ für den Sicherungs- und den Microsoft-365-Dialog
+function odZeileHTML() {
+  const st = odStand();
+  if (!M.konto) return '<div class="si-zeilen"><div><span>OneDrive</span><b>nicht angemeldet</b><button class="btn klein" data-od="anmelden">☁ Anmelden …</button></div></div>';
+  return `<div class="si-zeilen"><div><span>OneDrive</span><b class="${st.fehler ? 'si-warn' : st.zuletzt ? 'si-ok' : ''}">${st.zuletzt ? 'gesichert ' + vorZeit(st.zuletzt) : 'noch nicht gesichert'}</b></div>
+    <div class="od-unter"><button class="btn klein" data-od="sichern">Jetzt in OneDrive sichern</button><button class="btn klein" data-od="laden">Aus OneDrive wiederherstellen …</button></div>
+    <label class="od-unter od-auto"><input type="checkbox" data-od="auto"${st.auto === false ? '' : ' checked'}> automatisch sichern, wenn sich etwas ändert</label>
+    ${st.fehler ? `<div class="od-unter si-warn" style="font-size:12px">Letzter Versuch ${vorZeit(st.fehlerZeit || Date.now())} fehlgeschlagen: ${esc(st.fehler)}</div>` : ''}</div>`;
+}
+function odZeileVerdrahten(bg, dialog = sicherungDialog) {
+  const neu = () => { bg.remove(); dialog(); };
+  $('[data-od=anmelden]', bg)?.addEventListener('click', () => { bg.remove(); m365Dialog(); });
+  $('[data-od=auto]', bg)?.addEventListener('change', e => odStandSetzen({ auto: e.target.checked }));
+  $('[data-od=laden]', bg)?.addEventListener('click', () => { bg.remove(); odWiederherstellenDialog(); });
+  $('[data-od=sichern]', bg)?.addEventListener('click', async e => {
+    e.target.disabled = true; e.target.textContent = 'Sichert …';
+    try { await odSichern(); } catch (err) { toast('OneDrive-Sicherung fehlgeschlagen: ' + (err?.message || err)); }
+    if (bg.isConnected) neu();
+  });
+}
+async function odWiederherstellenDialog() {
+  const bg = modal('Aus OneDrive wiederherstellen', '<p style="margin-top:0" id="odListe">Sicherungen werden geladen …</p>', [['Abbrechen', '', null], ['Weiter …', 'prim', async b => {
+    const wahl = $('input[name=odWahl]:checked', b)?.value; if (!wahl) return false;
+    const knopf = $$('footer .btn', b).at(-1); knopf.disabled = true; knopf.textContent = 'Lädt …';
+    try {
+      const d = await odLaden(wahl);
+      if (d.format !== SICHERUNG_FORMAT) throw new Error('Das ist keine HeLP-Desk-Sicherung.');
+      setTimeout(() => sicherungWiederherstellenDialog(d), 30);
+    } catch (e) { toast('Wiederherstellen fehlgeschlagen: ' + (e?.message || e)); knopf.disabled = false; knopf.textContent = 'Weiter …'; return false; }
+  }]]);
+  try {
+    const liste = await odListe(false);
+    $('#odListe', bg).outerHTML = liste.length
+      ? `<p style="margin-top:0">Die letzten ${OD_BEHALTEN} Sicherungen liegen in deinem OneDrive${BETA ? ' (Beta)' : ''}. Wähle eine aus – danach entscheidest du, ob sie mit dem Schreibtisch zusammengeführt wird oder ihn ersetzt.</p>`
+        + liste.map((x, i) => `<label class="opt"><input type="radio" name="odWahl" value="${esc(x.name)}"${i ? '' : ' checked'}><div><b>${new Date(x.lastModifiedDateTime).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</b><span>${x.size > 1e5 ? (x.size / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(x.size / 1e3)) + ' KB'}</span></div></label>`).join('')
+      : '<p style="margin-top:0">In deinem OneDrive liegt noch keine Sicherung.</p>';
+  } catch (e) { $('#odListe', bg).textContent = 'Die Sicherungen konnten nicht geladen werden: ' + (e?.message || e); }
 }
 
 async function m365Aktivieren(text) {
@@ -5071,7 +5237,7 @@ async function m365Aktivieren(text) {
 }
 async function m365Entfernen() {
   await m365Abmelden();
-  localStorage.removeItem(M365_LS);
+  localStorage.removeItem(M365_LS); localStorage.removeItem(OD_LS);
   Object.assign(M, { cfg: null, pca: null, laden: null, konto: null });
   m365Knopf();
   toast('Teams-Anbindung entfernt. HeLP Desk arbeitet wieder nur auf diesem Gerät.');
@@ -5094,7 +5260,8 @@ function m365Dialog() {
     </div>
     ${M365_MOEGLICH ? '' : '<div class="m365-hinweis">Die Anmeldung bei Microsoft funktioniert nur in der Web-App (Link der Schule), nicht in der einzelnen HTML-Datei.</div>'}
     <p style="margin:0 0 6px">Mit der Anmeldung arbeitet HeLP Desk <b>in deinem Namen</b> mit dem Microsoft 365 der Schule – nur mit dem, was du in Teams ohnehin sehen und ändern darfst. Die Anmeldung bleibt in diesem Browser.</p>
-    <p class="fe-tipp">In Vorbereitung: Sicherung des Schreibtischs in deinem OneDrive und Lernaufgaben eines Plans als Teams-Aufgaben veröffentlichen.</p>
+    ${k ? odZeileHTML() : '<p class="fe-tipp">Nach der Anmeldung sichert HeLP Desk deinen Schreibtisch automatisch in deinem OneDrive.</p>'}
+    <p class="fe-tipp">In Vorbereitung: Lernaufgaben eines Plans als Teams-Aufgaben veröffentlichen.</p>
     <p class="fe-tipp" id="m365Fehler" style="color:#B0102F"></p>`,
     [['Anbindung entfernen', 'ghost', async () => {
       if (!confirm(`Teams-Anbindung für „${M.cfg.schule}“ entfernen?\n\nDu wirst in HeLP Desk abgemeldet. Deine Blätter und Pläne bleiben in diesem Browser.`)) return false;
@@ -5104,10 +5271,11 @@ function m365Dialog() {
       : ['Anmelden', 'prim', async b => {
         const f = $('#m365Fehler', b); f.textContent = '';
         try { await m365Anmelden(); } catch (e) { f.textContent = 'Anmeldung fehlgeschlagen: ' + (e?.message || e); return false; }
-        if (M.konto) { toast(`Angemeldet als ${M.konto.name || M.konto.username}.`); setTimeout(m365Dialog, 50); }
+        if (M.konto) { toast(`Angemeldet als ${M.konto.name || M.konto.username}.`); setTimeout(m365Dialog, 50); setTimeout(odAutomatisch, 3000); }
       }],
     ['Schließen', k ? 'prim' : '', null]]);
   if (!M365_MOEGLICH) $$('footer .btn', bg).find(b => b.textContent === 'Anmelden')?.setAttribute('disabled', '');
+  odZeileVerdrahten(bg, m365Dialog);
   return bg;
 }
 function m365AktivierenDialog() {
@@ -5157,7 +5325,8 @@ async function m365Start() {
     return;
   }
   m365Knopf();
-  if (M.cfg && M365_MOEGLICH) { try { await m365Pca(); } catch (e) { console.warn('Microsoft 365', e); } m365Knopf(); }
+  if (M.cfg && M365_MOEGLICH) { try { await m365Pca(); } catch (e) { console.warn('Microsoft 365', e); } m365Knopf(); sicherungStatus(); }
+  if (M.konto) setTimeout(odAutomatisch, 20e3);
 }
 $('#btnM365').onclick = m365Dialog;
 
