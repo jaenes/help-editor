@@ -972,6 +972,31 @@ html.beta .beta-banner{display:flex}
 .pl-hinweis{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:45;background:#FFE97A;color:#3D3200;border:1px solid #E8C800;font-weight:700;padding:11px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px}
 /* Import-Dialog */
 .modal.breit{width:min(1120px,100%)}
+.wo-kopf{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+.wo-kopf b{font-size:16px}
+.wo-abgleich{font-size:12px;color:var(--ui-muted)}
+.wo-haupt{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start}
+.wo-gitter{display:grid;gap:8px}
+.wo-tag{background:#F7F6FA;border-radius:10px;padding:8px;min-height:300px}
+.wo-tag.heute{background:#FFF0F6;box-shadow:inset 0 0 0 2px #FE0176}
+.wo-tag h4,.wo-offen h4{margin:0 0 8px;font-size:13px}
+.wo-tag h4 span{font-weight:400;color:var(--ui-muted)}
+.wo-leer{color:var(--ui-muted);font-size:12px;text-align:center;padding-top:8px}
+.wo-karte{background:#fff;border-radius:8px;border-left:4px solid var(--k);padding:7px 9px;margin-bottom:7px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.wo-karte.ok{background:#EEF8EE;opacity:.8}
+.wo-karte.faellig{box-shadow:0 0 0 1px #F2B8CF,0 1px 3px rgba(0,0,0,.08)}
+.wo-kurs{font-size:11px;font-weight:700;color:var(--k);text-transform:none}
+.wo-la{display:block;border:0;background:none;padding:2px 0;font:inherit;font-weight:600;text-align:left;cursor:pointer;color:var(--ui-text)}
+.wo-la:hover{text-decoration:underline}
+.wo-meta{font-size:11px;color:var(--ui-muted);line-height:1.35}
+.wo-meta a{color:inherit}
+.wo-kons{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;margin-top:6px;font-size:12px;font-weight:600;cursor:pointer}
+.wo-kons span{flex-basis:100%;padding-left:20px;font-weight:400;font-size:11px;color:var(--ui-muted)}
+.wo-karte.ok .wo-kons{color:#138A13}
+.wo-offen{background:#FFF7FA;border-radius:10px;padding:8px;max-height:520px;overflow:auto}
+.wo-zahl{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:#FE0176;color:#fff;font-size:11px;text-align:center}
+.wo-hinweis{font-size:12px;color:var(--ui-muted);margin:10px 0 0}
+.wo-ok{color:#138A13;font-weight:600}
 .pi{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:440px}
 .pi textarea{min-height:250px;font-size:11.5px}
 .pi-knoepfe{display:flex;gap:8px;margin:8px 0}
@@ -1197,12 +1222,14 @@ html.beta .beta-banner{display:flex}
         <symbol id="i-blatt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></g></symbol>
         <symbol id="i-oeffnen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></symbol>
         <symbol id="i-beispiel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></g></symbol>
+        <symbol id="i-woche" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2.2L15.5 12"/></g></symbol>
         <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
         <symbol id="i-kihelfer" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="1" fill="#FE0176"/><rect x="6" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="9" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="7" y="1" width="2" height="2" fill="#0B6E78"/><rect x="3" y="3" width="10" height="7" fill="#14A3B2"/><rect x="3" y="3" width="1" height="7" fill="#0F8794"/><rect x="1" y="6" width="2" height="2" fill="#14A3B2"/><rect x="13" y="6" width="2" height="2" fill="#14A3B2"/><rect x="5" y="5" width="2" height="2" fill="#1F1D26"/><rect x="9" y="5" width="2" height="2" fill="#1F1D26"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="11" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="6" y="8" width="4" height="1" fill="#0B6E78"/><rect x="4" y="10" width="3" height="2" fill="#14A3B2"/><rect x="9" y="10" width="3" height="2" fill="#14A3B2"/><rect x="4" y="10" width="1" height="2" fill="#0F8794"/><rect x="12" y="2" width="3" height="4" fill="#fff" stroke="#B9B4C0" stroke-width=".25"/><rect x="12.5" y="2.8" width="2" height=".4" fill="#FE0176"/><rect x="12.5" y="3.8" width="2" height=".4" fill="#B9B4C0"/><rect x="12.5" y="4.8" width="1.4" height=".4" fill="#B9B4C0"/></symbol>
       </svg>
       <button class="sa-gross" id="saPlan" style="--f:#FE0176"><span class="ic"><svg><use href="#i-plan"/></svg></span><span><b>Neuer Plan</b><small>Lernaufgaben und Vertiefungen</small></span></button>
       <button class="sa-gross" id="saNeu" style="--f:#138A13"><span class="ic"><svg><use href="#i-blatt"/></svg></span><span><b>Neues Blatt</b><small>Leere Seite mit HeLP-Kopf und Fußzeile</small></span></button>
       <button class="sa-klein" id="saOeffnen" title="Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen"><svg><use href="#i-oeffnen"/></svg>Öffnen</button>
+      <button class="sa-klein hidden" id="saWoche" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><svg><use href="#i-woche"/></svg>HeLP-Week</button>
       <div class="sa-menue"><button class="sa-klein" data-menue title="Beispiele zum Ausprobieren"><svg><use href="#i-beispiel"/></svg>Beispiele ▾</button>
         <div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div>
       <span class="sa-luecke"></span>
@@ -5650,6 +5677,7 @@ function teamsKnopf() {
 }
 function m365Knopf() {
   $('#plTeams')?.classList.toggle('hidden', !M.cfg);
+  $('#saWoche')?.classList.toggle('hidden', !M.cfg);
   teamsKnopf();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
@@ -5865,16 +5893,21 @@ async function laAlsAufgabe(z, la, { titel, faellig, sofort, ordner }, schritt =
 // Stand der angelegten Aufgaben aus Teams nachholen (Entwurf → veröffentlicht, in Teams gelöscht)
 async function aufgabenAbgleichen(planId, z) {
   if (!z.kurs || !z.aufgaben) return false;
-  let geaendert = false;
-  await Promise.all(Object.entries(z.aufgaben).filter(([, a]) => a.status !== 'veröffentlicht').map(async ([laId, a]) => {
+  const aenderungen = [];
+  await Promise.all(Object.entries(z.aufgaben).map(async ([laId, a]) => {
     try {
-      const r = await graph(`/education/classes/${z.klasse.id}/assignments/${a.id}?$select=id,status`, { scopes: T_SCOPES.aufgaben, still: true });
+      const r = await graph(`/education/classes/${z.klasse.id}/assignments/${a.id}?$select=id,status,dueDateTime`, { scopes: T_SCOPES.aufgaben, still: true });
       const st = { draft: 'Entwurf', published: 'veröffentlicht', assigned: 'veröffentlicht', scheduled: 'geplant' }[r.status] || a.status;
-      if (st !== a.status) { a.status = st; geaendert = true; }
-    } catch (e) { if (e.status === 404) { delete z.aufgaben[laId]; geaendert = true; } }
+      const f = r.dueDateTime ? Date.parse(r.dueDateTime) : a.faellig; // in Teams verschobene Fälligkeit übernehmen
+      if (st !== a.status || f !== a.faellig) aenderungen.push([laId, a.id, { status: st, faellig: f }]);
+    } catch (e) { if (e.status === 404) aenderungen.push([laId, a.id, null]); }
   }));
-  if (geaendert) zuordnungSetzen(planId, z);
-  return geaendert;
+  if (!aenderungen.length) return false;
+  // auf den aktuellen Stand anwenden – inzwischen gesetzte Markierungen (z. B. konsolidiert) bleiben
+  const neu = zuordnungen(planId).find(x => x.klasse.id === z.klasse.id); if (!neu?.aufgaben) return false;
+  for (const [laId, id, w] of aenderungen) { if (neu.aufgaben[laId]?.id !== id) continue; if (w) Object.assign(neu.aufgaben[laId], w); else delete neu.aufgaben[laId]; }
+  zuordnungSetzen(planId, neu);
+  return true;
 }
 const kurzDatum = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 
@@ -5889,7 +5922,7 @@ function teamsPlanDialog(klasseId) {
     const m = laMaterial(la), a = z.aufgaben?.[la.id], o = z.ordner?.[la.id];
     const mat = esc(materialText(m)) || '<span style="color:var(--ui-muted)">–</span>';
     const warn = m.fehlt.length ? ` <span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>` : '';
-    const st = [a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`) + (ordnerVeraltet(o, m) ? ' <span class="si-warn" title="Ein Blatt oder das Material hat sich seit dem Hochladen geändert. „Ordner im Kanal anlegen …“ oder eine neue Aufgabe erneuert es.">⟳ geändert</span>' : '')].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
+    const st = [z.konsolidiert?.[la.id] && `<span class="wo-ok" title="Konsolidiert am ${new Date(z.konsolidiert[la.id]).toLocaleDateString('de-DE')} – markieren in HeLP-Week">✔ konsolidiert</span>`, a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`) + (ordnerVeraltet(o, m) ? ' <span class="si-warn" title="Ein Blatt oder das Material hat sich seit dem Hochladen geändert. „Ordner im Kanal anlegen …“ oder eine neue Aufgabe erneuert es.">⟳ geändert</span>' : '')].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
     return `<tr><td><b>${laNummer(la)}</b> ${esc(la.titel || 'Ohne Titel')}</td><td>${mat}${warn}</td><td>${st}</td><td>${z.kurs ? `<button class="btn klein" data-auf="${la.id}">${a ? 'Erneut …' : 'Als Aufgabe …'}</button>` : ''}</td></tr>`;
   }).join('');
   const bg = modal('Lernaufgaben in Teams', `
@@ -6071,6 +6104,94 @@ function teamsOrdnerDialog(klasseId) {
     }]]);
 }
 $('#plTeams').onclick = () => teamsPlanDialog();
+
+/* ---------------------------------------------------------------- HeLP-Week
+   Wochenübersicht über alle Pläne und Kurse: welche Lernaufgabe ist als Teams-Aufgabe wann fällig –
+   und ist sie konsolidiert, also pädagogisch abgeschlossen (Handlungsprodukte präsentiert, Ergebnis
+   fachlich und methodisch mit der Klasse geklärt)? Die Markierung liegt je Kurs in der Zuordnung
+   (z.konsolidiert[laId] = Datum) und kommt damit auch mit in die Sicherung. */
+const KURS_FARBEN = ['#FE0176', '#138A13', '#0B6E78', '#7B3FC4', '#D9730D', '#2F6FDE', '#A0522D', '#C2185B'];
+const kursFarbe = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return KURS_FARBEN[h % KURS_FARBEN.length]; };
+function wochenEintraege() {
+  const l = [];
+  for (const [planId, zs] of Object.entries(teamsDaten())) {
+    const rec = S.plaene.find(r => r.id === planId); if (!rec) continue;
+    let doc; try { doc = normPlan(JSON.parse(rec.json)); } catch { continue; }
+    for (const z of zs) for (const [laId, a] of Object.entries(z.aufgaben || {})) {
+      const la = doc.lernaufgaben.find(x => x.id === laId);
+      if (la && a.faellig) l.push({ planId, rec, doc, la, z, a, kons: z.konsolidiert?.[laId] || 0 });
+    }
+  }
+  return l.sort((x, y) => x.a.faellig - y.a.faellig);
+}
+function konsolidiertSetzen(planId, klasseId, laId, an) {
+  const z = zuordnungen(planId).find(x => x.klasse.id === klasseId); if (!z) return;
+  z.konsolidiert ||= {};
+  if (an) z.konsolidiert[laId] = Date.now(); else delete z.konsolidiert[laId];
+  zuordnungSetzen(planId, z);
+}
+const wocheStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const kalWoche = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), t = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - t); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+const WO_TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+function wochenDialog() {
+  let ab = wocheStart(new Date()), liste = [], abgleich = '';
+  const bg = modal('HeLP-Week', '<div id="woInhalt"></div>', [['Schließen', '', null]]);
+  $('.modal', bg).classList.add('breit');
+  const karte = (e, i, mitDatum) => {
+    const f = new Date(e.a.faellig), zeit = f.getHours() === 23 && f.getMinutes() === 59 ? 'bis Tagesende' : `bis ${f.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+    const st = e.a.status === 'veröffentlicht' ? 'veröffentlicht' : e.a.status === 'geplant' ? '⏱ geplant' : '✎ Entwurf';
+    return `<div class="wo-karte${e.kons ? ' ok' : !e.kons && e.a.faellig < Date.now() ? ' faellig' : ''}" style="--k:${kursFarbe(e.z.klasse.id)}">
+      <div class="wo-kurs">${esc(e.z.klasse.name)}</div>
+      <button class="wo-la" data-oeffnen="${i}" title="Plan öffnen">${laKurz(e.la)} ${esc(e.la.titel || 'Ohne Titel')}</button>
+      <div class="wo-meta">${esc(e.doc.plan.planname || 'HeLP-Plan')}<br>${mitDatum ? WO_TAGE[(f.getDay() + 6) % 7].slice(0, 2) + ' ' + kurzDatum(e.a.faellig) + ', ' : ''}${zeit} · ${e.a.webUrl ? `<a href="${esc(e.a.webUrl)}" target="_blank" rel="noopener" title="In Teams öffnen">${st}</a>` : st}</div>
+      <label class="wo-kons"><input type="checkbox" data-kons="${i}"${e.kons ? ' checked' : ''}> konsolidiert${e.kons ? ` <span>am ${kurzDatum(e.kons)}</span>` : ''}</label></div>`;
+  };
+  const zeigen = () => {
+    liste = wochenEintraege();
+    const bis = new Date(ab); bis.setDate(bis.getDate() + 7);
+    const woche = liste.map((e, i) => [e, i]).filter(([e]) => e.a.faellig >= ab && e.a.faellig < bis);
+    const tage = [...Array(7)].map((_, t) => { const d = new Date(ab); d.setDate(d.getDate() + t); return d; })
+      .filter((d, t) => t < 5 || woche.some(([e]) => new Date(e.a.faellig).toDateString() === d.toDateString()));
+    const heute = new Date().toDateString(), letzter = new Date(bis); letzter.setDate(letzter.getDate() - 1);
+    const offen = liste.map((e, i) => [e, i]).filter(([e]) => !e.kons && e.a.faellig < Date.now());
+    $('#woInhalt', bg).innerHTML = `
+      <div class="wo-kopf"><button class="btn klein" data-wo="-1" title="Vorige Woche">‹</button><b>KW ${kalWoche(ab)}</b><span>${ab.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} – ${letzter.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</span><button class="btn klein" data-wo="1" title="Nächste Woche">›</button><button class="btn klein ghost" data-wo="0">Heute</button><span style="flex:1"></span><span class="wo-abgleich">${abgleich}</span></div>
+      <div class="wo-haupt">
+        <div class="wo-gitter" style="grid-template-columns:repeat(${tage.length},minmax(0,1fr))">${tage.map(d => {
+          const k = woche.filter(([e]) => new Date(e.a.faellig).toDateString() === d.toDateString());
+          return `<div class="wo-tag${d.toDateString() === heute ? ' heute' : ''}"><h4>${WO_TAGE[(d.getDay() + 6) % 7]} <span>${kurzDatum(d)}</span></h4>${k.map(([e, i]) => karte(e, i)).join('') || '<div class="wo-leer">–</div>'}</div>`;
+        }).join('')}</div>
+        <aside class="wo-offen"><h4>Noch zu konsolidieren <span class="wo-zahl">${offen.length}</span></h4>
+          ${offen.length ? offen.map(([e, i]) => karte(e, i, true)).join('') : `<p class="wo-hinweis">${liste.length ? 'Alles fällige ist konsolidiert.' : ''}</p>`}
+        </aside>
+      </div>
+      ${liste.length ? '' : '<p class="wo-hinweis">Noch keine Teams-Aufgaben. Lege im Plan über den Teams-Knopf Lernaufgaben als Aufgaben an – sie erscheinen hier an ihrem Fälligkeitstag.</p>'}
+      <p class="wo-hinweis"><b>Konsolidiert</b> heißt: Die Lernenden haben ihr Handlungsprodukt präsentiert, und du hast das Ergebnis mit der Klasse fachlich und methodisch geklärt. Fällige Lernaufgaben bleiben rechts stehen, bis du sie abhakst.</p>`;
+  };
+  bg.addEventListener('click', e => {
+    const w = e.target.closest('[data-wo]');
+    if (w) { const n = +w.dataset.wo; if (n) ab.setDate(ab.getDate() + 7 * n); else ab = wocheStart(new Date()); return zeigen(); }
+    const o = e.target.closest('[data-oeffnen]');
+    if (o) { const x = liste[+o.dataset.oeffnen]; bg.remove(); planOeffnen(x.rec); }
+  });
+  bg.addEventListener('change', e => {
+    const c = e.target.closest('[data-kons]'); if (!c) return;
+    const x = liste[+c.dataset.kons]; konsolidiertSetzen(x.planId, x.z.klasse.id, x.la.id, c.checked);
+    if (c.checked) toast(`${laKurz(x.la)} ${x.la.titel || ''} in ${x.z.klasse.name} ist konsolidiert.`);
+    zeigen();
+  });
+  zeigen();
+  // Status und Fälligkeit aus Teams nachholen (in Teams verschobene oder gelöschte Aufgaben)
+  if (M.konto) {
+    const auftraege = Object.entries(teamsDaten()).flatMap(([planId, zs]) => zs.filter(z => z.kurs && z.aufgaben && Object.keys(z.aufgaben).length).map(z => [planId, z]));
+    if (auftraege.length) {
+      abgleich = '⟳ Abgleich mit Teams …'; zeigen();
+      Promise.all(auftraege.map(([planId, z]) => aufgabenAbgleichen(planId, z).catch(() => false)))
+        .then(r => { abgleich = r.some(Boolean) ? '✔ mit Teams aktualisiert' : '✔ aktuell'; if (bg.isConnected) zeigen(); });
+    }
+  }
+}
+$('#saWoche').onclick = wochenDialog;
 
 // Beim Start: Aktivierungslink (?teams=…) übernehmen, bei aktiver Anbindung still anmelden
 async function m365Start() {
