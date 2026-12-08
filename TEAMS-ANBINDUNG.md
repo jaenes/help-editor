@@ -40,10 +40,10 @@ In der neuen App: **Authentifizierung** → bei *Single-Page-Anwendung* **URI hi
 | `User.Read` | Wer ist angemeldet? (Name, Konto) |
 | `Files.ReadWrite.AppFolder` | Sicherung des Schreibtischs im OneDrive der Lehrkraft – nur im eigenen Ordner `Apps/HeLP Desk`, der Rest des OneDrive bleibt unsichtbar |
 | `EduRoster.ReadBasic` | Liste der Kursteams, in denen die Lehrkraft unterrichtet |
-| `Team.ReadBasic.All` | Liste der eigenen Teams |
+| `Team.ReadBasic.All` | Liste der eigenen Teams (nur, wenn es keine Kursteams gibt) |
 | `Channel.ReadBasic.All` | Kanäle eines Teams |
 | `Files.ReadWrite.All` | Ordner im Kanal anlegen, PDFs hochladen; außerdem Ersatzweg für die Sicherung (Ordner `Apps/HeLP Desk` im OneDrive), falls der Mandant den App-Ordner nicht zulässt |
-| `EduAssignments.ReadWrite` | Lernaufgaben als Teams-Aufgabe anlegen und veröffentlichen (Stufe 2) |
+| `EduAssignments.ReadWrite` | Lernaufgaben als Teams-Aufgabe anlegen, Materialien anhängen und veröffentlichen |
 
 `openid`, `profile` und `offline_access` ergänzt Microsoft beim Anmelden selbst; falls sie in der Liste auftauchen, dürfen sie mit rein.
 
@@ -63,6 +63,14 @@ Unter **Übersicht** stehen zwei Werte: **Anwendungs-ID (Client)** und **Verzeic
 3. Den Aktivierungslink an die Lehrkräfte geben (Mail, Teams-Beitrag, Intranet). Einmal anklicken genügt, danach ist die Anbindung in deren HeLP Desk aktiv. Alternativ fügen sie den Schlüssel unter *Hilfe › Microsoft 365* ein.
 
 Der Schlüssel ist **kein Passwort**: Er sagt HeLP Desk nur, bei welcher Schule die Anmeldung läuft. Anmelden kann sich trotzdem nur, wer ein Konto dieser Schule hat. Eine Lehrkraft kann die Anbindung jederzeit unter *☁ Microsoft 365 › Anbindung entfernen* wieder abschalten; ihre Blätter bleiben dabei erhalten.
+
+## Was Lehrkräfte danach tun können
+
+- **☁ Microsoft 365** (Startseite): mit dem Schulkonto anmelden. Danach sichert HeLP Desk den Schreibtisch automatisch im eigenen OneDrive (`Apps/HeLP Desk`); wiederherstellen unter *💾 Sicherung › Aus OneDrive wiederherstellen*.
+- **☁ Teams** (im geöffneten Plan): den Plan einem Kursteam und einem Kanal zuordnen (auch mehreren, z. B. Parallelklassen). Dann je Lernaufgabe:
+  - **Als Aufgabe …** – Teams-Aufgabe mit dem Text der Lernaufgabe, Fälligkeit und den angehängten PDFs und Links; als Entwurf (in Teams prüfen und selbst veröffentlichen) oder sofort.
+  - **Materialien in den Kanal kopieren** – im Kanal unter *Dateien › Planname › Nr. Titel* je Lernaufgabe ein Ordner mit den PDFs (Links in `Links.html`).
+- Material sind die PDFs und Links, die im Plan in der Spalte *Ressourcen* an einer Lernaufgabe hängen. Arbeitsblätter aus HeLP Desk kommen mit, wenn sie als PDF an der Ressource hängen.
 
 ## Optional – nur Lehrkräfte zulassen
 
