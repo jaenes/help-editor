@@ -1342,6 +1342,192 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
   body.druck-plan #plBlatt tbody tr td{background:none!important}
   body.druck-plan .pl-tab td a{color:inherit;text-decoration:none}
 }
+/* ---------------------------------------------------------------- Punktekonto (Stil wie Lernprofis) */
+#pkAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
+body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
+.pk-demo-band{background:#FFE3F0;color:#B0005A;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px;margin-left:8px}
+.pk-listenkopf{padding-top:14px}
+.pk-gruppe{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ui-muted);font-weight:700;padding:12px 10px 6px}
+.pk-gruppe:first-child{padding-top:4px}
+.pk-listenfuss{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 10px;border-top:1px solid #F1EFF5}
+.pk-listenfuss:empty{display:none}
+.pk-medaille{--g:46px;width:var(--g);height:var(--g);flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#FFE3F0,#FFF4E0);color:var(--ui-pink)}
+.pk-medaille svg{width:calc(var(--g)*.56);height:calc(var(--g)*.56)}
+.pk-medaille.aus{background:#F1EFF5;color:#B5B0BF}
+.pk-medaille.neu{background:#fff;box-shadow:inset 0 0 0 1.5px #FFB3D3}
+.pk-medaille.gross{--g:92px;border-radius:26px}
+.pk-karte .lp-kname small.pk-rest{font-size:11.5px}
+.pk-offen-pille{--c:var(--ui-pink);--t:#fff}
+.pk-bereit{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:13px;background:#FFF7FB;margin-bottom:4px}
+.pk-held .pk-medaille.gross{grid-row:span 2}
+.pk-held .lp-ci-start svg{width:20px;height:20px}
+.pk-kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pk-kachel-knopf{text-align:left;font:inherit;cursor:pointer}
+.pk-kachel-knopf.warten{background:#FFF0F7;border-color:#FFC2DD}
+.pk-kachel-knopf.warten b{color:var(--ui-pink)}
+.pk-zeitring{width:46px;height:46px}
+.lp-chip.pk-zu{background:#E9E7EF;color:var(--ui-muted)}
+.pk-zaehler{font-style:normal;background:var(--ui-pink);color:#fff;border-radius:20px;padding:0 7px;font-size:11.5px;margin-left:4px}
+.pk-liste{display:flex;flex-direction:column;gap:10px}
+.pk-leiste{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:0 4px}
+.pk-leiste b{font-size:14px}
+.pk-e{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(40,30,60,.06),0 8px 24px rgba(40,30,60,.05);padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.pk-e.warn{box-shadow:inset 4px 0 0 #F5A524,0 1px 2px rgba(40,30,60,.06),0 8px 24px rgba(40,30,60,.05)}
+.pk-e .lp-foto{--g:44px}
+.pk-e-text{min-width:0}
+.pk-e-text>b{font-size:14.5px}
+.pk-e-text p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#3A3746}
+.pk-e-ch{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--k);margin-top:2px}
+.pk-e-ch small{color:var(--ui-muted);font-weight:400}
+.pk-e-meta{color:var(--ui-muted);font-size:12px}
+.pk-hinweise{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pk-hinweise span{background:#FFF4E0;color:#8A5300;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:600}
+.pk-e-rechts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pk-e-rechts .btn{border-radius:11px;padding:9px 14px;font-size:14px}
+.pk-stepper{display:inline-flex;align-items:center;background:#F4F3F7;border-radius:12px;padding:3px}
+.pk-stepper button{border:0;background:#fff;width:34px;height:34px;border-radius:9px;font-size:18px;font-weight:600;color:#4A4658;box-shadow:0 1px 2px rgba(0,0,0,.08);touch-action:manipulation}
+.pk-stepper input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:700;-moz-appearance:textfield}
+.pk-stepper input::-webkit-inner-spin-button{display:none}
+.pk-ablehnen{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid #F1EFF5}
+.pk-ablehnen input{flex:1;border:0;border-radius:11px;padding:9px 12px;background:#F7F6FA;font-size:14px}
+.pk-ablehnen input:focus{outline:2px solid #FFC2DD;background:#fff}
+.pk-e.erledigt{box-shadow:none;background:transparent;padding:10px 6px;border-radius:0;border-top:1px solid #ECEAF1}
+.pk-e.erledigt .lp-foto{--g:34px}
+.pk-e.erledigt .pk-e-text p{font-size:13px;margin-top:3px}
+.pk-ep{font-size:18px;font-weight:700}
+.pk-ep small{font-size:11px;color:var(--ui-muted);margin-left:2px}
+.pk-status{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+.pk-status.ja{background:#E6F5EA;color:#1F7A3A}
+.pk-status.nein{background:#F1EFF5;color:#8E8A99}
+.pk-grund{grid-column:2/-1;color:var(--ui-muted);font-size:12px}
+.pk-erledigt{margin-top:6px}
+.pk-erledigt summary{cursor:pointer;color:var(--ui-muted);font-weight:600;padding:8px 4px}
+.pk-alles-gut{display:flex;flex-direction:column;gap:2px;align-items:center;padding:30px 20px;color:var(--ui-muted)}
+.pk-alles-gut b{color:#1F7A3A;font-size:16px}
+.pk-klasse h3 .lp-seg button{padding:4px 10px;font-size:12px}
+.pk-zeile{border-top:1px solid #F1EFF5}
+.pk-zeile:first-of-type{border-top:0}
+.pk-zeile summary{display:grid;grid-template-columns:auto minmax(120px,1fr) minmax(120px,1.2fr) 64px auto;gap:14px;align-items:center;padding:9px 4px;cursor:pointer;list-style:none}
+.pk-zeile summary::-webkit-details-marker{display:none}
+.pk-zeile summary:hover{background:#FAF9FC;border-radius:12px}
+.pk-zeile .lp-foto{--g:40px}
+.pk-z-name b{display:block;font-weight:600;font-size:14px}
+.pk-z-name small{color:var(--ui-muted);font-size:12px}
+.pk-z-name .pk-o{color:var(--ui-pink);font-weight:600}
+.pk-z-spur .lp-balken,.pk-z-spur .spur{display:block}
+.pk-z-spur small{display:block;color:var(--ui-muted);font-size:11.5px;margin-top:4px}
+.pk-z-punkte{font-size:18px;text-align:right}
+.pk-z-punkte small{font-size:11px;color:var(--ui-muted);margin-left:2px}
+.pk-zeile .lp-pille{font-size:12.5px;padding:4px 10px;min-width:58px}
+.pk-z-eintraege{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 14px 58px}
+.pk-z-e{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 6px 4px 11px;font-size:12.5px;background:#F7F6FA}
+.pk-z-e small{color:var(--ui-muted)}
+.pk-z-e b{border-radius:20px;padding:1px 8px;font-size:11.5px;background:#fff}
+.pk-z-e.ja b{color:#1F7A3A}.pk-z-e.offen b{color:var(--ui-pink)}.pk-z-e.nein{opacity:.6}
+.pk-termine{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.pk-termine button{border:0;background:#F4F3F7;border-radius:13px;padding:8px 12px;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;flex:none;min-width:84px}
+.pk-termine button small{font-weight:500;font-size:11px;color:var(--ui-muted)}
+.pk-termine button.teil small{color:#B07400}
+.pk-termine button.voll small{color:#1F7A3A}
+.pk-termine button.an{background:var(--ui-pink);color:#fff;box-shadow:0 4px 12px rgba(254,1,118,.25)}
+.pk-termine button.an small{color:#FFE3F0}
+.pk-termine .lp-datum{align-self:center;flex:none}
+.pk-anw-kopf{display:flex;align-items:center;gap:12px;margin:6px 0 12px;flex-wrap:wrap}
+.pk-anw-kopf b{font-size:16px}
+.pk-anw-kopf span{color:var(--ui-muted)}
+.pk-anw-kopf .btn{margin-left:auto}
+.pk-kacheln-anw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pk-person{border:0;background:#F7F6FA;border-radius:16px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;touch-action:manipulation;transition:background .12s,transform .08s;box-shadow:inset 0 0 0 1.5px transparent}
+.pk-person:active{transform:scale(.97)}
+.pk-person .lp-foto{--g:52px}
+.pk-person b{font-weight:600;font-size:13.5px;line-height:1.25}
+.pk-person small{font-size:12px;color:var(--ui-muted);font-weight:600}
+.pk-person.da{background:#E9F7EC;box-shadow:inset 0 0 0 1.5px #86C13F}
+.pk-person.da small{color:#1F7A3A}
+.pk-person.weg{background:#FDECEC;box-shadow:inset 0 0 0 1.5px #EE9A9A}
+.pk-person.weg small{color:#C0123C}
+.pk-person:disabled{cursor:default;opacity:.7}
+.pk-regeln{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:0;font-size:13.5px}
+.pk-regeln dt{color:var(--ui-muted);font-weight:600}
+.pk-regeln dd{margin:0}
+.pk-aktionen{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.pk-aktionen .btn{border-radius:10px;padding:8px 12px}
+.pk-ch-uebersicht{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pk-kat{font-weight:700;color:var(--k);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 6px;display:flex;align-items:baseline;gap:8px}
+.pk-kat small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ui-muted);font-size:12px}
+.pk-ch-zeile{display:grid;grid-template-columns:24px 1fr;gap:0 6px;padding:5px 0;border-top:1px solid #F4F3F7}
+.pk-ch-zeile small{grid-column:2;color:var(--ui-muted);font-size:12px}
+.pk-noten{display:flex;flex-wrap:wrap;gap:6px}
+.pk-noten span{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 10px 3px 3px;font-size:12.5px;background:#F7F6FA}
+.pk-noten b{background:var(--c);color:var(--t);border-radius:20px;min-width:26px;text-align:center;padding:2px 6px}
+/* Plan: Panel und Einstellungen */
+#plPunkte.an{border-color:#FFB3D3;background:#FFF5FA}
+#plPunkte svg{color:var(--ui-pink)}
+.pk-panel{display:flex;align-items:center;gap:10px;background:#F7F6FA;border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.pk-panel.an{background:#FFF5FA}
+.pk-panel .pk-medaille{--g:34px;border-radius:10px}
+.pk-panel b{display:block}
+.pk-panel small{color:var(--ui-muted);font-size:11.5px}
+.modal.pk-modal{background:var(--ui-bg)}
+.modal.pk-modal header,.modal.pk-modal footer{background:var(--ui-bg)}
+.modal.pk-modal footer{position:sticky;bottom:0;border-top:1px solid var(--ui-line)}
+.pk-intro{display:flex;gap:20px;align-items:flex-start;background:#fff;border-radius:18px;padding:22px;margin:6px 0 10px}
+.pk-intro h3{margin:0 0 6px;font-size:18px}
+.pk-intro p{margin:0 0 8px;font-size:14px}
+.pk-intro-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pk-intro-knoepfe .btn{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;padding:12px 16px;border-radius:13px;max-width:290px;font-size:14px}
+.pk-intro-knoepfe .btn small{font-weight:400;font-size:12px;opacity:.85}
+.pk-schalter{display:flex;align-items:center;gap:10px;margin:4px 0 12px;cursor:pointer;font-size:14px}
+.pk-schalter input{position:absolute;opacity:0}
+.pk-schalter span{width:40px;height:24px;border-radius:12px;background:#D6D3DF;position:relative;transition:background .15s;flex:none}
+.pk-schalter span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.pk-schalter input:checked+span{background:var(--ui-pink)}
+.pk-schalter input:checked+span::after{left:19px}
+.pk-schalter input:focus-visible+span{outline:2px solid #FFC2DD}
+.pk-cfg-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pk-abschnitt{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(40,30,60,.05)}
+.pk-abschnitt h4{margin:0 0 10px;font-size:14px;display:flex;align-items:baseline;gap:8px}
+.pk-abschnitt h4 small{font-weight:400;color:var(--ui-muted);font-size:12px}
+.pk-abschnitt .f input[type=date]{border:1px solid var(--ui-line);border-radius:7px;padding:5px 8px;background:#fff;width:100%}
+.pk-seg{align-self:flex-start}
+.pk-check{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.pk-rh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.pk-rh select{border:1px solid var(--ui-line);border-radius:7px;padding:5px 6px;background:#fff}
+.pk-rh span{color:var(--ui-muted)}
+.pk-freie{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pk-freie .lp-chip button{border:0;background:none;color:var(--ui-muted);padding:0 0 0 2px}
+.pk-ch-liste{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pk-ch{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:start;background:#FBFAFD;border-radius:13px;padding:10px;box-shadow:inset 3px 0 0 var(--k)}
+.pk-ch-icon{width:44px;height:44px;border:0;border-radius:11px;background:#fff;text-align:center;font-size:22px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pk-ch-mitte{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pk-ch-name{border:0;background:none;font-weight:700;font-size:14.5px;padding:4px 2px;border-bottom:1px dashed transparent}
+.pk-ch-name:hover,.pk-ch-name:focus{border-bottom-color:#D6D3DF;outline:0}
+.pk-ch textarea{border:0;border-radius:9px;background:#fff;padding:7px 9px;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;resize:vertical;min-height:38px;box-shadow:inset 0 0 0 1px #EEECF2}
+.pk-ch textarea:focus,.pk-ch-icon:focus{outline:2px solid #FFC2DD}
+.pk-ch-optionen{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.pk-ch-optionen select{border:1px solid var(--ui-line);border-radius:7px;padding:3px 6px;background:#fff;font-size:12px;max-width:260px}
+.pk-ch-zahlen{display:flex;gap:6px}
+.pk-ch-ep{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:11px;padding:5px 6px;box-shadow:0 1px 2px rgba(0,0,0,.06);min-width:66px;font-weight:700;font-size:15px}
+.pk-ch-ep input{width:52px;border:0;text-align:center;font-size:18px;font-weight:700;background:none}
+.pk-ch-ep small{font-size:10.5px;color:var(--ui-muted);font-weight:600}
+.pk-ch-ep.frei{padding-top:9px;color:var(--ui-pink)}
+.pk-ch-neu{align-self:flex-start}
+.pk-nt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.pk-nt-z{display:flex;align-items:center;gap:7px;background:#FBFAFD;border-radius:11px;padding:5px 6px;font-size:13px;color:var(--ui-muted)}
+.pk-nt-z input{width:58px;border:1px solid var(--ui-line);border-radius:7px;padding:4px 6px;text-align:right;font-weight:600;color:var(--ui-text)}
+.pk-nt-z .btn{margin-left:auto;padding:2px 6px}
+.pk-nt-note{background:var(--c);color:var(--t);border-radius:20px;min-width:30px;text-align:center;font-weight:700;padding:2px 6px}
+.pk-nt-knoepfe{display:flex;gap:6px;margin-top:8px}
+@media (max-width:1100px){.pk-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}.pk-ch-uebersicht{grid-template-columns:1fr}}
+@media (max-width:900px){.pk-held .pk-medaille.gross{--g:64px;grid-row:auto}.pk-cfg-raster{grid-template-columns:1fr}.pk-ch{grid-template-columns:44px 1fr auto}.pk-ch-zahlen{grid-column:2/-1;grid-row:2}.pk-ch-weg{grid-column:3;grid-row:1}}
+@media (max-width:760px){
+  .pk-e{grid-template-columns:auto 1fr}
+  .pk-e-rechts{grid-column:1/-1;justify-content:flex-start}
+  .pk-zeile summary{grid-template-columns:auto 1fr auto auto}
+  .pk-z-spur{display:none}
+  .pk-z-eintraege{padding-left:4px}
+  .pk-kacheln-anw{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -1499,6 +1685,7 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <symbol id="i-woche" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2.2L15.5 12"/></g></symbol>
         <symbol id="i-lernprofis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.8" cy="9" r="2.5"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5.5 4.6"/></g></symbol>
         <symbol id="i-stethoskop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5H4v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M8.5 13v2.5a4.5 4.5 0 0 0 9 0V13"/><circle cx="17.5" cy="10.5" r="2.5"/></g></symbol>
+        <symbol id="i-punkte" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 9.4 6 3h4.2l1.8 4.2M15.4 9.4 18 3h-4.2l-1 2.4"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2 2.1.3-1.5 1.5.4 2.1-2-1-2 1 .4-2.1-1.5-1.5 2.1-.3z"/></g></symbol>
         <symbol id="i-band" viewBox="0 0 20 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="8" r="6"/><circle cx="10" cy="8" r="2.6"/><path d="M6 12.6 4.5 22l5.5-3 5.5 3L14 12.6"/></g></symbol>
         <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
         <symbol id="i-kihelfer" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="1" fill="#FE0176"/><rect x="6" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="9" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="7" y="1" width="2" height="2" fill="#0B6E78"/><rect x="3" y="3" width="10" height="7" fill="#14A3B2"/><rect x="3" y="3" width="1" height="7" fill="#0F8794"/><rect x="1" y="6" width="2" height="2" fill="#14A3B2"/><rect x="13" y="6" width="2" height="2" fill="#14A3B2"/><rect x="5" y="5" width="2" height="2" fill="#1F1D26"/><rect x="9" y="5" width="2" height="2" fill="#1F1D26"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="11" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="6" y="8" width="4" height="1" fill="#0B6E78"/><rect x="4" y="10" width="3" height="2" fill="#14A3B2"/><rect x="9" y="10" width="3" height="2" fill="#14A3B2"/><rect x="4" y="10" width="1" height="2" fill="#0F8794"/><rect x="12" y="2" width="3" height="4" fill="#fff" stroke="#B9B4C0" stroke-width=".25"/><rect x="12.5" y="2.8" width="2" height=".4" fill="#FE0176"/><rect x="12.5" y="3.8" width="2" height=".4" fill="#B9B4C0"/><rect x="12.5" y="4.8" width="1.4" height=".4" fill="#B9B4C0"/></symbol>
@@ -1507,6 +1694,7 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
       <button class="sa-blatt" id="saNeu" style="--f:#138A13" title="Leere Seite mit HeLP-Kopf und Fußzeile"><svg><use href="#i-blatt"/></svg><b>Neues Blatt</b></button>
       <button class="sa-werkzeug hidden" id="saWoche" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><svg><use href="#i-woche"/></svg><b>HeLP-Week</b></button>
       <button class="sa-werkzeug hidden" id="saLernprofis" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><svg><use href="#i-lernprofis"/></svg><b>Lernprofis</b></button>
+      <button class="sa-werkzeug hidden" id="saPunkte" title="Punktekonto: Einreichungen bestätigen, Anwesenheit, Kontostände"><svg><use href="#i-punkte"/></svg><b>Punktekonto</b></button>
       <span class="sa-luecke"></span>
       <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
         <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
@@ -1518,6 +1706,7 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 </div>
 
 <div id="lpAnsicht" class="hidden"></div>
+<div id="pkAnsicht" class="hidden"></div>
 <div id="planAnsicht" class="hidden">
   <header class="pl-top">
     <button class="btn ghost" id="plZurueck" title="Zurück zum Schreibtisch">🗂 Schreibtisch</button>
@@ -1527,7 +1716,7 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
     <button class="btn icon ghost" id="plRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
-    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
+    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
     <button class="btn icon ghost" id="plFeedback" title="Wunsch oder Fehler melden">💡</button>
@@ -4545,6 +4734,7 @@ function normPlan(raw = {}) {
       arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0) },
       konsolidierungsfrage: rt(la.konsolidierungsfrage),
     })),
+    punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
   };
   planSortieren(doc);
   return doc;
@@ -4655,6 +4845,7 @@ function planRender({ panel = true } = {}) {
   $('#plName').textContent = p.planname || 'Neuer HeLP-Plan';
   $('#plStatus').textContent = P.plan.status; $('#plStatus').className = 'pl-status ' + (P.plan.status === 'Fertig' ? 'ok' : '');
   $('#plUndo').disabled = !P.undo.length; $('#plRedo').disabled = !P.redo.length;
+  pkPlanKnopf();
   document.title = (p.planname || 'HeLP-Plan') + ' · HeLP Desk';
   if (panel) planPanel();
 }
@@ -4677,6 +4868,7 @@ function planPanel() {
       ${sel('d.status', 'Status', P.plan.status, ['Entwurf', 'Fertig'])}
       <div class="h3">Kopfgrafik</div>
       <div class="pp-kbild">${P.plan.kopfbild ? `<img src="${P.plan.kopfbild}" alt="">` : '<span>keine</span>'}<div><button class="btn klein${P.plan.kopfbild ? '' : ' prim'}" data-pp="kopfbild">${P.plan.kopfbild ? 'Andere Grafik …' : 'Grafik wählen …'}</button>${P.plan.kopfbild ? ' <button class="btn klein gefahr" data-pp="kopfbildWeg">Entfernen</button>' : ''}<small>Beispiel je Fach wählen oder eigene Grafik für Kurs, Fach oder Thema – steht links neben Planname &amp; Co. <b>Quadratisch, ideal 600 × 600 Pixel</b> (mind. 400 × 400), PNG mit transparentem oder weißem Hintergrund. Im Druck 3,2 × 3,2 cm.</small></div></div>
+      ${pkPanelHTML()}
       <div class="h3">Kompetenzcodes</div>
       <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
       <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
@@ -4790,6 +4982,8 @@ $('#plPanel').addEventListener('click', e => {
   const a = b.dataset.pp, i = +b.dataset.i, la = planLA(P.sel);
   if (a === 'zurueck') { P.sel = 'kopf'; return planRender(); }
   if (a === 'raster') return planKompetenzen();
+  if (a === 'punktekonto') return pkEinstellungen();
+  if (a === 'punktekontoAuf') return pkOeffnen(M.cfg ? { planId: P.plan.id } : { demo: true, planId: P.plan.id });
   if (a === 'kopfbild') return kopfbildDialog();
   if (a === 'kopfbildWeg') return planMutate(() => { P.plan.kopfbild = null; });
   if (!la) return;
@@ -5954,6 +6148,7 @@ function m365Knopf() {
   $('#plTeams')?.classList.toggle('hidden', !M.cfg);
   $('#saWoche')?.classList.toggle('hidden', !M.cfg);
   $('#saLernprofis')?.classList.toggle('hidden', !M.cfg);
+  $('#saPunkte')?.classList.toggle('hidden', !M.cfg);
   teamsKnopf();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
@@ -7034,6 +7229,697 @@ async function lpCiAbschliessen(el, knopf) {
   }
 }
 $('#saLernprofis').onclick = lpOeffnen;
+
+/* =====================================================================
+   Punktekonto – Bonuspunkte je Plan und Kurs (Verfahren nach B. Busch, Sport).
+   Die Einstellungen (Challenges, Notentabelle, Regeln) gehören zum Plan und reisen in der
+   .helpplan-Datei mit. Gestartet wird je Kursteam: Dann liegen Konto, Teilnahme/Anwesenheit
+   und Einreichungen in den SharePoint-Listen „HeLP Punktekonten“, „HeLP Punktekonto-Teilnahme“
+   und „HeLP Punkte“ (Einrichtung: PUNKTEKONTO-EINRICHTUNG.md im Repo help-schueler).
+   Die Schüler-App reicht ein, HeLP Desk bestätigt. Ohne Anmeldung gibt es eine Demo im Browser.
+   ===================================================================== */
+const PK_KAT = {
+  starter: { name: 'Starter', info: 'Gibt es in fast jeder Stunde', farbe: '#1FA83A' },
+  wildcard: { name: 'Wildcards', info: 'Größere Beiträge, meist nach Absprache', farbe: '#0078FF' },
+  idee: { name: 'Eigene Idee', info: 'Die Punkte legt die Lehrkraft beim Bestätigen fest', farbe: '#FE0176' },
+};
+const PK_SKALEN = { mss: { name: 'Notenpunkte 0–15', kurz: 'NP' }, note: { name: 'Noten 1–6', kurz: 'Note' }, punkte: { name: 'nur Punkte', kurz: '' } };
+const PK_WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+// Notenpunkte-Tabelle aus dem Punktekonto-Verfahren
+const PK_TABELLE_MSS = [[95, 999, 15], [90, 94, 14], [85, 89, 13], [80, 84, 12], [75, 79, 11], [70, 74, 10], [65, 69, 9], [60, 64, 8], [55, 59, 7], [52, 54, 6], [48, 51, 5], [45, 47, 4], [38, 44, 3], [31, 37, 2], [21, 30, 1], [0, 20, 0]].map(([min, max, note]) => ({ min, max, note }));
+// Noten 1–6 aus derselben Tabelle nach der üblichen Zuordnung (15–13 → 1, 12–10 → 2 … 0 → 6)
+const PK_TABELLE_NOTE = [1, 2, 3, 4, 5, 6].map(n => {
+  const z = PK_TABELLE_MSS.filter(g => (g.note === 0 ? 6 : 6 - Math.ceil(g.note / 3)) === n);
+  return { min: Math.min(...z.map(g => g.min)), max: Math.max(...z.map(g => g.max)), note: n };
+});
+const PK_VORLAGE = () => ({
+  aktiv: true, skala: 'mss', beginn: '', ende: '', wochenlimit: 2, anwesenheitPflicht: true, ideeMaxEp: 10, rhythmus: [], freieTage: [],
+  challenges: [
+    ['mitarbeit', 'starter', '⚡', 'Mitarbeit/aktive Teilnahme', 6, 7, false, 'Pünktlich da, stellt Rückfragen, startet direkt in die Übungszeit, hält durch, beachtet Regeln und Sicherheit, fair. Bei Entschuldigung eine passende Ersatzaufgabe (Rücksprache Lehrkraft).'],
+    ['manager', 'starter', '🛠', 'Manager-Rolle', 4, 7, false, 'Auf- und Abbau, Schiedsrichter, Zeitnehmer, Regelwärter – jede Stunde neu verteilt, zu Beginn bei der Lehrkraft melden.'],
+    ['support', 'starter', '🤝', 'Support-Crew', 2, 7, false, 'Mitschüler:innen beim Üben unterstützen.'],
+    ['aufwaermen', 'wildcard', '🔥', 'Aufwärmprogramm', 8, 2, true, 'Zum Thema ein passendes Aufwärmprogramm ausarbeiten und anleiten.'],
+    ['protokoll', 'wildcard', '🗒', 'Stundenprotokoll', 6, 2, false, 'Stundeninhalt, was habe ich gelernt, woran muss ich noch arbeiten? (1 Seite, handschriftlich)'],
+    ['ausarbeitung', 'wildcard', '📚', 'Ausarbeitung', 10, 2, true, 'Zu einem Bereich passend zum Thema, mit kurzer Vorstellung.'],
+    ['spiel', 'wildcard', '🎮', 'Spiel', 6, 2, true, 'Zum Thema ein passendes Spiel ausarbeiten und anleiten.'],
+    ['idee', 'idee', '💡', 'Deine Idee', null, 1, true, 'Deine Idee passt zum Thema und bringt den Unterricht voran.'],
+  ].map(([id, kategorie, icon, name, ep, max, absprache, beschreibung]) => ({ id, kategorie, icon, name, ep, max, absprache, beschreibung, lernaufgabeId: null })),
+  notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })),
+});
+// Schulferien Rheinland-Pfalz – bei Bedarf um weitere Schuljahre ergänzen
+const PK_FERIEN = [
+  ['2025-10-13', '2025-10-24', 'Herbstferien'], ['2025-12-22', '2026-01-07', 'Weihnachtsferien'], ['2026-03-30', '2026-04-10', 'Osterferien'], ['2026-06-29', '2026-08-07', 'Sommerferien'],
+  ['2026-10-05', '2026-10-16', 'Herbstferien'], ['2026-12-23', '2027-01-08', 'Weihnachtsferien'], ['2027-03-22', '2027-04-02', 'Osterferien'], ['2027-06-28', '2027-08-06', 'Sommerferien'],
+  ['2027-10-04', '2027-10-15', 'Herbstferien'], ['2027-12-23', '2028-01-07', 'Weihnachtsferien'], ['2028-04-10', '2028-04-21', 'Osterferien'], ['2028-07-03', '2028-08-11', 'Sommerferien'],
+];
+const PK_ISO = /^\d{4}-\d\d-\d\d$/;
+const pkIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const pkTag = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const pkHeute = () => pkIso(new Date());
+const pkWt = iso => (pkTag(iso).getDay() + 6) % 7 + 1; // 1 = Montag
+const pkDatum = (iso, mitTag = true) => iso ? pkTag(iso).toLocaleDateString('de-DE', { ...(mitTag ? { weekday: 'short' } : {}), day: '2-digit', month: '2-digit' }) : '–';
+const pkDatumLang = iso => iso ? pkTag(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
+function pkWoche(iso) {
+  const d = pkTag(iso); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const j = new Date(d.getFullYear(), 0, 4);
+  return `${d.getFullYear()}-W${1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7)}`;
+}
+const pkFerienAm = iso => PK_FERIEN.find(([a, b]) => iso >= a && iso <= b)?.[2] || '';
+const pkZahl = (v, d) => v === null ? null : v === '' || v === undefined || !Number.isFinite(+v) ? d : Math.max(0, Math.round(+v));
+
+/* Einstellungen im Plan */
+function pkNorm(r) {
+  if (!r || typeof r !== 'object') return null;
+  const stunde = v => Math.min(SCHULSTUNDEN.length, Math.max(1, Math.round(+v) || 1));
+  return {
+    aktiv: r.aktiv !== false,
+    skala: PK_SKALEN[r.skala] ? r.skala : 'mss',
+    beginn: PK_ISO.test(r.beginn || '') ? r.beginn : '',
+    ende: PK_ISO.test(r.ende || '') ? r.ende : '',
+    wochenlimit: pkZahl(r.wochenlimit, 2),
+    anwesenheitPflicht: r.anwesenheitPflicht !== false,
+    ideeMaxEp: pkZahl(r.ideeMaxEp, 10) ?? 10,
+    rhythmus: (Array.isArray(r.rhythmus) ? r.rhythmus : []).filter(x => x && +x.wochentag >= 1 && +x.wochentag <= 7)
+      .map(x => { const von = stunde(x.von); return { wochentag: +x.wochentag, von, bis: Math.max(von, stunde(x.bis ?? von)) }; }),
+    freieTage: (Array.isArray(r.freieTage) ? r.freieTage : []).filter(x => PK_ISO.test(x?.datum || '')).map(x => ({ datum: x.datum, grund: String(x.grund || '') })),
+    challenges: (Array.isArray(r.challenges) ? r.challenges : []).map(c => ({
+      id: String(c.id || uid()), kategorie: PK_KAT[c.kategorie] ? c.kategorie : 'starter', icon: [...String(c.icon || '⭐')].slice(0, 2).join(''),
+      name: String(c.name || ''), ep: c.ep == null || c.ep === '' ? null : pkZahl(c.ep, 0), max: c.max == null || c.max === '' ? null : pkZahl(c.max, 1),
+      absprache: !!c.absprache, beschreibung: String(c.beschreibung || ''), lernaufgabeId: c.lernaufgabeId || null,
+    })),
+    notentabelle: (Array.isArray(r.notentabelle) ? r.notentabelle : []).map(g => ({ min: pkZahl(g.min, 0), max: pkZahl(g.max, 0), note: pkZahl(g.note, 0) })).sort((a, b) => b.min - a.min),
+  };
+}
+// Unterrichtstermine zwischen zwei Tagen nach dem Rhythmus, ohne Ausfall
+function pkTermine(von, bis, wochentage, ausfall) {
+  const aus = new Set(ausfall.map(a => a.datum)), out = [];
+  if (!PK_ISO.test(von || '') || !PK_ISO.test(bis || '') || !wochentage.size) return out;
+  for (let d = pkTag(von), n = 0; pkIso(d) <= bis && n < 800; d.setDate(d.getDate() + 1), n++) {
+    const iso = pkIso(d); if (wochentage.has(pkWt(iso)) && !aus.has(iso)) out.push(iso);
+  }
+  return out;
+}
+// Ausfall im Zeitraum: Ferien und freie Tage, aber nur an Unterrichtstagen (hält die Liste kurz)
+function pkAusfall(k) {
+  const out = [], wt = new Set(k.rhythmus.map(r => r.wochentag)), frei = new Map(k.freieTage.map(f => [f.datum, f.grund || 'frei']));
+  if (!k.beginn || !k.ende || !wt.size) return out;
+  for (let d = pkTag(k.beginn), n = 0; pkIso(d) <= k.ende && n < 800; d.setDate(d.getDate() + 1), n++) {
+    const iso = pkIso(d); if (!wt.has(pkWt(iso))) continue;
+    const grund = frei.get(iso) || pkFerienAm(iso); if (grund) out.push({ datum: iso, grund });
+  }
+  return out;
+}
+// Konfiguration im Format help-punktekonto/1 (das liest die Schüler-App)
+function pkKonfigAusPlan(doc) {
+  const k = doc.punktekonto;
+  return {
+    format: 'help-punktekonto/1', thema: doc.plan.planname || '', skala: k.skala, wochenlimit: k.wochenlimit, anwesenheitPflicht: k.anwesenheitPflicht, ideeMaxEp: k.ideeMaxEp,
+    rhythmus: k.rhythmus.map(r => ({ wochentag: r.wochentag, beginn: SCHULSTUNDEN[r.von - 1][1], ende: SCHULSTUNDEN[r.bis - 1][2] })),
+    ausfall: pkAusfall(k),
+    challenges: k.challenges.map(c => ({ ...c })),
+    notentabelle: k.notentabelle.map(g => ({ ...g })),
+  };
+}
+function pkPruefen(doc) {
+  const k = doc.punktekonto, f = [];
+  if (!k?.aktiv) return ['Das Punktekonto ist für diesen Plan nicht eingeschaltet.'];
+  if (!k.beginn || !k.ende) f.push('Beginn und Ende des Zeitraums fehlen.');
+  else if (k.ende < k.beginn) f.push('Das Ende liegt vor dem Beginn.');
+  if (!k.rhythmus.length) f.push('Es ist noch kein Unterrichtstag eingetragen.');
+  if (!k.challenges.length) f.push('Es gibt noch keine Challenge.');
+  if (k.challenges.some(c => !c.name.trim())) f.push('Eine Challenge hat keinen Namen.');
+  if (k.skala !== 'punkte' && !k.notentabelle.length) f.push('Die Notentabelle ist leer.');
+  return f;
+}
+
+/* Auswertung – dieselben Regeln wie in der Schüler-App (siehe PUNKTEKONTO-EINRICHTUNG.md) */
+const pkFremd = p => !!(p.von && p.mail && p.von !== p.mail);
+const pkZaehlt = p => p.status === 'bestaetigt' && !!p.geaendertId && p.geaendertId !== p.vonId && !pkFremd(p);
+function pkTabelle(tab, quote) {
+  if (quote >= 1) return tab;
+  const oben = Math.max(...tab.map(g => g.max));
+  return tab.map(g => ({ ...g, min: Math.round(g.min * quote), max: g.max === oben ? g.max : Math.round(g.max * quote) }));
+}
+function pkNote(summe, tab) {
+  const t = [...tab].sort((a, b) => b.min - a.min);
+  return (t.find(g => summe >= g.min && summe <= g.max) || (summe < 0 ? t.at(-1) : t[0]))?.note ?? null;
+}
+function pkStand(kt, t) {
+  const eig = PK.punkte.filter(p => p.kontoId === kt.id && p.mail === t.mail);
+  const summe = eig.filter(pkZaehlt).reduce((s, p) => s + (+p.ep || 0), 0);
+  const tage = Object.keys(t.anw), anw = tage.filter(d => t.anw[d]).length, quote = tage.length ? anw / tage.length : 1;
+  const tab = pkTabelle(kt.k.notentabelle || [], quote).slice().sort((a, b) => a.min - b.min);
+  const note = kt.k.skala === 'punkte' || !tab.length ? null : pkNote(summe, tab);
+  const naechste = tab.find(g => g.min > summe) || null, aktuell = [...tab].reverse().find(g => summe >= g.min) || tab[0] || null;
+  return { eig, summe, anw, tage: tage.length, quote, note, naechste, aktuell, offen: eig.filter(p => p.status === 'eingereicht').length };
+}
+function pkNoteFarbe(note, skala) {
+  if (note == null) return '';
+  return lpStufeFarbe((skala === 'note' ? (6 - note) / 5 : note / 15) * 5);
+}
+const pkNoteText = (note, skala) => note == null ? '–' : skala === 'mss' ? `${note} NP` : `Note ${note}`;
+function pkHinweise(kt, p) {
+  const h = [], k = kt.k, t = PK.teil.find(x => x.kontoId === kt.id && x.mail === p.mail);
+  const c = (k.challenges || []).find(x => x.id === p.challengeId);
+  if (pkFremd(p)) h.push('Eingereicht von einem anderen Konto');
+  if (!t) h.push('Nicht in der Kursliste');
+  if (!c) h.push('Challenge gibt es nicht mehr');
+  if (p.datum && (p.datum < kt.beginn || p.datum > kt.ende)) h.push('Außerhalb des Zeitraums');
+  if (k.anwesenheitPflicht && t && t.anw[p.datum] !== true) h.push(t.anw[p.datum] === false ? 'An diesem Tag gefehlt' : 'Anwesenheit an diesem Tag nicht erfasst');
+  const mit = PK.punkte.filter(x => x.kontoId === kt.id && x.mail === p.mail && x.status !== 'abgelehnt');
+  if (k.wochenlimit != null && mit.filter(x => pkWoche(x.datum) === pkWoche(p.datum)).length > k.wochenlimit) h.push(`Mehr als ${k.wochenlimit} in dieser Woche`);
+  if (c?.max != null && mit.filter(x => x.challengeId === p.challengeId).length > c.max) h.push(`Höchstens ${c.max}× im Zeitraum`);
+  return h;
+}
+
+/* ---------------------------------------------------------------- Datenquelle: SharePoint oder Demo */
+const PK_LISTEN = { konten: 'HeLP Punktekonten', teil: 'HeLP Punktekonto-Teilnahme', punkte: 'HeLP Punkte' };
+const PK_FELDER = {
+  konten: 'Title,PlanId,KursId,KursName,LehrkraftEmail,Beginn,Ende,Status,Konfiguration',
+  teil: 'Title,KontoId,StudentEmail,Anwesenheit',
+  punkte: 'Title,KontoId,StudentEmail,ChallengeId,EP,Datum,Notiz,Status,Ablehnungsgrund,LernaufgabeId',
+};
+const PK_DEMO_LS = LS('help-punktekonto-demo');
+const PK = { quelle: null, site: null, liste: {}, konten: [], teil: [], punkte: [], status: '', fehler: '', fehlen: null, stand: 0, sel: null, tab: 'einreichungen', datum: null, sort: 'punkte', ablehnen: null, ich: '', ichId: '', planId: null };
+const pkJson = (s, d) => { try { return JSON.parse(s) ?? d; } catch { return d; } };
+const pkMail = s => String(s || '').trim().toLowerCase();
+function pkAusItem(liste, it) {
+  const f = it.fields || {}, cb = it.createdBy?.user || {}, mb = it.lastModifiedBy?.user || {};
+  if (liste === 'konten') return { id: String(it.id), titel: f.Title || '', planId: f.PlanId || '', kursId: f.KursId || '', kursName: f.KursName || '', lehrkraft: pkMail(f.LehrkraftEmail), beginn: f.Beginn || '', ende: f.Ende || '', status: f.Status || 'aktiv', k: pkJson(f.Konfiguration, {}) || {} };
+  if (liste === 'teil') return { id: String(it.id), kontoId: String(f.KontoId ?? ''), name: f.Title || f.StudentEmail || '', mail: pkMail(f.StudentEmail), anw: pkJson(f.Anwesenheit, {}) || {} };
+  return {
+    id: String(it.id), kontoId: String(f.KontoId ?? ''), mail: pkMail(f.StudentEmail), titel: f.Title || '', challengeId: f.ChallengeId || '', ep: f.EP == null ? null : +f.EP, datum: f.Datum || '',
+    notiz: f.Notiz || '', status: f.Status || 'eingereicht', grund: f.Ablehnungsgrund || '', laId: f.LernaufgabeId || '', t: Date.parse(it.createdDateTime) || 0,
+    von: pkMail(cb.email), vonId: cb.id || '', geaendertId: mb.id || '', geaendertName: mb.displayName || '',
+  };
+}
+const pkSp = {
+  name: 'sp',
+  async laden() {
+    let url; try { url = new URL(LP.cfg.site || LP_SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
+    const site = await lpG(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,displayName`);
+    const listen = await lpGAlle(`/sites/${site.id}/lists?$select=id,displayName&$top=200`);
+    const liste = Object.fromEntries(Object.entries(PK_LISTEN).map(([k, n]) => [k, listen.find(l => l.displayName === n)?.id]));
+    const fehlen = Object.entries(PK_LISTEN).filter(([k]) => !liste[k]).map(([, n]) => n);
+    if (fehlen.length) throw Object.assign(new Error(`Auf der SharePoint-Seite „${site.displayName}“ fehlen die Listen ${fehlen.map(n => `„${n}“`).join(', ')}.`), { fehlen });
+    PK.site = site; PK.liste = liste;
+    PK.ich = pkMail(M.konto?.username); PK.ichId = M.konto?.localAccountId || '';
+    const b = `/sites/${site.id}/lists/`, opt = { scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' } };
+    const konten = (await graphAlle(`${b}${liste.konten}/items?$top=500&$expand=fields($select=${PK_FELDER.konten})`, opt)).map(i => pkAusItem('konten', i));
+    // Teilnahme und Einreichungen nur für laufende und eigene Konten
+    const relevant = konten.filter(k => k.status !== 'abgeschlossen' || k.lehrkraft === PK.ich);
+    const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PK_FELDER[l]})&$filter=fields/KontoId eq ${+k.id}`, opt).then(v => v.map(i => pkAusItem(l, i)));
+    const [teil, punkte] = await Promise.all(['teil', 'punkte'].map(l => Promise.all(relevant.map(k => je(l, k))).then(x => x.flat())));
+    return { konten, teil, punkte };
+  },
+  async neu(l, fields) { return pkAusItem(l, await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items`, { scopes: LP_SCOPES, json: { fields } })); },
+  async setzen(l, id, fields) { await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items/${id}/fields`, { scopes: LP_SCOPES, method: 'PATCH', json: fields }); },
+  async mitglieder(kursId) {
+    const v = await graphAlle(`/education/classes/${kursId}/members?$select=id,displayName,mail,userPrincipalName`, { scopes: T_SCOPES.kurse });
+    return v.map(u => ({ name: u.displayName || '', mail: pkMail(u.mail || u.userPrincipalName) })).filter(u => u.mail);
+  },
+};
+// Demo: alles im Browser, mit ausgedachten Lernenden (Name „Demo …“)
+const PK_DEMO_NAMEN = ['Ada Demo', 'Ben Beispiel', 'Cem Muster', 'Dana Probe', 'Emil Test', 'Fiona Fiktiv', 'Gül Exempel', 'Hannes Platzhalter', 'Ida Ausgedacht'];
+const pkDemoDaten = () => pkJson(localStorage.getItem(PK_DEMO_LS), null);
+const pkDemoSpeichern = d => localStorage.setItem(PK_DEMO_LS, JSON.stringify(d));
+function pkDemoErzeugen() {
+  const heute = pkTag(pkHeute()), tage = n => { const d = new Date(heute); d.setDate(d.getDate() + n); return pkIso(d); };
+  const k = { ...PK_VORLAGE(), beginn: tage(-38), ende: tage(24), rhythmus: [{ wochentag: 1, von: 1, bis: 2 }, { wochentag: 3, von: 3, bis: 4 }, { wochentag: 5, von: 5, bis: 6 }] };
+  const doc = { plan: { planname: 'Ausdauer (Demo)' }, punktekonto: k };
+  const cfg = pkKonfigAusPlan(doc);
+  const termine = pkTermine(k.beginn, pkHeute(), new Set(k.rhythmus.map(r => r.wochentag)), cfg.ausfall);
+  let n = 1; const id = () => String(n++);
+  const konto = { id: id(), fields: { Title: 'Ausdauer (Demo) · Demo-Kurs 11a', PlanId: 'demo', KursId: 'demo-kurs', KursName: 'Demo-Kurs 11a', LehrkraftEmail: 'demo@schule', Beginn: k.beginn, Ende: k.ende, Status: 'aktiv', Konfiguration: JSON.stringify(cfg) } };
+  const zufall = (() => { let s = 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+  const lernende = PK_DEMO_NAMEN.map((name, i) => ({ name, mail: `demo${i + 1}@schule` }));
+  const teil = lernende.map(l => ({ id: id(), fields: { Title: l.name, KontoId: +konto.id, StudentEmail: l.mail, Anwesenheit: JSON.stringify(Object.fromEntries(termine.slice(0, -1).map(d => [d, zufall() > .12]))) } }));
+  const punkte = [];
+  lernende.forEach((l, i) => {
+    const anw = pkJson(teil[i].fields.Anwesenheit, {}), da = Object.keys(anw).filter(d => anw[d]);
+    da.forEach((d, j) => {
+      if (zufall() < .45) return;
+      const c = cfg.challenges[Math.floor(zufall() * (j % 4 ? 3 : cfg.challenges.length - 1))];
+      const status = j < da.length - 2 ? (zufall() < .1 ? 'abgelehnt' : 'bestaetigt') : 'eingereicht';
+      punkte.push({ id: id(), createdBy: { user: { email: l.mail, id: 'id-' + l.mail } }, lastModifiedBy: { user: status === 'eingereicht' ? { id: 'id-' + l.mail } : { id: 'demo-lk', displayName: 'Demo-Lehrkraft' } }, createdDateTime: d + 'T14:00:00Z',
+        fields: { Title: c.name, KontoId: +konto.id, StudentEmail: l.mail, ChallengeId: c.id, EP: c.ep ?? 4, Datum: d, Notiz: ['Habe den Aufbau übernommen', 'War die ganze Stunde dabei', 'Habe Ben beim Dehnen geholfen', 'Protokoll liegt im Ordner'][j % 4], Status: status, Ablehnungsgrund: status === 'abgelehnt' ? 'Nicht mit mir abgesprochen' : '' } });
+    });
+  });
+  // eine Einreichung für den letzten Termin, an dem die Anwesenheit noch fehlt – zeigt den Hinweis beim Bestätigen
+  const dl = termine.at(-1);
+  if (dl) punkte.push({ id: id(), createdBy: { user: { email: lernende[4].mail, id: 'id-' + lernende[4].mail } }, lastModifiedBy: { user: { id: 'id-' + lernende[4].mail } }, createdDateTime: dl + 'T13:00:00Z', fields: { Title: 'Aufwärmprogramm', KontoId: +konto.id, StudentEmail: lernende[4].mail, ChallengeId: 'aufwaermen', EP: 8, Datum: dl, Notiz: 'Habe das Aufwärmen mit Musik angeleitet', Status: 'eingereicht' } });
+  // ein Beispiel, das nicht zählt: selbst als „bestätigt“ angelegt
+  const d0 = Object.keys(pkJson(teil[2].fields.Anwesenheit, {}))[0];
+  if (d0) punkte.push({ id: id(), createdBy: { user: { email: lernende[2].mail, id: 'id-' + lernende[2].mail } }, lastModifiedBy: { user: { id: 'id-' + lernende[2].mail } }, createdDateTime: d0 + 'T15:00:00Z', fields: { Title: 'Ausarbeitung', KontoId: +konto.id, StudentEmail: lernende[2].mail, ChallengeId: 'ausarbeitung', EP: 10, Datum: d0, Notiz: 'selbst bestätigt', Status: 'bestaetigt' } });
+  return { n, konten: [konto], teil, punkte };
+}
+const pkDemo = {
+  name: 'demo',
+  async laden() {
+    let d = pkDemoDaten(); if (!d) { d = pkDemoErzeugen(); pkDemoSpeichern(d); }
+    PK.ich = 'demo@schule'; PK.ichId = 'demo-lk';
+    return { konten: d.konten.map(i => pkAusItem('konten', i)), teil: d.teil.map(i => pkAusItem('teil', i)), punkte: d.punkte.map(i => pkAusItem('punkte', i)) };
+  },
+  async neu(l, fields) {
+    const d = pkDemoDaten() || pkDemoErzeugen(), it = { id: String(d.n++), fields, createdBy: { user: { email: PK.ich, id: PK.ichId } }, lastModifiedBy: { user: { id: PK.ichId } }, createdDateTime: new Date().toISOString() };
+    d[l].push(it); pkDemoSpeichern(d); return pkAusItem(l, it);
+  },
+  async setzen(l, id, fields) {
+    const d = pkDemoDaten(), it = d?.[l].find(x => x.id === id); if (!it) throw new Error('Eintrag nicht gefunden.');
+    Object.assign(it.fields, fields); it.lastModifiedBy = { user: { id: PK.ichId, displayName: 'Demo-Lehrkraft' } }; pkDemoSpeichern(d);
+  },
+  async mitglieder() { return PK_DEMO_NAMEN.slice(0, 6).map((name, i) => ({ name: name.replace('Demo', 'Neu'), mail: `neu${i + 1}@schule` })); },
+};
+const pkQ = () => PK.quelle === 'demo' ? pkDemo : pkSp;
+
+/* Pläne mit Punktekonto, die für einen Kurs noch nicht gestartet sind */
+function pkPlaene() {
+  const plaene = S.plaene.map(r => { const d = pkJson(r.json, null); return d?.punktekonto?.aktiv ? { rec: r, doc: d } : null; }).filter(Boolean);
+  if (P.plan?.punktekonto?.aktiv) { const i = plaene.findIndex(x => x.doc.id === P.plan.id); const e = { rec: null, doc: P.plan }; if (i >= 0) plaene[i].doc = P.plan; else plaene.push(e); }
+  return plaene;
+}
+function pkBereit() {
+  const out = [];
+  pkPlaene().forEach(({ doc }) => {
+    const zs = PK.quelle === 'demo' ? [{ klasse: { id: 'demo-neu-' + doc.id, name: 'Demo-Kurs 11b' }, kurs: true }] : M.cfg ? zuordnungen(doc.id).filter(z => z.kurs) : [];
+    zs.filter(z => !PK.konten.some(k => k.planId === doc.id && k.kursId === z.klasse.id)).forEach(z => out.push({ doc, z }));
+  });
+  return out;
+}
+
+/* ---------------------------------------------------------------- Ansicht */
+const pkV = () => $('#pkAnsicht');
+const pkKonto = () => PK.konten.find(k => k.id === PK.sel);
+const pkTeil = kt => PK.teil.filter(t => t.kontoId === kt.id).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const pkOffen = kt => PK.punkte.filter(p => p.kontoId === kt.id && p.status === 'eingereicht');
+const pkWtSet = kt => new Set((kt.k.rhythmus || []).map(r => r.wochentag));
+const pkAlleTermine = kt => pkTermine(kt.beginn, kt.ende, pkWtSet(kt), kt.k.ausfall || []);
+function pkRest(kt) {
+  const h = pkHeute(), tage = Math.round((pkTag(kt.ende) - pkTag(h)) / 864e5);
+  return { tage, termine: pkAlleTermine(kt).filter(d => d >= h).length };
+}
+const pkRestText = kt => { const r = pkRest(kt); return kt.status === 'abgeschlossen' ? 'abgeschlossen' : r.tage < 0 ? 'Zeitraum vorbei' : r.tage === 0 ? 'endet heute' : `noch ${r.tage} Tag${r.tage === 1 ? '' : 'e'} · ${r.termine} Termin${r.termine === 1 ? '' : 'e'}`; };
+const pkFotoP = t => lpFoto({ name: t.name, mail: PK.quelle === 'demo' ? '' : t.mail, strike: '' });
+const PK_SYMBOL = '<svg viewBox="0 0 24 24"><use href="#i-punkte"/></svg>';
+
+function pkOeffnen(opt = {}) {
+  const v = pkV();
+  if (opt.demo) { PK.quelle = 'demo'; PK.konten = []; PK.sel = null; }
+  else if (!PK.quelle) PK.quelle = M.konto ? 'sp' : null;
+  if (opt.planId) PK.planId = opt.planId;
+  if (!v.firstChild) {
+    v.innerHTML = `<header class="pl-top lp-top">
+        <button class="btn ghost" data-pk="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
+        <div class="pl-titel"><span class="pl-art">HeLP</span>Punktekonto</div><span class="pk-demo-band hidden" id="pkDemoBand">Demo</span><span style="flex:1"></span>
+        <span class="lp-stand" id="pkStand"></span>
+        <button class="btn icon ghost" data-pk="laden" title="Neu laden">⟳</button></header>
+      <div class="lp-body" id="pkBody">
+        <aside class="lp-liste"><div class="lp-zahl pk-listenkopf" id="pkZahl"></div><div class="lp-karten" id="pkKarten"></div><div class="pk-listenfuss" id="pkFuss"></div></aside>
+        <main class="lp-detail" id="pkDetail"></main>
+      </div>`;
+    pkEreignisse(v);
+  }
+  v.classList.remove('hidden'); document.body.classList.add('pk-offen'); document.title = 'Punktekonto – HeLP Desk';
+  pkZeichnen();
+  if (PK.quelle && (opt.demo || !PK.stand || Date.now() - PK.stand > 5 * 6e4) && PK.status !== 'laden') pkNeuLaden();
+}
+function pkSchliessen() {
+  pkV().classList.add('hidden'); document.body.classList.remove('pk-offen');
+  document.title = P.plan && planOffen() ? (P.plan.plan.planname || 'HeLP-Plan') + ' · HeLP Desk' : 'HeLP Desk';
+}
+async function pkNeuLaden() {
+  PK.status = 'laden'; PK.fehler = ''; PK.fehlen = null; pkZeichnen();
+  try {
+    const d = await pkQ().laden(); Object.assign(PK, d); PK.status = 'ok'; PK.stand = Date.now();
+    if (!PK.konten.some(k => k.id === PK.sel)) {
+      const vomPlan = PK.planId && PK.konten.filter(k => k.planId === PK.planId);
+      PK.sel = (vomPlan?.length ? vomPlan : PK.konten.filter(k => k.status !== 'abgeschlossen'))[0]?.id || null;
+      if (PK.sel && !pkOffen(pkKonto()).length) PK.tab = 'klasse';
+    }
+  } catch (e) {
+    PK.status = 'fehler'; PK.fehlen = e?.fehlen || null;
+    PK.fehler = e?.status === 403 || e?.status === 401 ? 'Kein Zugriff auf die SharePoint-Listen. Prüfe, ob du Mitglied der HeLP-Seite bist.' : e?.status === 404 ? 'Die SharePoint-Seite wurde nicht gefunden.' : (e?.message || String(e));
+  }
+  pkZeichnen();
+}
+function pkZeichnen() { if (!pkV().firstChild) return; pkListe(); pkDetail(); }
+function pkListe() {
+  $('#pkDemoBand').classList.toggle('hidden', PK.quelle !== 'demo');
+  $('#pkStand').textContent = PK.status === 'laden' ? '⟳ wird geladen …' : PK.stand ? 'Stand ' + new Date(PK.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  const karte = kt => {
+    const o = pkOffen(kt).length, n = pkTeil(kt).length;
+    return `<button class="lp-karte pk-karte${kt.id === PK.sel ? ' an' : ''}" data-konto="${esc(kt.id)}"><span class="pk-medaille${kt.status === 'abgeschlossen' ? ' aus' : ''}">${PK_SYMBOL}</span>
+      <span class="lp-kname"><b>${esc(kt.k.thema || kt.titel)}</b><small>${esc(kt.kursName)} · ${n} Lernende</small><small class="pk-rest">${esc(pkRestText(kt))}</small></span>
+      <span class="lp-rechts">${o ? `<span class="lp-pille pk-offen-pille" title="Offene Einreichungen">${o}</span>` : '<span class="lp-pille leer" title="Keine offenen Einreichungen">✓</span>'}</span></button>`;
+  };
+  const meine = PK.konten.filter(k => k.lehrkraft === PK.ich), andere = PK.konten.filter(k => k.lehrkraft !== PK.ich);
+  const aktiv = l => l.filter(k => k.status !== 'abgeschlossen'), zu = l => l.filter(k => k.status === 'abgeschlossen');
+  const bereit = PK.quelle ? pkBereit() : [];
+  const gruppe = (titel, l) => l.length ? `<div class="pk-gruppe">${titel}</div>` + l.map(karte).join('') : '';
+  $('#pkZahl').textContent = PK.konten.length ? `${aktiv(PK.konten).length} laufende${PK.konten.length > aktiv(PK.konten).length ? `, ${zu(PK.konten).length} abgeschlossene` : ''}` : '';
+  $('#pkKarten').innerHTML = (bereit.length ? `<div class="pk-gruppe">Bereit zum Start</div>` + bereit.map(({ doc, z }) => `<div class="pk-bereit"><span class="pk-medaille neu">${PK_SYMBOL}</span><span class="lp-kname"><b>${esc(doc.plan.planname || 'Plan ohne Namen')}</b><small>${esc(z.klasse.name)}</small></span><button class="btn prim klein" data-start="${esc(doc.id)}" data-kurs="${esc(z.klasse.id)}">Starten</button></div>`).join('') : '')
+    + gruppe('Meine Punktekonten', aktiv(meine)) + gruppe('Kolleg:innen', aktiv(andere)) + gruppe('Abgeschlossen', zu(PK.konten));
+  $('#pkFuss').innerHTML = PK.quelle === 'demo' ? `<button class="btn klein ghost" data-pk="demoNeu" title="Demo-Daten neu würfeln">↺ Demo zurücksetzen</button>${M.konto ? '<button class="btn klein ghost" data-pk="echt">Zu meinen Punktekonten</button>' : ''}` : '';
+}
+function pkDetail() {
+  const d = $('#pkDetail'), body = $('#pkBody'), kt = pkKonto();
+  body.classList.toggle('detail', !!kt);
+  if (!PK.quelle) {
+    d.innerHTML = `<div class="lp-leer">${PK_SYMBOL}<b>Punktekonto</b>Bonuspunkte für Challenges wie „Aufwärmprogramm angeleitet“ – die Lernenden reichen in der HeLP-App ein, du bestätigst hier.<br>Die Punktekonten liegen in SharePoint – dafür brauchst du deine Schulanmeldung.<br>
+      ${M.cfg ? '<button class="btn prim" data-pk="anmelden">Anmelden</button> ' : ''}<button class="btn" data-pk="demo">Mit Beispieldaten ansehen</button></div>`; return;
+  }
+  const fehlen = PK.fehlen ? `<div class="lp-leer">${PK_SYMBOL}<b>Die Punktekonto-Listen fehlen noch</b>${esc(PK.fehler)}<br>Die Einrichtung (einmalig, durch die Besitzer der HeLP-Seite) steht in <b>PUNKTEKONTO-EINRICHTUNG.md</b> im Projekt der Schüler-App.<br><button class="btn" data-pk="demo">Mit Beispieldaten ansehen</button></div>` : '';
+  const fehler = PK.fehler && !PK.fehlen ? `<div class="lp-fehler">⚠ ${esc(PK.fehler)} <button class="btn klein" data-pk="laden">Erneut versuchen</button></div>` : '';
+  if (!kt) {
+    d.innerHTML = fehlen || fehler + (PK.status === 'laden' ? `<div class="lp-leer">${PK_SYMBOL}<b>Punktekonten werden geladen …</b></div>`
+      : `<div class="lp-leer">${PK_SYMBOL}<b>${PK.konten.length ? 'Wähle ein Punktekonto' : 'Noch kein Punktekonto'}</b>${PK.konten.length ? '' : 'Schalte das Punktekonto in einem Plan ein (Plankopf → Punktekonto) und ordne den Plan einem Kursteam zu. Dann erscheint er links unter „Bereit zum Start“.'}</div>`);
+    return;
+  }
+  const teil = pkTeil(kt), offen = pkOffen(kt), r = pkRest(kt), staende = teil.map(t => pkStand(kt, t));
+  const schnitt = staende.length ? Math.round(staende.reduce((s, x) => s + x.summe, 0) / staende.length) : 0;
+  const gesamt = Math.max(1, Math.round((pkTag(kt.ende) - pkTag(kt.beginn)) / 864e5)), vergangen = Math.min(1, Math.max(0, (gesamt - Math.max(0, r.tage)) / gesamt));
+  const u = 2 * Math.PI * 20, ring = `<svg class="lp-ring pk-zeitring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#EFEDF3" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#FE0176" stroke-width="6" stroke-linecap="round" stroke-dasharray="${u * vergangen} ${u}" transform="rotate(-90 24 24)"/></svg>`;
+  const plan = pkPlaene().find(x => x.doc.id === kt.planId);
+  let tab = '';
+  if (PK.tab === 'einreichungen') tab = pkTabEinreichungen(kt, offen);
+  else if (PK.tab === 'klasse') tab = pkTabKlasse(kt, teil);
+  else if (PK.tab === 'anwesenheit') tab = pkTabAnwesenheit(kt, teil);
+  else tab = pkTabKonto(kt, plan);
+  d.innerHTML = `${fehler}<button class="btn lp-zurueck" data-pk="liste">‹ Alle Punktekonten</button>
+    <section class="lp-karte-w lp-held pk-held"><span class="pk-medaille gross">${PK_SYMBOL}</span>
+      <div><h2>${esc(kt.k.thema || kt.titel)}</h2><div class="lp-chips"><span class="lp-chip">${esc(kt.kursName)}</span><span class="lp-chip">${pkDatumLang(kt.beginn)} – ${pkDatumLang(kt.ende)}</span>${kt.k.skala !== 'punkte' ? `<span class="lp-chip">${PK_SKALEN[kt.k.skala]?.name || ''}</span>` : ''}${kt.status === 'abgeschlossen' ? '<span class="lp-chip pk-zu">abgeschlossen</span>' : ''}</div></div>
+      ${kt.status === 'abgeschlossen' ? '<span></span>' : `<button class="btn prim lp-ci-start" data-pk="anwesenheitHeute"><svg viewBox="0 0 24 24"><use href="#i-lernprofis"/></svg>Anwesenheit</button>`}
+      <div class="lp-kacheln pk-kacheln">
+        <div class="lp-kachel">${ring}<div><small>Zeitraum</small><b>${kt.status === 'abgeschlossen' ? '✓' : r.tage < 0 ? 'vorbei' : r.termine}</b><span class="unter">${kt.status === 'abgeschlossen' ? 'abgeschlossen' : r.tage < 0 ? '' : `Termin${r.termine === 1 ? '' : 'e'} übrig · ${r.tage} Tag${r.tage === 1 ? '' : 'e'}`}</span></div></div>
+        <button class="lp-kachel pk-kachel-knopf${offen.length ? ' warten' : ''}" data-tab="einreichungen"><div><small>Offene Einreichungen</small><b>${offen.length}</b><span class="unter">${offen.length ? 'warten auf dich' : 'alles bestätigt'}</span></div></button>
+        <div class="lp-kachel"><div><small>Lernende</small><b>${teil.length}</b><span class="unter">im Kurs</span></div></div>
+        <div class="lp-kachel"><div><small>Ø Kontostand</small><b>${schnitt}</b><span class="unter">Punkte</span></div></div>
+      </div></section>
+    <div class="lp-tabs">${[['einreichungen', `Einreichungen${offen.length ? ` <i class="pk-zaehler">${offen.length}</i>` : ''}`], ['klasse', 'Klasse'], ['anwesenheit', 'Anwesenheit'], ['konto', 'Konto']].map(([k, t]) => `<button data-tab="${k}" class="${PK.tab === k ? 'an' : ''}">${t}</button>`).join('')}</div>
+    ${tab}`;
+  lpFotosBeobachten(d);
+}
+const pkChallenge = (kt, id) => (kt.k.challenges || []).find(c => c.id === id);
+function pkEinreichung(kt, p, offen) {
+  const t = PK.teil.find(x => x.kontoId === kt.id && x.mail === p.mail) || { name: p.mail || 'Unbekannt', mail: p.mail };
+  const c = pkChallenge(kt, p.challengeId), farbe = PK_KAT[c?.kategorie]?.farbe || '#8E8A99', h = offen ? pkHinweise(kt, p) : [];
+  const la = c?.lernaufgabeId && pkPlaene().find(x => x.doc.id === kt.planId)?.doc.lernaufgaben.find(l => l.id === c.lernaufgabeId);
+  const kopf = `${pkFotoP(t)}<div class="pk-e-text"><b>${esc(t.name)}</b><div class="pk-e-ch" style="--k:${farbe}"><span>${esc(c?.icon || '❓')}</span>${esc(c?.name || p.titel || p.challengeId)}${la ? ` <small>· LA ${laKurz(la)}</small>` : ''}</div>
+    <small class="pk-e-meta">für ${pkDatum(p.datum)}${p.t ? ` · eingereicht ${pkDatum(pkIso(new Date(p.t)), false)}` : ''}</small>${p.notiz ? `<p>„${esc(p.notiz)}“</p>` : ''}
+    ${h.length ? `<div class="pk-hinweise">${h.map(x => `<span>⚠ ${esc(x)}</span>`).join('')}</div>` : ''}</div>`;
+  if (!offen) {
+    const zaehlt = pkZaehlt(p), st = p.status === 'abgelehnt' ? ['abgelehnt', 'nein'] : zaehlt ? ['bestätigt', 'ja'] : ['zählt nicht', 'nein'];
+    return `<div class="pk-e erledigt">${kopf}<div class="pk-e-rechts"><span class="pk-ep">${p.ep ?? '–'}<small>P</small></span><span class="pk-status ${st[1]}" title="${!zaehlt && p.status === 'bestaetigt' ? 'Nicht von einer Lehrkraft bestätigt – zählt nicht' : esc(p.grund)}">${st[0]}</span>
+      ${kt.status !== 'abgeschlossen' ? `<button class="btn klein ghost" data-zurueck="${esc(p.id)}" title="Wieder auf „offen“ setzen">↺</button>` : ''}</div>${p.status === 'abgelehnt' && p.grund ? `<small class="pk-grund">Grund: ${esc(p.grund)}</small>` : ''}</div>`;
+  }
+  const idee = c && c.ep == null, ep = p.ep ?? c?.ep ?? 0;
+  return `<div class="pk-e${h.length ? ' warn' : ''}${PK.ablehnen === p.id ? ' ablehnen' : ''}" data-e="${esc(p.id)}">${kopf}
+    <div class="pk-e-rechts"><label class="pk-stepper" title="${idee ? `Punkte festlegen (höchstens ${kt.k.ideeMaxEp})` : 'Punkte'}"><button data-ep="-1">−</button><input type="number" min="0" max="${idee ? kt.k.ideeMaxEp : 99}" value="${ep}" data-ep-wert><button data-ep="1">+</button></label>
+      <button class="btn prim" data-ja="${esc(p.id)}">✓ Bestätigen</button><button class="btn" data-nein="${esc(p.id)}">Ablehnen</button></div>
+    ${PK.ablehnen === p.id ? `<div class="pk-ablehnen"><input type="text" placeholder="Grund für die Lernenden (optional), z. B. „nicht abgesprochen“" data-grund><button class="btn gefahr" data-nein-ok="${esc(p.id)}">Ablehnen</button><button class="btn ghost" data-nein-weg>Abbrechen</button></div>` : ''}</div>`;
+}
+function pkTabEinreichungen(kt, offen) {
+  const ohne = offen.filter(p => !pkHinweise(kt, p).length);
+  const erledigt = PK.punkte.filter(p => p.kontoId === kt.id && p.status !== 'eingereicht').sort((a, b) => b.t - a.t || b.datum.localeCompare(a.datum));
+  return `<section class="pk-liste">
+    ${offen.length ? `<div class="pk-leiste"><b>${offen.length} offen</b>${ohne.length > 1 ? `<button class="btn" data-pk="alleJa">✓ Alle ohne Hinweis bestätigen (${ohne.length})</button>` : ''}</div>`
+      + offen.map(p => [p, pkHinweise(kt, p).length ? 0 : 1]).sort((a, b) => a[1] - b[1] || a[0].datum.localeCompare(b[0].datum) || a[0].t - b[0].t).map(x => x[0]).map(p => pkEinreichung(kt, p, true)).join('')
+      : `<div class="lp-karte-w pk-alles-gut"><b>✓ Keine offenen Einreichungen</b><span>Neue Einreichungen aus der HeLP-App erscheinen hier.</span></div>`}
+    ${erledigt.length ? `<details class="pk-erledigt"${offen.length ? '' : ' open'}><summary>Bearbeitet (${erledigt.length})</summary>${erledigt.slice(0, 80).map(p => pkEinreichung(kt, p, false)).join('')}</details>` : ''}</section>`;
+}
+function pkTabKlasse(kt, teil) {
+  const rows = teil.map(t => ({ t, s: pkStand(kt, t) }));
+  rows.sort((a, b) => PK.sort === 'name' ? a.t.name.localeCompare(b.t.name, 'de') : b.s.summe - a.s.summe || a.t.name.localeCompare(b.t.name, 'de'));
+  const skala = kt.k.skala;
+  return `<section class="lp-karte-w pk-klasse"><h3>Klasse<small><span class="lp-seg">${[['punkte', 'nach Punkten'], ['name', 'nach Namen']].map(([k, t]) => `<button data-sort="${k}" class="${PK.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
+    ${rows.length ? rows.map(({ t, s }) => {
+      const von = s.aktuell?.min ?? 0, bis = s.naechste?.min ?? Math.max(s.summe, 1), anteil = s.naechste ? Math.max(0, Math.min(1, (s.summe - von) / Math.max(1, bis - von))) : 1, f = pkNoteFarbe(s.note, skala);
+      return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.quote < 1 ? ` · Tabelle ${Math.round(s.quote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
+        <span class="pk-z-spur" title="${s.naechste ? `${s.naechste.min - s.summe} Punkte bis ${pkNoteText(s.naechste.note, skala)}` : 'höchste Stufe erreicht'}"><span class="lp-balken"><span class="spur"><i style="--c:${f || '#FE0176'};width:${anteil * 100}%"></i></span></span><small>${skala === 'punkte' ? '' : s.naechste ? `${s.naechste.min - s.summe} bis ${pkNoteText(s.naechste.note, skala)}` : 'Höchststufe'}</small></span>
+        <b class="pk-z-punkte">${s.summe}<small>P</small></b>${skala === 'punkte' ? '' : `<span class="lp-pille" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${pkNoteText(s.note, skala)}</span>`}</summary>
+        <div class="pk-z-eintraege">${s.eig.length ? s.eig.sort((a, b) => b.datum.localeCompare(a.datum)).map(p => { const c = pkChallenge(kt, p.challengeId); return `<span class="pk-z-e ${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? 'ja' : 'nein'}">${esc(c?.icon || '')} ${esc(c?.name || p.titel)} <small>${pkDatum(p.datum)}</small><b>${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? '+' + p.ep : p.status === 'abgelehnt' ? 'abgelehnt' : 'zählt nicht'}</b></span>`; }).join('') : '<span class="lp-hinweis">Noch keine Einreichungen.</span>'}</div></details>`;
+    }).join('') : '<p class="lp-hinweis">Noch niemand im Kurs. Unter „Konto“ die Kursliste abgleichen.</p>'}</section>`;
+}
+function pkTabAnwesenheit(kt, teil) {
+  const h = pkHeute(), termine = pkAlleTermine(kt).filter(d => d <= h).reverse();
+  const tag = PK.datum || termine[0] || h, ausfall = (kt.k.ausfall || []).find(a => a.datum === tag);
+  const erfasst = d => teil.filter(t => t.anw[d] !== undefined).length;
+  const da = teil.filter(t => t.anw[tag] === true).length, weg = teil.filter(t => t.anw[tag] === false).length;
+  return `<section class="lp-karte-w pk-anw"><h3>Anwesenheit<small>Tippen: anwesend → gefehlt → offen</small></h3>
+    <div class="pk-termine">${[...new Set([tag, ...termine])].sort().reverse().slice(0, 14).map(d => `<button data-tag="${d}" class="${d === tag ? 'an' : ''}${erfasst(d) === teil.length && teil.length ? ' voll' : erfasst(d) ? ' teil' : ''}">${pkDatum(d)}<small>${erfasst(d) ? `${erfasst(d)}/${teil.length}` : d === h ? 'heute' : 'offen'}</small></button>`).join('')}
+      <label class="btn klein lp-datum" title="Anderen Tag wählen">📅 Tag …<input type="date" data-tag-wahl value="${tag}" min="${kt.beginn}" max="${kt.ende}"></label></div>
+    ${ausfall ? `<div class="lp-fehler">An diesem Tag fällt Unterricht aus (${esc(ausfall.grund)}).</div>` : ''}
+    <div class="pk-anw-kopf"><b>${pkDatumLang(tag)}</b><span>${da} anwesend · ${weg} gefehlt · ${teil.length - da - weg} offen</span>${kt.status !== 'abgeschlossen' && da + weg < teil.length ? '<button class="btn" data-pk="alleDa">Alle übrigen anwesend</button>' : ''}</div>
+    <div class="pk-kacheln-anw">${teil.map(t => { const w = t.anw[tag]; return `<button class="pk-person ${w === true ? 'da' : w === false ? 'weg' : ''}" data-anw="${esc(t.id)}"${kt.status === 'abgeschlossen' ? ' disabled' : ''}>${pkFotoP(t)}<b>${esc(t.name)}</b><small>${w === true ? '✓ anwesend' : w === false ? '✕ gefehlt' : 'offen'}</small></button>`; }).join('')}</div></section>`;
+}
+function pkTabKonto(kt, plan) {
+  const k = kt.k, kats = Object.keys(PK_KAT);
+  return `<div class="lp-raster">
+    <section class="lp-karte-w"><h3>Regeln</h3><dl class="pk-regeln">
+      <dt>Unterricht</dt><dd>${(k.rhythmus || []).map(r => `${PK_WOCHENTAGE[r.wochentag - 1]} ${r.beginn}–${r.ende}`).join(', ') || '–'}</dd>
+      <dt>Wochenlimit</dt><dd>${k.wochenlimit == null ? 'keins' : `höchstens ${k.wochenlimit} Einreichungen je Woche`}</dd>
+      <dt>Anwesenheit</dt><dd>${k.anwesenheitPflicht ? 'einreichen nur für Tage mit Anwesenheit' : 'keine Voraussetzung'}</dd>
+      <dt>Ausfall</dt><dd>${(k.ausfall || []).length ? `${k.ausfall.length} Termine (${[...new Set(k.ausfall.map(a => a.grund))].join(', ')})` : 'keiner'}</dd>
+      <dt>Note</dt><dd>${PK_SKALEN[k.skala]?.name || '–'}${k.skala !== 'punkte' ? ', bei Fehlzeiten wird die Tabelle anteilig gesenkt' : ''}</dd></dl></section>
+    <section class="lp-karte-w"><h3>Verwalten</h3><div class="pk-aktionen">
+      ${plan ? `<button class="btn" data-pk="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pk="ausPlan" title="Challenges, Regeln und Notentabelle aus dem Plan übernehmen – die Einreichungen bleiben">⟳ Einstellungen aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
+      <button class="btn" data-pk="kursliste" title="Neue Mitglieder des Kursteams aufnehmen">👥 Kursliste abgleichen</button>
+      <button class="btn" data-pk="csv">⤓ Als Tabelle exportieren (CSV)</button>
+      ${kt.lehrkraft === PK.ich || PK.quelle === 'demo' ? `<button class="btn${kt.status === 'abgeschlossen' ? '' : ' gefahr'}" data-pk="abschliessen">${kt.status === 'abgeschlossen' ? 'Wieder öffnen' : 'Punktekonto abschließen'}</button>` : ''}</div>
+      <p class="fe-tipp">Abgeschlossene Konten bleiben als Nachweis erhalten; die Lernenden sehen sie nur noch an.</p></section>
+    <section class="lp-karte-w breit"><h3>Challenges</h3><div class="pk-ch-uebersicht">${kats.map(kat => { const l = (k.challenges || []).filter(c => c.kategorie === kat); return l.length ? `<div><div class="pk-kat" style="--k:${PK_KAT[kat].farbe}">${PK_KAT[kat].name}</div>${l.map(c => `<div class="pk-ch-zeile"><span>${esc(c.icon)}</span><b>${esc(c.name)}</b><small>${c.ep == null ? `bis ${k.ideeMaxEp} P` : c.ep + ' P'}${c.max != null ? ` · ${c.max}×` : ''}${c.absprache ? ' · Absprache' : ''}</small></div>`).join('')}</div>` : ''; }).join('')}</div></section>
+    ${k.skala !== 'punkte' ? `<section class="lp-karte-w breit"><h3>Notentabelle<small>Punkte → ${PK_SKALEN[k.skala]?.kurz}</small></h3><div class="pk-noten">${[...(k.notentabelle || [])].sort((a, b) => b.min - a.min).map(g => { const f = pkNoteFarbe(g.note, k.skala); return `<span style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}"><b>${g.note}</b>${g.min}${g.max >= 999 ? '+' : '–' + g.max}</span>`; }).join('')}</div></section>` : ''}
+  </div>`;
+}
+
+/* ---------------------------------------------------------------- Aktionen */
+async function pkSetzen(l, item, felder, lokal, meldung) {
+  const alt = Object.fromEntries(Object.keys(lokal).map(k => [k, item[k]]));
+  Object.assign(item, lokal); if (l === 'punkte') { item.geaendertId = PK.ichId; } pkZeichnen();
+  try { await pkQ().setzen(l, item.id, felder); if (meldung) toast(meldung); return true; }
+  catch (e) { Object.assign(item, alt); pkZeichnen(); toast('Nicht gespeichert: ' + (e?.message || e)); return false; }
+}
+async function pkStarten(planId, kursId) {
+  const x = pkPlaene().find(p => p.doc.id === planId), z = pkBereit().find(b => b.doc.id === planId && b.z.klasse.id === kursId)?.z;
+  if (!x || !z) return;
+  const doc = x.doc, f = pkPruefen(doc);
+  if (f.length) {
+    modal('Punktekonto noch nicht startklar', `<p>Im Plan „${esc(doc.plan.planname)}“ fehlt noch etwas:</p><ul>${f.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`, [['Schließen', ''], ['Plan öffnen', 'prim', () => { pkPlanOeffnen(planId, true); }]]);
+    return;
+  }
+  const k = doc.punktekonto;
+  if (!confirm(`Punktekonto „${doc.plan.planname}“ für ${z.klasse.name} starten?\n\n${pkDatumLang(k.beginn)} – ${pkDatumLang(k.ende)}, ${k.challenges.length} Challenges.\nDie Lernenden sehen es danach in der HeLP-App.`)) return;
+  toast('Punktekonto wird angelegt …');
+  try {
+    const q = pkQ(), mitglieder = await q.mitglieder(z.klasse.id);
+    if (!mitglieder.length) throw new Error('Im Kursteam sind keine Lernenden eingetragen.');
+    const kt = await q.neu('konten', { Title: `${doc.plan.planname} · ${z.klasse.name}`, PlanId: doc.id, KursId: z.klasse.id, KursName: z.klasse.name, LehrkraftEmail: PK.ich, Beginn: k.beginn, Ende: k.ende, Status: 'aktiv', Konfiguration: JSON.stringify(pkKonfigAusPlan(doc)) });
+    PK.konten.push(kt);
+    for (const m of mitglieder) PK.teil.push(await q.neu('teil', { Title: m.name, KontoId: +kt.id, StudentEmail: m.mail, Anwesenheit: '{}' }));
+    PK.sel = kt.id; PK.tab = 'anwesenheit'; pkZeichnen();
+    toast(`Punktekonto für ${z.klasse.name} gestartet – ${mitglieder.length} Lernende.`);
+  } catch (e) { toast('Nicht gestartet: ' + (e?.message || e)); pkNeuLaden(); }
+}
+async function pkKurslisteAbgleichen(kt) {
+  try {
+    const da = new Set(pkTeil(kt).map(t => t.mail)), neu = (await pkQ().mitglieder(kt.kursId)).filter(m => !da.has(m.mail));
+    if (!neu.length) return toast('Die Kursliste ist aktuell.');
+    if (!confirm(`${neu.length} neue Lernende aufnehmen?\n\n${neu.map(m => m.name).join('\n')}`)) return;
+    for (const m of neu) PK.teil.push(await pkQ().neu('teil', { Title: m.name, KontoId: +kt.id, StudentEmail: m.mail, Anwesenheit: '{}' }));
+    pkZeichnen(); toast(`${neu.length} Lernende aufgenommen.`);
+  } catch (e) { toast('Kursliste: ' + (e?.message || e)); }
+}
+function pkCsv(kt) {
+  const z = v => `"${String(v ?? '').replace(/"/g, '""')}"`, skala = kt.k.skala;
+  const zeilen = [['Name', 'E-Mail', 'Punkte', skala === 'punkte' ? '' : PK_SKALEN[skala].name, 'anwesend', 'erfasst', 'offen'].filter(Boolean)]
+    .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.note]), s.anw, s.tage, s.offen]; }));
+  dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Punktekonto ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
+}
+async function pkPlanOeffnen(planId, einstellungen) {
+  const rec = S.plaene.find(r => r.id === planId);
+  pkSchliessen();
+  if (P.plan?.id !== planId) { if (!rec) return toast('Der Plan liegt nicht auf diesem Gerät.'); if (P.plan && planOffen()) planSpeichern(true); planOeffnen(rec); }
+  if (einstellungen) setTimeout(pkEinstellungen, 80);
+}
+function pkEreignisse(v) {
+  v.addEventListener('click', async e => {
+    const a = e.target.closest('[data-pk]')?.dataset.pk, kt = pkKonto();
+    if (a === 'zurueck') return pkSchliessen();
+    if (a === 'laden') return pkNeuLaden();
+    if (a === 'liste') { PK.sel = null; return pkZeichnen(); }
+    if (a === 'demo') { PK.quelle = 'demo'; PK.sel = null; PK.stand = 0; return pkNeuLaden(); }
+    if (a === 'demoNeu') { localStorage.removeItem(PK_DEMO_LS); PK.sel = null; return pkNeuLaden(); }
+    if (a === 'echt') { PK.quelle = 'sp'; PK.sel = null; PK.konten = []; return pkNeuLaden(); }
+    if (a === 'anmelden') { try { await m365Anmelden(); } catch (err) { toast(err.message); } if (M.konto) { PK.quelle = 'sp'; pkNeuLaden(); } return; }
+    if (a === 'anwesenheitHeute') { PK.tab = 'anwesenheit'; PK.datum = null; return pkDetail(); }
+    if (a === 'planOeffnen' && kt) return pkPlanOeffnen(kt.planId, false);
+    if (a === 'ausPlan' && kt) {
+      const doc = pkPlaene().find(x => x.doc.id === kt.planId)?.doc; if (!doc) return;
+      const f = pkPruefen(doc); if (f.length) return toast(f[0]);
+      if (!confirm('Challenges, Regeln und Notentabelle aus dem Plan übernehmen? Bestehende Einreichungen und die Anwesenheit bleiben.')) return;
+      const k = pkKonfigAusPlan(doc);
+      return pkSetzen('konten', kt, { Konfiguration: JSON.stringify(k), Beginn: doc.punktekonto.beginn, Ende: doc.punktekonto.ende }, { k, beginn: doc.punktekonto.beginn, ende: doc.punktekonto.ende }, 'Einstellungen übernommen – die Lernenden sehen sie beim nächsten Öffnen.');
+    }
+    if (a === 'kursliste' && kt) return pkKurslisteAbgleichen(kt);
+    if (a === 'csv' && kt) return pkCsv(kt);
+    if (a === 'abschliessen' && kt) {
+      const zu = kt.status !== 'abgeschlossen';
+      if (zu && pkOffen(kt).length && !confirm(`Es gibt noch ${pkOffen(kt).length} offene Einreichungen. Trotzdem abschließen?`)) return;
+      return pkSetzen('konten', kt, { Status: zu ? 'abgeschlossen' : 'aktiv' }, { status: zu ? 'abgeschlossen' : 'aktiv' }, zu ? 'Punktekonto abgeschlossen.' : 'Punktekonto wieder geöffnet.');
+    }
+    if (a === 'alleJa' && kt) {
+      const l = pkOffen(kt).filter(p => !pkHinweise(kt, p).length);
+      for (const p of l) { const ep = p.ep ?? pkChallenge(kt, p.challengeId)?.ep ?? 0; await pkSetzen('punkte', p, { Status: 'bestaetigt', EP: ep }, { status: 'bestaetigt', ep }); }
+      return toast(`${l.length} Einreichungen bestätigt.`);
+    }
+    if (a === 'alleDa' && kt) {
+      const tag = $('[data-tag].an', v)?.dataset.tag || PK.datum || pkHeute(), l = pkTeil(kt).filter(t => t.anw[tag] === undefined);
+      await Promise.all(l.map(t => { const anw = { ...t.anw, [tag]: true }; return pkSetzen('teil', t, { Anwesenheit: JSON.stringify(anw) }, { anw }); }));
+      return toast(`${l.length} als anwesend eingetragen.`);
+    }
+    const st = e.target.closest('[data-start]'); if (st) return pkStarten(st.dataset.start, st.dataset.kurs);
+    const k = e.target.closest('[data-konto]');
+    if (k) { if (PK.sel !== k.dataset.konto) { PK.sel = k.dataset.konto; PK.datum = null; PK.ablehnen = null; const n = pkKonto(); PK.tab = pkOffen(n).length ? 'einreichungen' : PK.tab === 'einreichungen' ? 'klasse' : PK.tab; } pkZeichnen(); $('#pkDetail').scrollTop = 0; return; }
+    const t = e.target.closest('[data-tab]'); if (t) { PK.tab = t.dataset.tab; return pkDetail(); }
+    const so = e.target.closest('[data-sort]'); if (so) { e.preventDefault(); PK.sort = so.dataset.sort; return pkDetail(); }
+    const tg = e.target.closest('[data-tag]'); if (tg) { PK.datum = tg.dataset.tag; return pkDetail(); }
+    if (!kt) return;
+    const st2 = e.target.closest('[data-ep]');
+    if (st2) { e.preventDefault(); const i = st2.parentNode.querySelector('[data-ep-wert]'); i.value = Math.max(0, Math.min(+i.max || 99, (+i.value || 0) + +st2.dataset.ep)); return; }
+    const ja = e.target.closest('[data-ja]');
+    if (ja) {
+      const p = PK.punkte.find(x => x.id === ja.dataset.ja), ep = Math.max(0, +ja.closest('.pk-e').querySelector('[data-ep-wert]').value || 0);
+      return pkSetzen('punkte', p, { Status: 'bestaetigt', EP: ep }, { status: 'bestaetigt', ep }, `Bestätigt: +${ep} Punkte.`);
+    }
+    const nein = e.target.closest('[data-nein]'); if (nein) { PK.ablehnen = nein.dataset.nein; pkDetail(); setTimeout(() => $('[data-grund]', v)?.focus(), 30); return; }
+    if (e.target.closest('[data-nein-weg]')) { PK.ablehnen = null; return pkDetail(); }
+    const nok = e.target.closest('[data-nein-ok]');
+    if (nok) { const p = PK.punkte.find(x => x.id === nok.dataset.neinOk), grund = $('[data-grund]', v)?.value.trim() || ''; PK.ablehnen = null; return pkSetzen('punkte', p, { Status: 'abgelehnt', Ablehnungsgrund: grund }, { status: 'abgelehnt', grund }, 'Abgelehnt.'); }
+    const zr = e.target.closest('[data-zurueck]');
+    if (zr) { const p = PK.punkte.find(x => x.id === zr.dataset.zurueck); return pkSetzen('punkte', p, { Status: 'eingereicht', Ablehnungsgrund: '' }, { status: 'eingereicht', grund: '' }, 'Wieder offen.'); }
+    const an = e.target.closest('[data-anw]');
+    if (an) {
+      const tn = PK.teil.find(x => x.id === an.dataset.anw), tag = $('[data-tag].an', v)?.dataset.tag || PK.datum || pkHeute(), w = tn.anw[tag];
+      const anw = { ...tn.anw }; if (w === true) anw[tag] = false; else if (w === false) delete anw[tag]; else anw[tag] = true;
+      return pkSetzen('teil', tn, { Anwesenheit: JSON.stringify(anw) }, { anw });
+    }
+  });
+  v.addEventListener('change', e => { if (e.target.matches('[data-tag-wahl]') && e.target.value) { PK.datum = e.target.value; pkDetail(); } });
+  v.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-grund]')) $('[data-nein-ok]', v)?.click(); });
+}
+$('#saPunkte').onclick = () => pkOeffnen();
+$('#plPunkte').onclick = () => pkEinstellungen();
+
+/* ---------------------------------------------------------------- Einstellungen im Plan */
+function pkPanelHTML() {
+  const k = P.plan.punktekonto;
+  const zs = M.cfg ? zuordnungen(P.plan.id).filter(z => z.kurs) : [];
+  return `<div class="h3">Punktekonto</div>
+    <div class="pk-panel${k?.aktiv ? ' an' : ''}"><span class="pk-medaille${k?.aktiv ? '' : ' aus'}">${PK_SYMBOL}</span><div>${k?.aktiv
+      ? `<b>eingeschaltet</b><small>${k.challenges.length} Challenges${k.beginn && k.ende ? ` · ${pkDatum(k.beginn, false)}–${pkDatum(k.ende, false)}` : ''}${pkPruefen(P.plan).length ? ' · noch nicht startklar' : ''}</small>`
+      : '<b>aus</b><small>Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht</small>'}</div></div>
+    <div class="row2"><button class="btn klein${k?.aktiv ? '' : ' prim'}" data-pp="punktekonto">${k?.aktiv ? 'Einstellungen …' : 'Einrichten …'}</button>${k?.aktiv && (zs.length || !M.cfg) ? `<button class="btn klein" data-pp="punktekontoAuf">${M.cfg ? 'Konten öffnen' : 'Demo ansehen'}</button>` : ''}</div>`;
+}
+function pkPlanKnopf() {
+  const b = $('#plPunkte'); if (!b || !P.plan) return;
+  const an = !!P.plan.punktekonto?.aktiv; b.classList.toggle('an', an); b.querySelector('span').textContent = an ? 'Punktekonto ✓' : 'Punktekonto';
+}
+function pkEinstellungen() {
+  if (!P.plan) return;
+  let e = P.plan.punktekonto ? pkNorm(JSON.parse(JSON.stringify(P.plan.punktekonto))) : null;
+  const las = P.plan.lernaufgaben;
+  const bg = modal('Punktekonto · ' + esc(P.plan.plan.planname || 'Plan'), '<div class="pk-cfg"></div>', [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
+    if (e) { const leer = e.challenges.find(c => !c.name.trim()); if (leer) { toast('Eine Challenge hat noch keinen Namen.'); return false; } }
+    planMutate(() => { P.plan.punktekonto = e ? pkNorm(e) : null; }); pkPlanKnopf();
+    if (e?.aktiv) { const f = pkPruefen(P.plan); toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : 'Gespeichert. Gestartet wird je Kurs unter „Punktekonto“.'); }
+  }]]);
+  $('.modal', bg).classList.add('breit', 'pk-modal');
+  const box = $('.pk-cfg', bg);
+  const termineInfo = () => {
+    if (!e?.beginn || !e?.ende || !e.rhythmus.length) return 'Trage Zeitraum und Unterrichtstage ein, dann zählt HeLP Desk die Termine.';
+    const aus = pkAusfall(e), n = pkTermine(e.beginn, e.ende, new Set(e.rhythmus.map(r => r.wochentag)), aus).length;
+    return `<b>${n} Termine</b> im Zeitraum${aus.length ? ` – ${aus.length} fallen aus (${[...new Set(aus.map(a => a.grund))].join(', ')})` : ''}.`;
+  };
+  const stundenOpt = w => SCHULSTUNDEN.map(([n, von, bis]) => `<option value="${n}"${n === w ? ' selected' : ''}>${n}. Std. (${von})</option>`).join('');
+  const zeichnen = () => {
+    if (!e) {
+      box.innerHTML = `<div class="pk-intro"><span class="pk-medaille gross">${PK_SYMBOL}</span><div><h3>Punktekonto für diesen Plan</h3>
+        <p>Die Lernenden sammeln Punkte für Challenges – etwa <i>Mitarbeit</i>, <i>Aufwärmprogramm anleiten</i> oder eine eigene Idee. Sie reichen in der HeLP-App ein, du bestätigst in HeLP Desk. Die Punkte ergeben über eine Notentabelle eine Note.</p>
+        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird später je Kursteam.</p>
+        <div class="pk-intro-knoepfe"><button class="btn prim" data-c="vorlage">Mit Vorlage beginnen<small>8 Challenges und Notentabelle aus dem Punktekonto-Verfahren (Sport, B. Busch)</small></button><button class="btn" data-c="leer">Leer beginnen<small>Eigene Challenges und Notentabelle</small></button></div></div></div>`;
+      return;
+    }
+    const nm = (k, w, ph = '', typ = 'text', extra = '') => `<input type="${typ}" data-c-f="${k}" value="${esc(w ?? '')}" placeholder="${esc(ph)}" ${extra}>`;
+    box.innerHTML = `<label class="pk-schalter"><input type="checkbox" data-c-f="aktiv"${e.aktiv ? ' checked' : ''}><span></span><b>Punktekonto für diesen Plan eingeschaltet</b></label>
+      <div class="pk-cfg-raster">
+        <section class="pk-abschnitt"><h4>Zeitraum &amp; Regeln</h4>
+          <div class="row2"><label class="f"><span>Beginn</span>${nm('beginn', e.beginn, '', 'date')}</label><label class="f"><span>Ende</span>${nm('ende', e.ende, '', 'date')}</label></div>
+          <div class="f"><span>Bewertung</span><span class="lp-seg pk-seg">${Object.entries(PK_SKALEN).map(([k, s]) => `<button data-skala="${k}" class="${e.skala === k ? 'an' : ''}">${s.name}</button>`).join('')}</span></div>
+          <div class="row2"><label class="f"><span>Höchstens je Woche</span>${nm('wochenlimit', e.wochenlimit, 'kein Limit', 'number', 'min="1" max="20"')}</label><label class="f"><span>Eigene Idee: höchstens</span>${nm('ideeMaxEp', e.ideeMaxEp, '10', 'number', 'min="1" max="99"')}</label></div>
+          <label class="pk-check"><input type="checkbox" data-c-f="anwesenheitPflicht"${e.anwesenheitPflicht ? ' checked' : ''}> Einreichen nur für Tage, an denen die Person anwesend war</label>
+        </section>
+        <section class="pk-abschnitt"><h4>Unterrichtstage</h4>
+          ${e.rhythmus.map((r, i) => `<div class="pk-rh" data-i="${i}"><select data-r="wochentag">${PK_WOCHENTAGE.slice(0, 6).map((w, j) => `<option value="${j + 1}"${r.wochentag === j + 1 ? ' selected' : ''}>${w}</option>`).join('')}</select><select data-r="von">${stundenOpt(r.von)}</select><span>bis</span><select data-r="bis">${stundenOpt(r.bis)}</select><button class="btn ghost icon" data-c="rhWeg" title="Entfernen">✕</button></div>`).join('')}
+          <button class="btn klein" data-c="rhNeu">+ Unterrichtstag</button>
+          <div class="pk-freie">${e.freieTage.map((f, i) => `<span class="lp-chip">${pkDatum(f.datum)}${f.grund ? ' · ' + esc(f.grund) : ''}<button data-c="freiWeg" data-i="${i}" title="Entfernen">✕</button></span>`).join('')}<label class="btn klein lp-datum">+ freier Tag<input type="date" data-c="freiNeu"></label></div>
+          <p class="fe-tipp pk-termine-info">${termineInfo()}</p><p class="fe-tipp">Ferien in Rheinland-Pfalz sind schon berücksichtigt.</p>
+        </section>
+      </div>
+      <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small></h4>
+        ${Object.entries(PK_KAT).map(([kat, info]) => `<div class="pk-kat" style="--k:${info.farbe}">${info.name}<small>${info.info}</small></div>
+          <div class="pk-ch-liste">${e.challenges.map((c, i) => c.kategorie !== kat ? '' : `<div class="pk-ch" data-i="${i}" style="--k:${info.farbe}">
+            <input class="pk-ch-icon" data-ch="icon" value="${esc(c.icon)}" maxlength="4" title="Symbol (Emoji)">
+            <div class="pk-ch-mitte"><input class="pk-ch-name" data-ch="name" value="${esc(c.name)}" placeholder="Name der Challenge"><textarea data-ch="beschreibung" rows="2" placeholder="Was genau ist zu tun? (sehen die Lernenden)">${esc(c.beschreibung)}</textarea>
+              <div class="pk-ch-optionen"><label class="pk-check"><input type="checkbox" data-ch="absprache"${c.absprache ? ' checked' : ''}> vorher absprechen</label>
+              ${las.length ? `<select data-ch="lernaufgabeId" title="Gehört zu einer Lernaufgabe dieses Plans"><option value="">keine Lernaufgabe</option>${las.map(l => `<option value="${esc(l.id)}"${c.lernaufgabeId === l.id ? ' selected' : ''}>LA ${laKurz(l)} ${esc(l.titel.slice(0, 40))}</option>`).join('')}</select>` : ''}</div></div>
+            <div class="pk-ch-zahlen">${kat === 'idee' ? `<span class="pk-ch-ep frei" title="Punkte legt die Lehrkraft beim Bestätigen fest">bis ${e.ideeMaxEp}<small>Punkte</small></span>` : `<label class="pk-ch-ep"><input type="number" min="0" max="99" data-ch="ep" value="${c.ep ?? ''}"><small>Punkte</small></label>`}
+              <label class="pk-ch-ep"><input type="number" min="1" max="99" data-ch="max" value="${c.max ?? ''}" placeholder="∞"><small>× höchstens</small></label></div>
+            <button class="btn ghost icon pk-ch-weg" data-c="chWeg" title="Challenge entfernen">✕</button></div>`).join('')}
+            <button class="btn klein pk-ch-neu" data-c="chNeu" data-kat="${kat}">+ ${kat === 'idee' ? 'Idee-Challenge' : info.name.replace(/s$/, '')}</button></div>`).join('')}
+      </section>
+      ${e.skala === 'punkte' ? '' : `<section class="pk-abschnitt"><h4>Notentabelle<small>ab wie vielen Punkten welche ${e.skala === 'mss' ? 'Notenpunkte' : 'Note'}</small></h4>
+        <div class="pk-nt">${e.notentabelle.map((g, i) => { const f = pkNoteFarbe(g.note, e.skala); return `<div class="pk-nt-z" data-i="${i}"><span class="pk-nt-note" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${g.note}</span><span>ab</span><input type="number" min="0" data-g="min" value="${g.min}"><span>Punkte</span><button class="btn ghost icon" data-c="ntWeg" title="Zeile entfernen">✕</button></div>`; }).join('')}</div>
+        <div class="pk-nt-knoepfe"><button class="btn klein" data-c="ntNeu">+ Zeile</button><button class="btn klein ghost" data-c="ntVorlage">Vorlage ${e.skala === 'mss' ? 'Notenpunkte' : 'Noten 1–6'} einsetzen</button></div>
+        <p class="fe-tipp">Wer gefehlt hat, braucht anteilig weniger Punkte: Bei 80 % Anwesenheit gelten 80 % der Grenzen.</p></section>`}`;
+  };
+  // Obergrenzen der Notentabelle ergeben sich aus der nächsthöheren Zeile
+  const ntFolgen = () => { e.notentabelle.sort((a, b) => b.min - a.min); e.notentabelle.forEach((g, i) => { g.max = i ? Math.max(g.min, e.notentabelle[i - 1].min - 1) : 999; }); };
+  zeichnen();
+  box.addEventListener('click', ev => {
+    const c = ev.target.closest('[data-c]')?.dataset.c, i = +ev.target.closest('[data-i]')?.dataset.i;
+    if (c === 'vorlage') { e = PK_VORLAGE(); e.beginn = ''; return zeichnen(); }
+    if (c === 'leer') { e = { ...PK_VORLAGE(), challenges: [], notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })) }; return zeichnen(); }
+    if (c === 'rhNeu') { const l = e.rhythmus.at(-1); e.rhythmus.push(l ? { ...l, wochentag: Math.min(5, l.wochentag + 1) } : { wochentag: 1, von: 1, bis: 2 }); return zeichnen(); }
+    if (c === 'rhWeg') { e.rhythmus.splice(i, 1); return zeichnen(); }
+    if (c === 'freiWeg') { e.freieTage.splice(+ev.target.closest('[data-c]').dataset.i, 1); return zeichnen(); }
+    if (c === 'chNeu') { const kat = ev.target.closest('[data-kat]').dataset.kat; e.challenges.push({ id: uid(), kategorie: kat, icon: kat === 'idee' ? '💡' : '⭐', name: '', ep: kat === 'idee' ? null : 4, max: kat === 'starter' ? null : 2, absprache: kat !== 'starter', beschreibung: '', lernaufgabeId: null }); zeichnen(); return $(`.pk-ch[data-i="${e.challenges.length - 1}"] .pk-ch-name`, box)?.focus(); }
+    if (c === 'chWeg') { const ch = e.challenges[i]; if (ch.name && !confirm(`Challenge „${ch.name}“ entfernen?`)) return; e.challenges.splice(i, 1); return zeichnen(); }
+    if (c === 'ntNeu') { const u = e.notentabelle.at(-1); e.notentabelle.push({ min: 0, max: 0, note: u ? (e.skala === 'note' ? Math.min(6, u.note + 1) : Math.max(0, u.note - 1)) : 0 }); ntFolgen(); return zeichnen(); }
+    if (c === 'ntWeg') { e.notentabelle.splice(i, 1); ntFolgen(); return zeichnen(); }
+    if (c === 'ntVorlage') { e.notentabelle = (e.skala === 'note' ? PK_TABELLE_NOTE : PK_TABELLE_MSS).map(g => ({ ...g })); return zeichnen(); }
+    const sk = ev.target.closest('[data-skala]');
+    if (sk) { ev.preventDefault(); const alt = e.skala; e.skala = sk.dataset.skala; if (alt !== e.skala && e.skala !== 'punkte' && (alt === 'punkte' || confirm(`Notentabelle durch die Vorlage für ${PK_SKALEN[e.skala].name} ersetzen?`))) e.notentabelle = (e.skala === 'note' ? PK_TABELLE_NOTE : PK_TABELLE_MSS).map(g => ({ ...g })); return zeichnen(); }
+  });
+  box.addEventListener('input', ev => {
+    const t = ev.target, i = +t.closest('[data-i]')?.dataset.i;
+    if (t.dataset.cF) {
+      const k = t.dataset.cF;
+      e[k] = t.type === 'checkbox' ? t.checked : ['wochenlimit', 'ideeMaxEp'].includes(k) ? (t.value === '' ? (k === 'wochenlimit' ? null : 10) : Math.max(1, Math.round(+t.value) || 1)) : t.value;
+      if (k === 'ideeMaxEp') $$('.pk-ch-ep.frei', box).forEach(x => { x.firstChild.textContent = 'bis ' + e.ideeMaxEp; });
+    } else if (t.dataset.ch) {
+      const ch = e.challenges[i], k = t.dataset.ch;
+      ch[k] = t.type === 'checkbox' ? t.checked : ['ep', 'max'].includes(k) ? (t.value === '' ? null : Math.max(0, Math.round(+t.value) || 0)) : k === 'lernaufgabeId' ? t.value || null : t.value;
+    } else if (t.dataset.r) { const r = e.rhythmus[i]; r[t.dataset.r] = +t.value; if (r.bis < r.von) { r.bis = r.von; t.parentNode.querySelector('[data-r=bis]').value = r.von; } }
+    else if (t.dataset.g) { e.notentabelle[i].min = Math.max(0, Math.round(+t.value) || 0); }
+    const info = $('.pk-termine-info', box); if (info) info.innerHTML = termineInfo();
+  });
+  box.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.dataset.c === 'freiNeu' && t.value) { const grund = prompt('Grund (optional), z. B. Wandertag, Projektwoche:', '') ?? ''; e.freieTage.push({ datum: t.value, grund: grund.trim() }); e.freieTage.sort((a, b) => a.datum.localeCompare(b.datum)); return zeichnen(); }
+    if (t.dataset.g) { ntFolgen(); zeichnen(); }
+    if (t.dataset.cF === 'aktiv' || t.dataset.r === 'wochentag') zeichnen();
+  });
+}
 
 // Beim Start: Aktivierungslink (?teams=…) übernehmen, bei aktiver Anbindung still anmelden
 async function m365Start() {
