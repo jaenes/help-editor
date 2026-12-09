@@ -7394,6 +7394,9 @@ function pkHinweise(kt, p) {
 
 /* ---------------------------------------------------------------- Datenquelle: SharePoint oder Demo */
 const PK_LISTEN = { konten: 'HeLP Punktekonten', teil: 'HeLP Punktekonto-Teilnahme', punkte: 'HeLP Punkte' };
+// „HeLP Punkte“ zeigt Lernenden nur ihre eigenen Einreichungen. Diese Sperre übergeht SharePoint nur, wenn auch die App Listen verwalten darf –
+// daher für diese Liste Sites.Manage.All (wirkt nur so weit, wie die Lehrkraft selbst in SharePoint darf).
+const PK_SCOPES = l => l === 'punkte' ? ['Sites.Manage.All'] : LP_SCOPES;
 const PK_FELDER = {
   konten: 'Title,PlanId,KursId,KursName,LehrkraftEmail,Beginn,Ende,Status,Konfiguration',
   teil: 'Title,KontoId,StudentEmail,Anwesenheit',
@@ -7428,12 +7431,12 @@ const pkSp = {
     const konten = (await graphAlle(`${b}${liste.konten}/items?$top=500&$expand=fields($select=${PK_FELDER.konten})`, opt)).map(i => pkAusItem('konten', i));
     // Teilnahme und Einreichungen nur für laufende und eigene Konten
     const relevant = konten.filter(k => k.status !== 'abgeschlossen' || k.lehrkraft === PK.ich);
-    const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PK_FELDER[l]})&$filter=fields/KontoId eq ${+k.id}`, opt).then(v => v.map(i => pkAusItem(l, i)));
+    const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PK_FELDER[l]})&$filter=fields/KontoId eq ${+k.id}`, { ...opt, scopes: PK_SCOPES(l) }).then(v => v.map(i => pkAusItem(l, i)));
     const [teil, punkte] = await Promise.all(['teil', 'punkte'].map(l => Promise.all(relevant.map(k => je(l, k))).then(x => x.flat())));
     return { konten, teil, punkte };
   },
-  async neu(l, fields) { return pkAusItem(l, await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items`, { scopes: LP_SCOPES, json: { fields } })); },
-  async setzen(l, id, fields) { await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items/${id}/fields`, { scopes: LP_SCOPES, method: 'PATCH', json: fields }); },
+  async neu(l, fields) { return pkAusItem(l, await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items`, { scopes: PK_SCOPES(l), json: { fields } })); },
+  async setzen(l, id, fields) { await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items/${id}/fields`, { scopes: PK_SCOPES(l), method: 'PATCH', json: fields }); },
   async mitglieder(kursId) {
     const v = await graphAlle(`/education/classes/${kursId}/members?$select=id,displayName,mail,userPrincipalName`, { scopes: T_SCOPES.kurse });
     return v.map(u => ({ name: u.displayName || '', mail: pkMail(u.mail || u.userPrincipalName) })).filter(u => u.mail);
