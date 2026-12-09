@@ -809,6 +809,54 @@ html.beta .beta-banner{display:flex}
 .tm-tab td{border-bottom:1px solid var(--ui-line);padding:7px 6px;vertical-align:top}
 .tm-tab td:last-child{text-align:right;white-space:nowrap}
 .tm-tab a{color:inherit}
+/* Lernaufgaben in Teams */
+.tm-kurs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#FFF3F8,#F4F1FF);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.tm-logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#6264A7,#7B83EB);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none;box-shadow:0 4px 12px rgba(98,100,167,.3)}
+.tm-kurs-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tm-kurs-txt small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted)}
+.tm-kurs select{border:0;background:transparent;font:inherit;font-size:17px;font-weight:800;color:var(--ui-text);padding:0 18px 0 0;margin:0;max-width:340px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6E6A7C 50%),linear-gradient(135deg,#6E6A7C 50%,transparent 50%);background-position:right 6px top 55%,right 1px top 55%;background-size:5px 5px;background-repeat:no-repeat}
+.tm-kanal{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#4A4658}
+.tm-kanal b{background:#fff;border-radius:999px;padding:2px 9px;font-weight:600;box-shadow:0 1px 2px rgba(40,30,60,.08)}
+.tm-zahlen{display:flex;gap:8px;margin-left:auto}
+.tm-zahl{background:#fff;border-radius:12px;padding:6px 12px;text-align:center;box-shadow:0 1px 2px rgba(40,30,60,.06);min-width:74px}
+.tm-zahl b{display:block;font-size:17px;line-height:1.1}
+.tm-zahl small{font-size:11px;color:var(--ui-muted)}
+.tm-kurs-akt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end;margin-top:-4px}
+.tm-kurs-akt .btn{background:rgba(255,255,255,.7)}
+.tm-las{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.tm-la{display:grid;grid-template-columns:44px 1fr 250px 118px;gap:14px;align-items:center;background:#fff;border:1px solid var(--ui-line);border-radius:14px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+.tm-la:hover{border-color:#F6B8D3;box-shadow:0 4px 14px rgba(254,1,118,.07)}
+.tm-la.vertiefung{margin-left:28px;grid-template-columns:36px 1fr 250px 118px}
+.tm-nr{width:40px;height:40px;border-radius:12px;background:#FE0176;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.tm-la.vertiefung .tm-nr{width:34px;height:34px;background:#FFE3EF;color:#C0005A;font-size:12.5px}
+.tm-titel{min-width:0}
+.tm-titel b{display:block;font-size:14.5px;line-height:1.3}
+.tm-mat{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tm-mat span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:#F2F0F6;color:#4A4658}
+.tm-mat .blatt{background:#E9F6E9;color:#137A13}.tm-mat .pdf{background:#FDECEC;color:#B4232A}.tm-mat .link{background:#E8F0FD;color:#2557C7}
+.tm-mat .leer{background:none;color:var(--ui-muted);font-weight:400;padding-left:0}
+.tm-mat .si-warn{background:#FFF0F2}
+.tm-status{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
+.tm-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:9px;padding:4px 10px;background:#F2F0F6;color:#4A4658;text-decoration:none;white-space:nowrap}
+a.tm-pill:hover{filter:brightness(.96)}
+.tm-pill b{font-weight:700}
+.tm-pill small{opacity:.75;font-size:11px}
+.tm-pill.ok{background:#E6F5E8;color:#116B1F}.tm-pill.geplant{background:#FFF4DB;color:#8A5A00}.tm-pill.entwurf{background:#F0EEF4;color:#5A5668}
+.tm-pill.ordner{background:#EAF1FE;color:#24509E}.tm-pill.kons{background:#E6F5E8;color:#116B1F}
+.tm-pill.offen{background:none;border:1px dashed #D5D1DD;color:var(--ui-muted)}
+.tm-pill .si-warn{font-weight:600}
+.tm-la .btn{white-space:nowrap;justify-self:end}
+.tm-aufbau{border:1px solid var(--ui-line);border-radius:14px;padding:0;margin:4px 0 0;background:#FBFAFC}
+.tm-aufbau summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:600;color:#4A4658;list-style:none}
+.tm-aufbau summary::-webkit-details-marker{display:none}
+.tm-aufbau summary::before{content:'▸';display:inline-block;margin-right:7px;transition:transform .15s}
+.tm-aufbau[open] summary::before{transform:rotate(90deg)}
+.tm-aufbau-in{display:grid;grid-template-columns:auto 1fr;gap:18px;padding:0 16px 14px;align-items:start}
+.tm-baum{font-size:12.5px;line-height:1.9;background:#fff;border-radius:10px;padding:8px 14px;border:1px solid var(--ui-line);white-space:nowrap}
+.tm-baum div{padding-left:calc(var(--e,0) * 18px)}
+.tm-baum i{font-style:normal;color:var(--ui-muted)}
+.tm-aufbau-in p{margin:0;font-size:12.5px;color:#4A4658;line-height:1.5}
+@media (max-width:760px){.tm-la,.tm-la.vertiefung{grid-template-columns:36px 1fr;margin-left:0}.tm-status,.tm-la>.btn,.tm-la>span:last-child{grid-column:2}.tm-status{min-width:0}.tm-zahlen{margin-left:0}.tm-aufbau-in{grid-template-columns:1fr}}
 .ta-faellig{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:4px 0 12px}
 .ta-faellig>b{flex:1 1 100%;font-size:13px;margin-bottom:-8px}
 .kal{border:1px solid var(--ui-line);border-radius:12px;padding:10px 12px 12px;width:340px;max-width:100%;user-select:none;background:var(--ui-panel)}
@@ -6156,23 +6204,40 @@ function teamsPlanDialog(klasseId) {
   const planId = P.plan.id, zs = zuordnungen(planId);
   if (!zs.length) return teamsZuordnenDialog();
   const z = zs.find(x => x.klasse.id === klasseId) || zs[0], las = P.plan.lernaufgaben;
+  const planName = P.plan.plan.planname || 'Neuer HeLP-Plan';
+  let nAuf = 0, nOrd = 0;
   const zeilen = las.map(la => {
     const m = laMaterial(la), a = z.aufgaben?.[la.id], o = z.ordner?.[la.id];
-    const mat = esc(materialText(m)) || '<span style="color:var(--ui-muted)">–</span>';
-    const warn = m.fehlt.length ? ` <span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>` : '';
-    const st = [z.konsolidiert?.[la.id] && `<span class="wo-ok" title="Konsolidiert am ${new Date(z.konsolidiert[la.id]).toLocaleDateString('de-DE')} – markieren in HeLP-Week">✔ konsolidiert</span>`, a && `<a href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="Fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${a.status === 'veröffentlicht' ? '✔' : a.status === 'geplant' ? '⏱' : '✎'} ${a.status} ${kurzDatum(a.datum)}</a>`, o && (o.webUrl ? `<a href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">📁 ${kurzDatum(o.datum)}</a>` : `<span title="Ordner im Kanal">📁 ${kurzDatum(o.datum)}</span>`) + (ordnerVeraltet(o, m) ? ' <span class="si-warn" title="Ein Blatt oder das Material hat sich seit dem Hochladen geändert. „Ordner im Kanal anlegen …“ oder eine neue Aufgabe erneuert es.">⟳ geändert</span>' : '')].filter(Boolean).join('<br>') || '<span style="color:var(--ui-muted)">–</span>';
-    return `<tr><td><b>${laNummer(la)}</b> ${esc(la.titel || 'Ohne Titel')}</td><td>${mat}${warn}</td><td>${st}</td><td>${z.kurs ? `<button class="btn klein" data-auf="${la.id}">${a ? 'Erneut …' : 'Als Aufgabe …'}</button>` : ''}</td></tr>`;
+    if (a) nAuf++; if (o) nOrd++;
+    const mat = [m.blaetter.length && `<span class="blatt">📝 ${m.blaetter.length} ${m.blaetter.length > 1 ? 'Blätter' : 'Blatt'}</span>`, m.pdfs.length && `<span class="pdf">📄 ${m.pdfs.length} PDF</span>`, m.links.length && `<span class="link">🔗 ${m.links.length} Link${m.links.length > 1 ? 's' : ''}</span>`,
+      m.fehlt.length && `<span class="si-warn" title="Das verknüpfte Blatt liegt nicht mehr auf dem Schreibtisch:&#10;${esc(m.fehlt.join('\n'))}">⚠ ${m.fehlt.length} Blatt fehlt</span>`].filter(Boolean).join('') || '<span class="leer">kein Material</span>';
+    const art = a ? ({ 'veröffentlicht': ['ok', '✔'], geplant: ['geplant', '⏱'] }[a.status] || ['entwurf', '✎']) : null;
+    const st = [
+      a ? `<a class="tm-pill ${art[0]}" href="${esc(a.webUrl)}" target="_blank" rel="noopener" title="In Teams öffnen · fällig ${new Date(a.faellig).toLocaleString('de-DE')}">${art[1]} <b>Aufgabe ${a.status}</b> ${kurzDatum(a.datum)}${a.faellig ? ` <small>· fällig ${kurzDatum(a.faellig)}</small>` : ''}</a>`
+        : z.kurs ? '<span class="tm-pill offen">noch keine Aufgabe</span>' : '',
+      o ? `${o.webUrl ? `<a class="tm-pill ordner" href="${esc(o.webUrl)}" target="_blank" rel="noopener" title="Ordner im Kanal öffnen">` : '<span class="tm-pill ordner">'}📁 <b>Ordner</b> ${kurzDatum(o.datum)}${ordnerVeraltet(o, m) ? ' <span class="si-warn" title="Ein Blatt oder das Material hat sich seit dem Hochladen geändert. „Ordner im Kanal anlegen …“ oder eine neue Aufgabe erneuert es.">⟳ geändert</span>' : ''}${o.webUrl ? '</a>' : '</span>'}`
+        : '<span class="tm-pill offen">📁 noch kein Ordner</span>',
+      z.konsolidiert?.[la.id] && `<span class="tm-pill kons" title="Konsolidiert am ${new Date(z.konsolidiert[la.id]).toLocaleDateString('de-DE')} – markieren in HeLP-Week">✔ <b>konsolidiert</b></span>`,
+    ].filter(Boolean).join('');
+    return `<div class="tm-la${la.vertiefungsstufe > 0 ? ' vertiefung' : ''}"><span class="tm-nr">${laNummer(la).replace(/\.$/, '')}</span>
+      <div class="tm-titel"><b>${esc(la.titel || 'Ohne Titel')}</b><div class="tm-mat">${mat}</div></div>
+      <div class="tm-status">${st}</div>
+      ${z.kurs ? `<button class="btn klein${a ? '' : ' prim'}" data-auf="${la.id}">${a ? '⟳ Erneut …' : '＋ Als Aufgabe …'}</button>` : '<span></span>'}</div>`;
   }).join('');
   const bg = modal('Lernaufgaben in Teams', `
-    <div class="tm-kopf">
-      <label>Kurs <select id="tmKurs">${zs.map(x => `<option value="${esc(x.klasse.id)}"${x === z ? ' selected' : ''}>${esc(x.klasse.name)}</option>`).join('')}</select></label>
-      <span>Kanal: <b>${esc(z.kanal?.name || '–')}</b></span>
-      <span style="flex:1"></span><button class="btn klein" data-tm="neu">+ Kurs zuordnen …</button><button class="btn klein ghost" data-tm="weg" title="Zuordnung zu diesem Kurs entfernen – in Teams bleibt alles, wie es ist">Zuordnung entfernen</button>
+    <div class="tm-kurs">
+      <span class="tm-logo">${esc((z.klasse.name || 'T').trim()[0].toUpperCase())}</span>
+      <div class="tm-kurs-txt"><small>Kurs</small><select id="tmKurs" title="Kurs wechseln">${zs.map(x => `<option value="${esc(x.klasse.id)}"${x === z ? ' selected' : ''}>${esc(x.klasse.name)}</option>`).join('')}</select>
+        <span class="tm-kanal">Kanal <b># ${esc(z.kanal?.name || '–')}</b></span></div>
+      ${las.length ? `<div class="tm-zahlen">${z.kurs ? `<div class="tm-zahl"><b>${nAuf}/${las.length}</b><small>Aufgaben</small></div>` : ''}<div class="tm-zahl"><b>${nOrd}/${las.length}</b><small>Ordner</small></div></div>` : ''}
+      <div class="tm-kurs-akt"><button class="btn klein" data-tm="neu">+ Kurs zuordnen …</button><button class="btn klein ghost" data-tm="weg" title="Zuordnung zu diesem Kurs entfernen – in Teams bleibt alles, wie es ist">Zuordnung entfernen</button></div>
     </div>
     ${z.kurs ? '' : '<div class="m365-hinweis">Dieses Team ist kein Kursteam. Teams-Aufgaben gibt es nur in Kursteams – hier lassen sich die Materialien im Kanal ablegen.</div>'}
-    ${las.length ? `<table class="tm-tab"><thead><tr><th>Lernaufgabe</th><th>Material</th><th>In Teams</th><th></th></tr></thead><tbody>${zeilen}</tbody></table>` : '<p>Der Plan hat noch keine Lernaufgaben.</p>'}
-    <p class="fe-tipp">Im Kanal bekommt der Plan einen Ordner und darin jede Lernaufgabe einen eigenen Ordner mit ihrem Material und einem leeren Ordner <i>Handlungsprodukte</i>. Material sind die PDFs und Links aus der Spalte Ressourcen; verknüpfte Arbeitsblätter werden automatisch zur PDF (nur die Materialseiten, ohne Lösung). Teams-Aufgaben bekommen keine Anhänge, sondern verweisen auf diesen Ordner.</p>`,
-    [['Schließen', '', null], [`Ordner im Kanal anlegen …`, 'prim', () => { setTimeout(() => teamsOrdnerDialog(z.klasse.id), 30); }]]);
+    ${las.length ? `<div class="tm-las">${zeilen}</div>` : '<p>Der Plan hat noch keine Lernaufgaben.</p>'}
+    <details class="tm-aufbau"><summary>So landet der Plan im Kanal</summary><div class="tm-aufbau-in">
+      <div class="tm-baum"><div>📁 <b>${esc(dateiName(planName))}</b></div><div style="--e:1">📄 ${esc(planPdfName(planName))} <i>– der Plan</i></div><div style="--e:1">📁 <b>${esc(las[0] ? laOrdnerName(las[0]) : 'Lernaufgabe')}</b></div><div style="--e:2">📄 Material als PDF</div><div style="--e:2">🔗 Links</div><div style="--e:2">📁 Handlungsprodukte <i>– leer</i></div><div style="--e:1"><i>… je Lernaufgabe ein Ordner</i></div></div>
+      <p>Material sind die PDFs und Links aus der Spalte <b>Ressourcen</b>. Verknüpfte Arbeitsblätter werden automatisch zur PDF – nur die Materialseiten, ohne Lösung.<br><br>Teams-Aufgaben bekommen keine Anhänge, sondern verweisen auf den Ordner ihrer Lernaufgabe.</p></div></details>`,
+    [['Schließen', '', null], [`📁 Ordner im Kanal anlegen …`, 'prim', () => { setTimeout(() => teamsOrdnerDialog(z.klasse.id), 30); }]]);
   bg.querySelector('.modal').classList.add('breit');
   const kopieren = $$('footer .btn', bg).at(-1);
   if (!z.kanal || !las.length) { kopieren.disabled = true; kopieren.title = !z.kanal ? 'Kein Kanal gewählt' : 'Der Plan hat keine Lernaufgaben'; }
