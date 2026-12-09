@@ -1010,6 +1010,150 @@ html.beta .beta-banner{display:flex}
 .wo-karte.wo-t-abgabe .wo-la{font-weight:500}
 .wo-akt{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .wo-akt .btn{padding:2px 7px;font-size:11px}
+/* Lernprofis (Check-Ins, Strikes, Ordnungsdienste) */
+#lpAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
+/* Darunterliegendes ausblenden – sonst ist die Seite auf dem Handy breiter als der Bildschirm */
+body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
+.lp-top .pl-titel{font-size:15px}
+.lp-stand{font-size:12px;color:var(--ui-muted)}
+.lp-body{flex:1;display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;min-height:0}
+.lp-liste{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(40,30,60,.08);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.lp-filter{display:flex;gap:8px;padding:12px 12px 8px;align-items:center}
+.lp-seg{display:inline-flex;border:1px solid var(--ui-line);border-radius:9px;padding:2px;background:#F7F6FA;flex:none}
+.lp-seg button{border:0;background:none;border-radius:7px;padding:6px 12px;font-weight:600;color:var(--ui-muted)}
+.lp-seg button.an{background:#fff;color:var(--ui-pink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.lp-filter select{flex:1;min-width:0;border:1px solid var(--ui-line);border-radius:8px;padding:7px 8px;background:#fff}
+.lp-suche{margin:0 12px 6px;border:1px solid var(--ui-line);border-radius:9px;padding:9px 11px;font-size:14px;background:#fff}
+.lp-zahl{font-size:11.5px;color:var(--ui-muted);padding:0 14px 6px}
+.lp-karten{overflow:auto;flex:1;padding:0 6px 8px;-webkit-overflow-scrolling:touch}
+.lp-karte{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;border-left:4px solid transparent;margin-bottom:2px}
+.lp-karte:hover{background:#F7F6FA}
+.lp-karte.an{background:#FFF0F6;border-left-color:var(--ui-pink)}
+.lp-kname{flex:1;min-width:0}
+.lp-kname b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-karte.an .lp-kname b{font-weight:700}
+.lp-kname small{color:var(--ui-muted);font-size:12px}
+.lp-foto{--g:50px;width:var(--g);height:var(--g);flex:none;border-radius:50%;background:#E9E6F0 center/cover no-repeat;display:grid;place-items:center;font-weight:700;color:#6E6A7C;font-size:calc(var(--g)*.34);box-shadow:0 0 0 var(--sb,0) var(--s,transparent)}
+.lp-foto.bild{color:transparent}
+.lp-foto[style*="--s:"]{--sb:3px}
+.lp-baender{display:flex;gap:1px;flex:none}
+.lp-baender svg{width:20px;height:22px;color:#DDD9E3}
+.lp-baender svg.an{color:var(--ui-pink)}
+.lp-detail{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+.lp-zurueck{display:none;margin:0 0 10px}
+.lp-leer{background:#fff;border-radius:14px;padding:40px 24px;text-align:center;color:var(--ui-muted);box-shadow:0 2px 10px rgba(40,30,60,.06)}
+.lp-leer b{display:block;color:var(--ui-text);font-size:16px;margin-bottom:6px}
+.lp-leer .btn{margin-top:14px}
+.lp-fehler{background:#FFF1F4;border:1px solid #F5B5C6;color:#8A0E33;border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.lp-kopf{position:relative;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(40,30,60,.08);padding:18px 160px 18px 20px;min-height:132px;margin-top:8px}
+.lp-kopf h2{margin:0 0 2px;font-size:22px}
+.lp-kopf .lp-unter{color:var(--ui-muted);font-size:13px}
+.lp-kennz{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px}
+.lp-kennz b{font-size:15px}
+.lp-kopf-bild{position:absolute;right:18px;top:-8px}
+.lp-kopf-bild .lp-foto{--g:118px;--sb:6px}
+.lp-level{position:absolute;left:-30px;bottom:-12px;width:66px;height:66px;border-radius:50%;background:var(--ui-pink);color:#fff;font-weight:800;font-size:21px;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.lp-strike-chip{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;background:var(--s);margin-left:6px;vertical-align:1px}
+.lp-aktion{display:flex;justify-content:flex-start;gap:8px;margin:14px 0 0}
+.lp-ci-start{font-size:15px;padding:10px 18px;border-radius:11px}
+.lp-ci-start svg{width:22px;height:22px}
+.lp-tabs{display:flex;gap:6px;margin:18px 0 0 6px}
+.lp-tabs button{border:2.5px solid var(--ui-pink);border-bottom:0;border-radius:16px 16px 0 0;background:#fff;padding:9px 22px;font-weight:700;min-width:104px}
+.lp-tabs button.an{background:#B3125A;border-color:#B3125A;color:#fff}
+.lp-karte-weiss{background:#fff;border-radius:0 14px 14px 14px;box-shadow:0 2px 10px rgba(40,30,60,.08);padding:18px 20px}
+.lp-info{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.lp-feld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lp-feld>span{font-size:12px;font-weight:600;color:var(--ui-muted)}
+.lp-feld>b{font-size:14px;font-weight:500;padding:6px 0}
+.lp-feld select,.lp-feld input,.lp-feld textarea{border:1px solid var(--ui-line);border-radius:9px;padding:9px 10px;background:#F7F6FA;font-size:14px;width:100%}
+.lp-feld textarea{min-height:110px;resize:vertical;background:#fff;line-height:1.45}
+.lp-feld.breit{grid-column:1/-1}
+.lp-od{display:flex;gap:6px}
+.lp-od input{flex:1}
+.lp-od .btn{flex:none}
+.lp-feld small{font-size:11.5px;color:var(--ui-muted);min-height:15px}
+.lp-feld small.ok{color:#138A13}
+.lp-feld small.warn{color:#C0123C}
+.lp-diagramm h4{margin:4px 0 6px;font-size:14px}
+.lp-diagramm svg{width:100%;height:auto;display:block}
+.lp-legende{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;margin-top:6px;align-items:center}
+.lp-legende i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+.lp-legende label{margin-left:10px;display:inline-flex;gap:5px;align-items:center;color:var(--ui-muted)}
+.lp-cis{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;-webkit-overflow-scrolling:touch}
+.lp-cis button{flex:none;border:1px solid var(--ui-line);background:#fff;border-radius:10px;padding:7px 14px;text-align:center;min-width:96px}
+.lp-cis button b{display:block;font-size:15px}
+.lp-cis button small{color:var(--ui-muted);font-size:11.5px}
+.lp-cis button.an{background:#F1EFF5;border-color:#B3125A;box-shadow:inset 0 -3px 0 #B3125A}
+.lp-werte{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lp-wert{border-radius:20px;padding:3px 10px;font-size:12.5px;background:#F7F6FA;border-left:4px solid var(--c)}
+.lp-frage{font-weight:700;margin:12px 0 4px;font-size:13.5px}
+.lp-antwort{background:#F1F0F4;border-radius:8px;padding:8px 11px;white-space:pre-wrap;font-size:13.5px;min-height:34px}
+.lp-antwort.leer{color:var(--ui-muted);font-style:italic}
+.lp-details{margin-top:14px;font-size:13px}
+.lp-details summary{cursor:pointer;color:var(--ui-muted);font-weight:600}
+.lp-details table{border-collapse:collapse;margin-top:6px;width:100%}
+.lp-details td{border-bottom:1px solid var(--ui-line);padding:5px 6px;vertical-align:top}
+.lp-details td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+/* Check-In durchführen */
+.lp-ci{position:absolute;inset:0;z-index:3;background:var(--ui-bg);display:flex;flex-direction:column}
+.lp-schritte{display:flex;gap:4px;font-size:12px;font-weight:600}
+.lp-schritte span{padding:4px 10px;border-radius:20px;background:#F1F0F5;color:var(--ui-muted);white-space:nowrap}
+.lp-schritte span.an{background:var(--ui-pink);color:#fff}
+.lp-ci-inhalt{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 0}
+.lp-ci-breite{max-width:1000px;margin:0 auto}
+.lp-skala{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 14px;font-size:11.5px}
+.lp-skala div{background:#fff;border-radius:9px;padding:7px 8px;line-height:1.3;color:var(--ui-muted)}
+.lp-skala b{display:block;color:var(--ui-text);font-size:12.5px}
+.lp-bereich{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(40,30,60,.06);padding:14px 16px 6px;margin:0 0 14px;border-top:5px solid var(--c)}
+.lp-bereich h3{margin:0;font-size:17px}
+.lp-impuls{margin:3px 0 8px;font-size:14px;font-weight:600;color:var(--ui-muted)}
+.lp-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ui-line)}
+.lp-item p{flex:1;margin:0;font-size:14.5px;line-height:1.4}
+.lp-stufen{display:grid;grid-template-columns:repeat(6,52px);gap:6px;flex:none}
+.lp-stufen button{height:52px;border:0;border-radius:9px;background:#E7E5EC;color:#4A4658;font-weight:700;font-size:17px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation}
+.lp-stufen button small{font-size:10px;font-weight:600;opacity:.8}
+.lp-stufen button:hover{background:#D9D6E0}
+.lp-stufen button.an{background:var(--ui-pink);color:#fff}
+.lp-item.offen p::after{content:" •";color:var(--ui-pink);font-weight:800}
+.lp-fuss{position:sticky;bottom:0;background:linear-gradient(rgba(244,243,247,0),var(--ui-bg) 30%);padding:18px 0 16px;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.lp-fuss .lp-fortschritt{margin-right:auto;font-weight:600;color:var(--ui-muted)}
+.lp-fuss .btn{font-size:15px;padding:10px 18px;border-radius:11px}
+.lp-coaching{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+.lp-coaching .lp-feld{margin:0 0 12px}
+.lp-coaching .lp-feld>span{font-size:14px;color:var(--ui-text)}
+.lp-coaching textarea{min-height:76px}
+.lp-ergebnis{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(40,30,60,.06);padding:14px 16px;position:sticky;top:0}
+.lp-ergebnis h4{margin:0 0 8px}
+.lp-ergebnis .lp-zeile{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--ui-line);font-size:13.5px}
+.lp-ergebnis .lp-zeile i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.lp-ergebnis .lp-gesamt{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}
+.lp-ergebnis .lp-gesamt span{width:56px;height:56px;border-radius:50%;background:var(--ui-pink);color:#fff;display:grid;place-items:center;font-size:18px}
+@media (max-width:1000px){.lp-body{grid-template-columns:290px 1fr}.lp-info{grid-template-columns:1fr}.lp-coaching{grid-template-columns:1fr}.lp-ergebnis{position:static}}
+@media (max-width:860px){
+  .lp-item{flex-direction:column;align-items:stretch;gap:8px}
+  .lp-stufen{grid-template-columns:repeat(6,1fr)}
+  .lp-skala{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:760px){
+  .lp-body{grid-template-columns:1fr;padding:10px}
+  .lp-body.detail .lp-liste{display:none}
+  .lp-body:not(.detail) .lp-detail{display:none}
+  .lp-zurueck{display:inline-flex}
+  .lp-top .lp-stand,.lp-top .sep{display:none}
+  .lp-kopf{padding:16px 104px 16px 16px;min-height:0}
+  .lp-kopf-bild{right:14px;top:14px}
+  .lp-kopf-bild .lp-foto{--g:72px;--sb:4px}
+  .lp-level{width:44px;height:44px;font-size:14px;left:-16px;bottom:-12px;border-width:3px}
+  .lp-kopf h2{font-size:19px}
+  .lp-kopf .lp-aktion{margin-right:-88px}
+  .lp-ci .pl-art,.lp-ci .sep{display:none}
+  .lp-tabs{margin-left:0}
+  .lp-tabs button{flex:1;min-width:0;padding:9px 6px}
+  .lp-karte-weiss{padding:14px 12px;border-radius:0 0 14px 14px}
+  .lp-ci-inhalt{padding:10px 10px 0}
+  .lp-ci .pl-titel .lp-ci-name{display:none}
+  .lp-stufen button{height:48px}
+}
 .pi{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:440px}
 .pi textarea{min-height:250px;font-size:11.5px}
 .pi-knoepfe{display:flex;gap:8px;margin:8px 0}
@@ -1073,6 +1217,7 @@ html.beta .beta-banner{display:flex}
   body.druck-material .page-wrap.loesung{display:none}
   body.druck-loesung .page-wrap.material{display:none}
   body:not(.druck-plan) #planAnsicht{display:none!important}
+  #lpAnsicht{display:none!important}
   body.druck-plan #app,body.druck-plan .pl-top,body.druck-plan .pl-panel,body.druck-plan .nodruck,body.druck-plan .pl-hinweis{display:none!important}
   body.druck-plan #planAnsicht{position:static;display:block!important;background:#fff}
   body.druck-plan .pl-body{display:block}
@@ -1236,12 +1381,16 @@ html.beta .beta-banner{display:flex}
         <symbol id="i-oeffnen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></symbol>
         <symbol id="i-beispiel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></g></symbol>
         <symbol id="i-woche" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2.2L15.5 12"/></g></symbol>
+        <symbol id="i-lernprofis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.8" cy="9" r="2.5"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5.5 4.6"/></g></symbol>
+        <symbol id="i-stethoskop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5H4v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M8.5 13v2.5a4.5 4.5 0 0 0 9 0V13"/><circle cx="17.5" cy="10.5" r="2.5"/></g></symbol>
+        <symbol id="i-band" viewBox="0 0 20 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="8" r="6"/><circle cx="10" cy="8" r="2.6"/><path d="M6 12.6 4.5 22l5.5-3 5.5 3L14 12.6"/></g></symbol>
         <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
         <symbol id="i-kihelfer" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="1" fill="#FE0176"/><rect x="6" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="9" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="7" y="1" width="2" height="2" fill="#0B6E78"/><rect x="3" y="3" width="10" height="7" fill="#14A3B2"/><rect x="3" y="3" width="1" height="7" fill="#0F8794"/><rect x="1" y="6" width="2" height="2" fill="#14A3B2"/><rect x="13" y="6" width="2" height="2" fill="#14A3B2"/><rect x="5" y="5" width="2" height="2" fill="#1F1D26"/><rect x="9" y="5" width="2" height="2" fill="#1F1D26"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="11" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="6" y="8" width="4" height="1" fill="#0B6E78"/><rect x="4" y="10" width="3" height="2" fill="#14A3B2"/><rect x="9" y="10" width="3" height="2" fill="#14A3B2"/><rect x="4" y="10" width="1" height="2" fill="#0F8794"/><rect x="12" y="2" width="3" height="4" fill="#fff" stroke="#B9B4C0" stroke-width=".25"/><rect x="12.5" y="2.8" width="2" height=".4" fill="#FE0176"/><rect x="12.5" y="3.8" width="2" height=".4" fill="#B9B4C0"/><rect x="12.5" y="4.8" width="1.4" height=".4" fill="#B9B4C0"/></symbol>
       </svg>
       <button class="sa-gross" id="saPlan" style="--f:#FE0176" title="Neuer HeLP-Plan mit Lernaufgaben und Vertiefungen"><span class="ic"><svg><use href="#i-plan"/></svg></span><span><b>Neuer Plan</b></span></button>
       <button class="sa-gross" id="saNeu" style="--f:#138A13" title="Leere Seite mit HeLP-Kopf und Fußzeile"><span class="ic"><svg><use href="#i-blatt"/></svg></span><span><b>Neues Blatt</b></span></button>
       <button class="sa-gross hidden" id="saWoche" style="--f:#5F6673" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><span class="ic"><svg><use href="#i-woche"/></svg></span><span><b>HeLP-Week</b></span></button>
+      <button class="sa-gross hidden" id="saLernprofis" style="--f:#5F6673" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><span class="ic"><svg><use href="#i-lernprofis"/></svg></span><span><b>Lernprofis</b></span></button>
       <button class="sa-klein" id="saOeffnen" title="Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen"><svg><use href="#i-oeffnen"/></svg>Öffnen</button>
       <div class="sa-menue"><button class="sa-klein" data-menue title="Beispiele zum Ausprobieren"><svg><use href="#i-beispiel"/></svg>Beispiele ▾</button>
         <div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div>
@@ -1255,6 +1404,7 @@ html.beta .beta-banner{display:flex}
   </div>
 </div>
 
+<div id="lpAnsicht" class="hidden"></div>
 <div id="planAnsicht" class="hidden">
   <header class="pl-top">
     <button class="btn ghost" id="plZurueck" title="Zurück zum Schreibtisch">🗂 Schreibtisch</button>
@@ -5690,6 +5840,7 @@ function teamsKnopf() {
 function m365Knopf() {
   $('#plTeams')?.classList.toggle('hidden', !M.cfg);
   $('#saWoche')?.classList.toggle('hidden', !M.cfg);
+  $('#saLernprofis')?.classList.toggle('hidden', !M.cfg);
   teamsKnopf();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
@@ -6304,6 +6455,419 @@ function wochenDialog() {
   }
 }
 $('#saWoche').onclick = wochenDialog;
+
+/* =====================================================================
+   Lernprofis – Kompetenzstand, Verlauf, Coaching, neue Check-Ins, Strikes, Ordnungsdienste
+   und Bemerkungen für Kolleg:innen. Die Daten liegen in den SharePoint-Listen
+   „HeLP Lernprofis“ und „HeLP CheckIns“ (dieselben wie in der Power App) und werden über
+   Microsoft Graph im Namen der angemeldeten Lehrkraft gelesen und geschrieben.
+   ===================================================================== */
+const LP_LS = LS('help-lernprofis');
+const LP_SITE_STANDARD = 'https://bbsiiklde.sharepoint.com/sites/HeLP';
+const LP_SCOPES = ['Sites.ReadWrite.All'], LP_FOTO_SCOPES = ['User.ReadBasic.All'];
+const LP_BEREICHE = [
+  { k: 'PK', name: 'Personalkompetenz', kurz: 'Personal', feld: 'Personal', farbe: '#109618', gewicht: .3, impuls: 'Wie organisierst du aktuell dein Lernen im HeLP-Unterricht?', items: ['Plant der Schüler / die Schülerin seine Lernphasen selbstständig und realistisch?', 'Setzt sich der Schüler / die Schülerin eigene Lernziele und verfolgt diese?', 'Sucht der Schüler / die Schülerin bei Schwierigkeiten selbstständig nach Lösungen?', 'Reflektiert der Schüler / die Schülerin regelmäßig das eigene Lernen und zieht Konsequenzen?'] },
+  { k: 'MK', name: 'Methodenkompetenz', kurz: 'Methoden', feld: 'Methoden', farbe: '#DC3912', gewicht: .3, impuls: 'Wie gehst du normalerweise vor, wenn du an einer neuen Aufgabe arbeitest?', items: ['Wählt der Schüler / die Schülerin passende Methoden oder Strategien für Aufgaben aus?', 'Nutzt der Schüler / die Schülerin geeignete Werkzeuge oder Materialien sinnvoll?', 'Kann der Schüler / die Schülerin Informationen recherchieren, auswählen und strukturieren?', 'Passt der Schüler / die Schülerin seine Arbeitsstrategie an, wenn etwas nicht funktioniert?'] },
+  { k: 'SK', name: 'Sozialkompetenz', kurz: 'Sozial', feld: 'Sozial', farbe: '#FF9900', gewicht: .2, impuls: 'Wie erlebst du aktuell die Zusammenarbeit mit anderen beim Lernen?', items: ['Arbeitet der Schüler / die Schülerin konstruktiv und zuverlässig im Team?', 'Hält der Schüler / die Schülerin Absprachen und Vereinbarungen ein?', 'Bringt der Schüler / die Schülerin eigene Beiträge und Ideen in Gruppenarbeit ein?', 'Unterstützt der Schüler / die Schülerin andere oder übernimmt Verantwortung im Team?'] },
+  { k: 'FK', name: 'Fachkompetenz', kurz: 'Fach', feld: 'Fach', farbe: '#0066CC', gewicht: .2, impuls: 'Woran arbeitest du fachlich gerade und was fällt dir dabei leicht oder schwer?', items: ['Zeigt der Schüler / die Schülerin Verständnis für zentrale Fachinhalte?', 'Verwendet der Schüler / die Schülerin Fachbegriffe korrekt?', 'Kann der Schüler / die Schülerin Wissen auf neue Aufgaben übertragen?', 'Bearbeitet der Schüler / die Schülerin fachliche Aufgaben strukturiert und nachvollziehbar?'] },
+];
+const LP_ITEMS = LP_BEREICHE.flatMap(b => b.items.map((_, i) => `${b.k}_${i + 1}`));
+const LP_SKALA = [
+  ['n.e.', 'nicht erkennbar', 'Wird auch nicht ansatzweise gezeigt'],
+  ['k.v.', 'kaum vorhanden', 'Nur sehr selten, meist unsicher oder unvollständig'],
+  ['t.v.', 'teilweise vorhanden', 'Gelegentlich sichtbar, noch unstrukturiert'],
+  ['ü.v.', 'überwiegend vorhanden', 'Meist erkennbar, klappt in vielen Situationen'],
+  ['s.v.', 'sicher vorhanden', 'Zuverlässig, wird selbstständig angewendet'],
+  ['s.a.', 'sehr ausgeprägt', 'Durchgehend stark, bewusst gesteuert und reflektiert'],
+];
+// Interne Spaltennamen der Liste (GoodLearniing ist dort so geschrieben, AssessmentNote heißt intern PK_Comment)
+const LP_FRAGEN = [
+  ['GoodLearniing', 'Was lief in der letzten HeLP-Phase besonders gut?'],
+  ['KeepDoing', 'Was möchtest du auf jeden Fall beibehalten?'],
+  ['Challenges', 'Was lief weniger gut?'],
+  ['ChangePlan', 'Was möchtest/kannst du verändern?'],
+  ['ActionSteps', 'Wie willst du das konkret angehen?'],
+  ['DevelopmentGoal', 'Was ist dein persönliches Entwicklungsziel bis zum nächsten HeLP-Check-In?'],
+];
+const LP_STRIKES = ['Strike 1', 'Strike 2', 'Ausweis eingezogen', 'Probezeit', 'Strikes verziehen', 'Zweite Chance'];
+const LP_STRIKE_FARBE = { 'Strike 1': '#F2C200', 'Strike 2': '#FF8C00', 'Ausweis eingezogen': '#DC3545', 'Probezeit': '#007BFF', 'Zweite Chance': '#007BFF', 'Strikes verziehen': '#9A96A6' };
+const LP_FELDER_LP = 'Title,Klasse,Email,AnzeigeName,Strike,Ordnungsdienste,Ordnungsdienst2,Bemerkungen,NameLookupId,HeLPLehrkraftLookupId';
+const LP_FELDER_CI = ['StudentLookupId', 'CoachLookupId', 'StudentEmail', 'CheckInDate', 'SchoolYear', 'Semester', 'CheckInSequence', 'Personal', 'Methoden', 'Sozial', 'Fach', 'HeLP_Level', 'PK_Comment', ...LP_FRAGEN.map(f => f[0]), ...LP_ITEMS].join(',');
+
+const LP = { cfg: {}, site: null, liste: {}, profis: [], cis: [], nutzer: new Map(), ich: null, strikes: LP_STRIKES, status: '', fehler: '', stand: 0, sel: null, tab: 'info', ciSel: null, werte: false, ci: null, fotos: new Map() };
+try { LP.cfg = JSON.parse(localStorage.getItem(LP_LS) || '{}') || {}; } catch { }
+const lpCfgSpeichern = () => localStorage.setItem(LP_LS, JSON.stringify(LP.cfg));
+const lpG = (pfad, opt = {}) => graph(pfad, { scopes: LP_SCOPES, ...opt });
+const lpGAlle = pfad => graphAlle(pfad, { scopes: LP_SCOPES });
+const lpZahl = (x, s = 1) => x == null || isNaN(x) ? '–' : (Math.round(x * 10 ** s) / 10 ** s).toFixed(s).replace('.', ',');
+const lpYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const lpDatum = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const lpInitialen = n => n.replace(/^[A-ZÄÖÜ]{2,}\d+\S*\s+/, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const lpNum = v => v == null || v === '' ? null : +v;
+// Halbjahr wie in der Power App: 1 = August bis Januar, 2 = Februar bis Juli
+function lpHalbjahr(d = new Date()) {
+  const m = d.getMonth() + 1, y = d.getFullYear(), sj = m >= 8 ? y : y - 1, hj = m >= 8 || m === 1 ? 1 : 2;
+  return { sj: `${sj}/${sj + 1}`, hj, start: hj === 1 ? new Date(sj, 7, 1) : new Date(sj + 1, 1, 1), ende: hj === 1 ? new Date(sj + 1, 0, 31, 23, 59, 59) : new Date(sj + 1, 6, 31, 23, 59, 59) };
+}
+// Ordnungsdienst zählt nur im laufenden Halbjahr
+const lpOdAktiv = iso => { if (!iso) return false; const d = new Date(iso), h = lpHalbjahr(); return d >= h.start && d <= h.ende; };
+
+const lpProfi = it => {
+  const f = it.fields || {}, n = LP.nutzer.get(String(f.NameLookupId ?? ''));
+  return {
+    id: it.id, name: String(f.AnzeigeName || n?.name || f.Title || 'Ohne Namen').trim(), mail: String(f.Email || n?.mail || '').trim().toLowerCase(),
+    klasse: String(f.Klasse || '').trim(), lk: f.HeLPLehrkraftLookupId ? String(f.HeLPLehrkraftLookupId) : '', nameId: f.NameLookupId ? String(f.NameLookupId) : '',
+    strike: f.Strike || '', od1: f.Ordnungsdienste || '', od2: f.Ordnungsdienst2 || '', bem: f.Bemerkungen || '',
+  };
+};
+const lpCi = it => {
+  const f = it.fields || {};
+  return {
+    id: it.id, sid: f.StudentLookupId ? String(f.StudentLookupId) : '', mail: String(f.StudentEmail || '').toLowerCase(), coach: f.CoachLookupId ? String(f.CoachLookupId) : '',
+    t: Date.parse(f.CheckInDate) || Date.parse(it.createdDateTime) || 0, sj: f.SchoolYear || '', hj: +f.Semester || 0, nr: +f.CheckInSequence || 0,
+    PK: lpNum(f.Personal), MK: lpNum(f.Methoden), SK: lpNum(f.Sozial), FK: lpNum(f.Fach), level: lpNum(f.HeLP_Level),
+    texte: Object.fromEntries(LP_FRAGEN.map(([k]) => [k, f[k] || ''])), notiz: f.PK_Comment || '', items: Object.fromEntries(LP_ITEMS.map(k => [k, lpNum(f[k])])),
+  };
+};
+const lpCisVon = p => LP.cis.filter(c => (p.nameId && c.sid === p.nameId) || (!c.sid && p.mail && c.mail === p.mail));
+async function lpCisLaden() {
+  const v = await lpGAlle(`/sites/${LP.site.id}/lists/${LP.liste.ci}/items?$top=500&$expand=fields($select=${LP_FELDER_CI})`);
+  LP.cis = v.map(lpCi).sort((a, b) => a.t - b.t);
+}
+async function lpLaden() {
+  let url; try { url = new URL(LP.cfg.site || LP_SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
+  const site = await lpG(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,webUrl,displayName`);
+  const listen = await lpGAlle(`/sites/${site.id}/lists?$select=id,displayName,webUrl,system&$top=200`);
+  const lp = listen.find(l => l.displayName === 'HeLP Lernprofis'), ci = listen.find(l => l.displayName === 'HeLP CheckIns');
+  const nu = listen.find(l => /\/_catalogs\/users\/?$/i.test(l.webUrl || '')) || listen.find(l => /^(User Information List|Benutzerinformationsliste)$/i.test(l.displayName));
+  if (!lp || !ci) throw new Error(`Auf der SharePoint-Seite „${site.displayName || url.href}“ gibt es die Listen „HeLP Lernprofis“ und „HeLP CheckIns“ nicht.`);
+  LP.site = site; LP.liste = { lp: lp.id, ci: ci.id, nutzer: nu?.id || '' };
+  const b = `/sites/${site.id}/lists/`;
+  const [profis, nutzer, spalten] = await Promise.all([
+    lpGAlle(`${b}${lp.id}/items?$top=500&$expand=fields($select=${LP_FELDER_LP})`),
+    nu ? lpGAlle(`${b}${nu.id}/items?$top=500&$expand=fields($select=Title,EMail)`).catch(e => { console.warn('Benutzerliste', e); return []; }) : [],
+    lpG(`${b}${lp.id}/columns?$select=name,choice`).catch(() => null),
+    lpCisLaden(),
+  ]);
+  LP.nutzer = new Map(nutzer.map(n => [String(n.id), { name: n.fields?.Title || '', mail: String(n.fields?.EMail || '').toLowerCase() }]));
+  const ich = String(M.konto?.username || '').toLowerCase();
+  LP.ich = ich ? [...LP.nutzer].find(([, n]) => n.mail === ich)?.[0] || null : null;
+  LP.strikes = spalten?.value?.find(c => c.name === 'Strike')?.choice?.choices || LP_STRIKES;
+  LP.profis = profis.map(lpProfi).sort((a, c) => a.name.localeCompare(c.name, 'de'));
+  LP.stand = Date.now();
+}
+async function lpProfiSetzen(p, felder) {
+  await lpG(`/sites/${LP.site.id}/lists/${LP.liste.lp}/items/${p.id}/fields`, { method: 'PATCH', json: felder });
+}
+
+// Profilfotos: erst wenn sichtbar, höchstens vier gleichzeitig
+let lpFotoAktiv = 0; const lpFotoReihe = [];
+function lpFotoWeiter() {
+  while (lpFotoAktiv < 4 && lpFotoReihe.length) {
+    const [fn, ok] = lpFotoReihe.shift(); lpFotoAktiv++;
+    fn().then(ok, () => ok(null)).finally(() => { lpFotoAktiv--; lpFotoWeiter(); });
+  }
+}
+function lpFotoHolen(mail) {
+  if (!LP.fotos.has(mail)) LP.fotos.set(mail, new Promise(ok => { lpFotoReihe.push([() => graph(`/users/${encodeURIComponent(mail)}/photos/120x120/$value`, { scopes: LP_FOTO_SCOPES, still: true }).then(r => r.blob()).then(b => URL.createObjectURL(b)), ok]); lpFotoWeiter(); }));
+  return LP.fotos.get(mail);
+}
+function lpFotoSetzen(el) {
+  const m = el.dataset.mail; if (!m || !M.konto) return;
+  lpFotoHolen(m).then(u => { if (u) { el.style.backgroundImage = `url("${u}")`; el.classList.add('bild'); } });
+}
+const lpFotoBeob = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lpFotoBeob.unobserve(e.target); lpFotoSetzen(e.target); } }), { rootMargin: '300px' }) : null;
+const lpFotosBeobachten = root => $$('.lp-foto[data-mail]', root).forEach(el => lpFotoBeob ? lpFotoBeob.observe(el) : lpFotoSetzen(el));
+const lpFoto = (p, cls = '') => `<span class="lp-foto ${cls}" data-mail="${esc(p.mail)}"${LP_STRIKE_FARBE[p.strike] ? ` style="--s:${LP_STRIKE_FARBE[p.strike]}"` : ''} title="${esc(p.strike || '')}">${esc(lpInitialen(p.name))}</span>`;
+const LP_BAND = '<svg viewBox="0 0 20 24"><use href="#i-band"/></svg>';
+
+const lpV = () => $('#lpAnsicht');
+function lpOeffnen() {
+  const v = lpV();
+  if (!v.firstChild) {
+    v.innerHTML = `<header class="pl-top lp-top">
+        <button class="btn ghost" data-lp="zurueck" title="Zurück zum Schreibtisch">🗂 Schreibtisch</button><div class="sep"></div>
+        <div class="pl-titel"><span class="pl-art">HeLP</span>Lernprofis</div><span style="flex:1"></span>
+        <span class="lp-stand" id="lpStand"></span>
+        <button class="btn icon ghost" data-lp="laden" title="Neu laden">⟳</button><button class="btn icon ghost" data-lp="einst" title="SharePoint-Seite der Listen">⚙</button></header>
+      <div class="lp-body" id="lpBody">
+        <aside class="lp-liste">
+          <div class="lp-filter"><div class="lp-seg"><button data-filter="meine" title="Lernprofis, bei denen du HeLP-Lehrkraft bist">Meine</button><button data-filter="alle">Alle</button></div><select id="lpKlasse" title="Klasse"></select></div>
+          <input type="search" class="lp-suche" id="lpSuche" placeholder="🔍 Lernprofi suchen (Name, Klasse)" autocomplete="off">
+          <div class="lp-zahl" id="lpZahl"></div><div class="lp-karten" id="lpKarten"></div>
+        </aside>
+        <main class="lp-detail" id="lpDetail"></main>
+      </div>`;
+    lpEreignisse(v);
+  }
+  v.classList.remove('hidden'); document.body.classList.add('lp-offen'); document.title = 'Lernprofis – HeLP Desk';
+  lpListe(); lpDetail();
+  if (M.konto && (!LP.profis.length || Date.now() - LP.stand > 10 * 6e4) && LP.status !== 'laden') lpNeuLaden();
+}
+function lpSchliessen() {
+  if (LP.ci && lpCiAngefangen() && !confirm('Der Check-In ist noch nicht abgeschlossen. Wirklich verwerfen?')) return;
+  LP.ci = null; $('.lp-ci')?.remove();
+  lpV().classList.add('hidden'); document.body.classList.remove('lp-offen'); document.title = 'HeLP Desk';
+}
+async function lpNeuLaden() {
+  LP.status = 'laden'; LP.fehler = ''; lpListe(); lpDetail();
+  try { await lpLaden(); LP.status = 'ok'; }
+  catch (e) {
+    LP.status = 'fehler';
+    LP.fehler = e?.status === 403 || e?.status === 401 ? 'Kein Zugriff auf die SharePoint-Listen. Prüfe, ob du Mitglied der HeLP-Seite bist und die App die Berechtigung „Sites.ReadWrite.All“ hat.' : e?.status === 404 ? 'Die SharePoint-Seite wurde nicht gefunden. Prüfe die Adresse unter ⚙.' : (e?.message || String(e));
+  }
+  if (LP.sel && !LP.profis.some(p => p.id === LP.sel)) LP.sel = null;
+  lpListe(); lpDetail();
+}
+function lpGefiltert() {
+  const s = ($('#lpSuche')?.value || '').trim().toLowerCase(), kl = LP.cfg.klasse || '';
+  const meine = (LP.cfg.filter || 'meine') === 'meine' && LP.ich;
+  return LP.profis.filter(p => (!meine || p.lk === LP.ich) && (!kl || p.klasse === kl) && (!s || p.name.toLowerCase().includes(s) || p.klasse.toLowerCase().includes(s)));
+}
+function lpListe() {
+  const v = lpV(); if (!v.firstChild) return;
+  const filter = LP.cfg.filter || 'meine';
+  $$('[data-filter]', v).forEach(b => b.classList.toggle('an', b.dataset.filter === filter));
+  const basis = filter === 'meine' && LP.ich ? LP.profis.filter(p => p.lk === LP.ich) : LP.profis;
+  const klassen = [...new Set(basis.map(p => p.klasse).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  if (LP.cfg.klasse && !klassen.includes(LP.cfg.klasse)) klassen.unshift(LP.cfg.klasse);
+  $('#lpKlasse').innerHTML = `<option value="">Alle Klassen</option>` + klassen.map(k => `<option${k === LP.cfg.klasse ? ' selected' : ''}>${esc(k)}</option>`).join('');
+  const liste = lpGefiltert();
+  $('#lpStand').textContent = LP.status === 'laden' ? '⟳ wird geladen …' : LP.stand ? 'Stand ' + new Date(LP.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('#lpZahl').textContent = !LP.profis.length ? '' : `${liste.length} Lernprofi${liste.length === 1 ? '' : 's'}${filter === 'meine' && !LP.ich ? ' – „Meine“ ist nicht bestimmbar, es werden alle gezeigt' : ''}`;
+  $('#lpKarten').innerHTML = liste.map(p => `<button class="lp-karte${p.id === LP.sel ? ' an' : ''}" data-profi="${esc(p.id)}">${lpFoto(p)}
+      <span class="lp-kname"><b>${esc(p.name)}</b><small>${esc(p.klasse || '–')}</small></span>
+      <span class="lp-baender" title="Ordnungsdienste in diesem Halbjahr">${[p.od1, p.od2].map(d => LP_BAND.replace('<svg', `<svg class="${lpOdAktiv(d) ? 'an' : ''}"`)).join('')}</span></button>`).join('')
+    || (LP.profis.length ? '<div class="lp-zahl" style="padding:20px 10px">Keine Treffer.</div>' : '');
+  lpFotosBeobachten($('#lpKarten'));
+}
+function lpDiagrammBalken(werte) {
+  const B = 470, H = 230, u = 30, o = 26, l = 30, sp = (B - l - 10) / werte.length, y = w => H - u - (H - u - o) * w / 5;
+  return `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Aktueller Kompetenzstand">
+    ${[0, 1, 2, 3, 4, 5].map(w => `<line x1="${l}" x2="${B - 10}" y1="${y(w)}" y2="${y(w)}" stroke="#ECEAF0"/><text x="${l - 8}" y="${y(w) + 4}" font-size="11" text-anchor="end" fill="#6E6A7C">${w}</text>`).join('')}
+    ${werte.map((w, i) => { const x = l + sp * i + sp * .2, bw = sp * .6; return w.wert == null ? '' : `<rect x="${x}" y="${y(w.wert)}" width="${bw}" height="${H - u - y(w.wert)}" rx="4" fill="${w.farbe}"/><text x="${x + bw / 2}" y="${y(w.wert) - 6}" font-size="13" font-weight="600" text-anchor="middle" fill="#1F1D26">${lpZahl(w.wert, 2).replace(/,?0+$/, '')}</text>`; }).join('')}
+    ${werte.map((w, i) => `<text x="${l + sp * i + sp / 2}" y="${H - 9}" font-size="12.5" text-anchor="middle" fill="#1F1D26">${w.name}</text>`).join('')}</svg>`;
+}
+function lpDiagrammVerlauf(cis, werteZeigen) {
+  const B = 820, H = 340, l = 34, r = 20, o = 18, u = 54, n = cis.length;
+  const x = i => n < 2 ? (l + B - r) / 2 : l + 24 + (B - l - r - 48) * i / (n - 1), y = w => H - u - (H - u - o) * w / 5;
+  return `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Kompetenzentwicklung">
+    ${[0, 1, 2, 3, 4, 5].map(w => `<line x1="${l}" x2="${B - r}" y1="${y(w)}" y2="${y(w)}" stroke="#ECEAF0"/><text x="${l - 10}" y="${y(w) + 4}" font-size="12" text-anchor="end" fill="#6E6A7C">${w}</text>`).join('')}
+    ${cis.map((c, i) => `<text x="${x(i)}" y="${H - u + 20}" font-size="12.5" font-weight="600" text-anchor="middle" fill="#1F1D26">CI ${c.nr || i + 1}</text><text x="${x(i)}" y="${H - u + 36}" font-size="11" text-anchor="middle" fill="#6E6A7C">${kurzDatum(c.t)}.${String(new Date(c.t).getFullYear()).slice(2)}</text>`).join('')}
+    ${LP_BEREICHE.map(b => { const pk = cis.map((c, i) => [x(i), c[b.k]]).filter(p => p[1] != null); return `<polyline fill="none" stroke="${b.farbe}" stroke-width="2.2" stroke-linejoin="round" points="${pk.map(([a, w]) => `${a},${y(w)}`).join(' ')}"/>${pk.map(([a, w]) => `<circle cx="${a}" cy="${y(w)}" r="4" fill="#fff" stroke="${b.farbe}" stroke-width="2"><title>${b.kurz}: ${lpZahl(w, 2)}</title></circle>${werteZeigen ? `<text x="${a + 6}" y="${y(w) - 7}" font-size="11" fill="${b.farbe}" font-weight="600">${lpZahl(w, 2).replace(/,?0+$/, '')}</text>` : ''}`).join('')}`; }).join('')}</svg>`;
+}
+function lpDetail() {
+  const v = lpV(); if (!v.firstChild) return;
+  const d = $('#lpDetail'), body = $('#lpBody'), p = LP.profis.find(x => x.id === LP.sel);
+  body.classList.toggle('detail', !!p);
+  if (!M.konto) {
+    d.innerHTML = `<div class="lp-leer"><b>Bitte bei Microsoft 365 anmelden</b>Die Lernprofis und Check-Ins liegen in SharePoint – dafür brauchst du deine Schulanmeldung.<br><button class="btn prim" data-lp="anmelden">Anmelden</button></div>`; return;
+  }
+  const fehler = LP.fehler ? `<div class="lp-fehler">⚠ ${esc(LP.fehler)} <button class="btn klein" data-lp="laden">Erneut versuchen</button></div>` : '';
+  if (!p) {
+    d.innerHTML = fehler + (LP.status === 'laden' && !LP.profis.length ? '<div class="lp-leer"><b>⟳ Lernprofis werden geladen …</b></div>'
+      : LP.profis.length ? `<div class="lp-leer"><b>Wähle links einen Lernprofi</b>Dann siehst du Kompetenzstand, Verlauf und Coaching-Einträge – und kannst einen neuen Check-In durchführen.</div>` : '');
+    return;
+  }
+  const cis = lpCisVon(p), letzter = cis.at(-1), h = lpHalbjahr();
+  const imHJ = cis.filter(c => c.sj === h.sj && c.hj === h.hj).length;
+  const lk = LP.nutzer.get(p.lk)?.name || '–';
+  const odFeld = (feld, titel, wert) => {
+    const akt = lpOdAktiv(wert), alt = wert && !akt;
+    return `<div class="lp-feld"><span>${titel}</span><div class="lp-od"><input type="date" data-od="${feld}" min="${lpYmd(h.start)}" max="${lpYmd(h.ende)}" value="${akt ? lpYmd(new Date(wert)) : ''}">${akt ? `<button class="btn" data-odx="${feld}" title="Ordnungsdienst entfernen">✕</button>` : ''}</div><small>${alt ? `zuletzt ${lpDatum(wert)} (früheres Halbjahr)` : ''}</small></div>`;
+  };
+  let tab = '';
+  if (LP.tab === 'info') {
+    tab = `<div class="lp-info">
+      <div class="lp-feld"><span>HeLP-Lehrkraft</span><b>${esc(lk)}</b></div>
+      <div class="lp-feld"><span>Strike</span><select data-strike><option value="">– kein Strike –</option>${LP.strikes.map(s => `<option${s === p.strike ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      ${odFeld('Ordnungsdienste', 'Ordnungsdienst 1', p.od1)}${odFeld('Ordnungsdienst2', 'Ordnungsdienst 2', p.od2)}
+      <label class="lp-feld breit"><span>Bemerkungen für Kolleg:innen</span><textarea data-bem placeholder="z. B. Absprachen, Beobachtungen im Selbstlernraum, Grund für einen Strike …">${esc(p.bem)}</textarea><small id="lpBemStatus"></small></label>
+      <div class="lp-diagramm lp-feld breit"><h4>Aktueller Kompetenzstand${letzter ? ` <small style="font-weight:400;color:var(--ui-muted)">(Check-In vom ${lpDatum(letzter.t)})</small>` : ''}</h4>
+        ${letzter ? lpDiagrammBalken(LP_BEREICHE.map(b => ({ name: b.kurz, farbe: b.farbe, wert: letzter[b.k] }))) : '<p class="wo-hinweis">Noch kein Check-In.</p>'}</div></div>`;
+  } else if (LP.tab === 'verlauf') {
+    tab = `<div class="lp-diagramm"><h4>Kompetenzentwicklung</h4>${cis.length ? lpDiagrammVerlauf(cis, LP.werte)
+      + `<div class="lp-legende">${LP_BEREICHE.map(b => `<span><i style="--c:${b.farbe}"></i>${b.kurz}</span>`).join('')}<label><input type="checkbox" data-werte${LP.werte ? ' checked' : ''}> Werte</label></div>` : '<p class="wo-hinweis">Noch kein Check-In.</p>'}</div>`;
+  } else {
+    const neu = [...cis].reverse(), c = neu.find(x => x.id === LP.ciSel) || neu[0];
+    tab = !c ? '<p class="wo-hinweis">Noch kein Check-In.</p>' : `<div class="lp-cis">${neu.map(x => `<button data-ci-sel="${esc(x.id)}" class="${x === c ? 'an' : ''}"><b>CI ${x.nr || '–'}</b><small>${lpDatum(x.t)}${x.hj ? ` · HJ ${x.hj}` : ''}</small></button>`).join('')}</div>
+      <div class="lp-werte">${LP_BEREICHE.map(b => `<span class="lp-wert" style="--c:${b.farbe}">${b.kurz} <b>${lpZahl(c[b.k], 2)}</b></span>`).join('')}<span class="lp-wert" style="--c:var(--ui-pink)">HeLP-Level <b>${lpZahl(c.level)}</b></span>${c.coach && LP.nutzer.get(c.coach) ? `<span class="lp-wert" style="--c:#B9B4C0">Coach: ${esc(LP.nutzer.get(c.coach).name)}</span>` : ''}</div>
+      ${LP_FRAGEN.map(([k, f]) => `<div class="lp-frage">${f}</div><div class="lp-antwort${c.texte[k] ? '' : ' leer'}">${c.texte[k] ? esc(c.texte[k]) : 'keine Angabe'}</div>`).join('')}
+      <div class="lp-frage">Begründung der Einschätzung (Notizen aus der Verortung)</div><div class="lp-antwort${c.notiz ? '' : ' leer'}">${c.notiz ? esc(c.notiz) : 'keine Angabe'}</div>
+      <details class="lp-details"><summary>Verortung im Detail</summary><table>${LP_BEREICHE.map(b => `<tr><td colspan="2" style="font-weight:700;color:${b.farbe}">${b.name}</td></tr>` + b.items.map((t, i) => { const w = c.items[`${b.k}_${i + 1}`]; return `<tr><td>${esc(t)}</td><td title="${w == null ? '' : LP_SKALA[w]?.[1] || ''}">${w == null ? '–' : `${w} · ${LP_SKALA[w]?.[0] || ''}`}</td></tr>`; }).join('')).join('')}</table></details>`;
+  }
+  d.innerHTML = `${fehler}<button class="btn lp-zurueck" data-lp="liste">‹ Alle Lernprofis</button>
+    <section class="lp-kopf">
+      <h2>${esc(p.name)}</h2><div class="lp-unter">${esc(p.klasse || '–')}${p.strike ? `<span class="lp-strike-chip" style="--s:${LP_STRIKE_FARBE[p.strike] || '#9A96A6'}">${esc(p.strike)}</span>` : ''}</div>
+      <div class="lp-kennz"><span>HeLP-Level <b>${letzter ? lpZahl(letzter.level) : '–'}</b></span><span>Check-Ins dieses Halbjahr <b>${imHJ}</b>${cis.length !== imHJ ? ` <small>(${cis.length} insgesamt)</small>` : ''}</span><span>${letzter ? `Letzter Check-In <b>${lpDatum(letzter.t)}</b>` : 'Noch kein Check-In'}</span></div>
+      <div class="lp-aktion"><button class="btn prim lp-ci-start" data-lp="checkin"><svg viewBox="0 0 24 24"><use href="#i-stethoskop"/></svg>Check-In durchführen</button></div>
+      <div class="lp-kopf-bild">${lpFoto(p)}<span class="lp-level" title="HeLP-Level aus dem letzten Check-In">${letzter ? lpZahl(letzter.level) : '–'}</span></div>
+    </section>
+    <div class="lp-tabs">${[['info', 'Info'], ['verlauf', 'Verlauf'], ['coaching', 'Coaching']].map(([k, t]) => `<button data-tab="${k}" class="${LP.tab === k ? 'an' : ''}">${t}</button>`).join('')}</div>
+    <div class="lp-karte-weiss">${tab}</div>`;
+  lpFotosBeobachten(d);
+}
+// Speichern mit Rückmeldung; bei Fehler den alten Wert zurück
+async function lpFeldSpeichern(p, felder, ok, alt) {
+  try { await lpProfiSetzen(p, felder); toast(ok); }
+  catch (e) { Object.assign(p, alt); toast('Nicht gespeichert: ' + (e?.message || e)); }
+  lpListe(); lpDetail();
+}
+let lpBemT = 0;
+async function lpBemSpeichern(p, text) {
+  clearTimeout(lpBemT); if (text === p.bem) return;
+  const st = () => $('#lpBemStatus'), alt = p.bem; p.bem = text;
+  if (st()) { st().className = ''; st().textContent = 'wird gespeichert …'; }
+  try { await lpProfiSetzen(p, { Bemerkungen: text }); if (st()) { st().className = 'ok'; st().textContent = '✔ gespeichert – für alle Kolleg:innen sichtbar'; } }
+  catch (e) { p.bem = alt; if (st()) { st().className = 'warn'; st().textContent = 'Nicht gespeichert: ' + (e?.message || e); } }
+}
+function lpEreignisse(v) {
+  v.addEventListener('click', async e => {
+    const a = e.target.closest('[data-lp]')?.dataset.lp;
+    if (a === 'zurueck') return lpSchliessen();
+    if (a === 'laden') return lpNeuLaden();
+    if (a === 'liste') { LP.sel = null; lpListe(); return lpDetail(); }
+    if (a === 'anmelden') { try { await m365Anmelden(); } catch (err) { toast(err.message); } if (M.konto) lpNeuLaden(); else lpDetail(); return; }
+    if (a === 'einst') {
+      const neu = prompt('Adresse der SharePoint-Seite mit den Listen „HeLP Lernprofis“ und „HeLP CheckIns“:', LP.cfg.site || LP_SITE_STANDARD);
+      if (neu == null) return;
+      LP.cfg.site = neu.trim() === LP_SITE_STANDARD ? undefined : neu.trim(); lpCfgSpeichern(); LP.profis = []; LP.sel = null; return lpNeuLaden();
+    }
+    if (a === 'checkin') return lpCheckInStart(LP.profis.find(x => x.id === LP.sel));
+    const f = e.target.closest('[data-filter]');
+    if (f) { LP.cfg.filter = f.dataset.filter; lpCfgSpeichern(); return lpListe(); }
+    const k = e.target.closest('[data-profi]');
+    if (k) {
+      if (LP.sel !== k.dataset.profi) { LP.sel = k.dataset.profi; LP.ciSel = null; }
+      $$('.lp-karte', v).forEach(x => x.classList.toggle('an', x === k)); lpDetail(); $('#lpDetail').scrollTop = 0; return;
+    }
+    const t = e.target.closest('[data-tab]');
+    if (t) { LP.tab = t.dataset.tab; return lpDetail(); }
+    const cs = e.target.closest('[data-ci-sel]');
+    if (cs) { LP.ciSel = cs.dataset.ciSel; return lpDetail(); }
+    const ox = e.target.closest('[data-odx]');
+    if (ox) { const p = LP.profis.find(x => x.id === LP.sel), feld = ox.dataset.odx, schl = feld === 'Ordnungsdienste' ? 'od1' : 'od2', alt = { [schl]: p[schl] }; p[schl] = ''; lpDetail(); return lpFeldSpeichern(p, { [feld]: null }, 'Ordnungsdienst entfernt.', alt); }
+  });
+  v.addEventListener('input', e => {
+    if (e.target.id === 'lpSuche') return lpListe();
+    if (e.target.matches('[data-bem]')) { const p = LP.profis.find(x => x.id === LP.sel), txt = e.target.value; clearTimeout(lpBemT); lpBemT = setTimeout(() => lpBemSpeichern(p, txt), 1500); }
+  });
+  v.addEventListener('change', e => {
+    const p = LP.profis.find(x => x.id === LP.sel);
+    if (e.target.id === 'lpKlasse') { LP.cfg.klasse = e.target.value || undefined; lpCfgSpeichern(); return lpListe(); }
+    if (e.target.matches('[data-werte]')) { LP.werte = e.target.checked; return lpDetail(); }
+    if (!p) return;
+    if (e.target.matches('[data-bem]')) return lpBemSpeichern(p, e.target.value);
+    if (e.target.matches('[data-strike]')) { const alt = { strike: p.strike }; p.strike = e.target.value; lpListe(); lpDetail(); return lpFeldSpeichern(p, { Strike: p.strike || null }, p.strike ? `Strike gespeichert: ${p.strike}` : 'Strike entfernt.', alt); }
+    if (e.target.matches('[data-od]')) {
+      const feld = e.target.dataset.od, schl = feld === 'Ordnungsdienste' ? 'od1' : 'od2', w = e.target.value, h = lpHalbjahr();
+      if (!w) return;
+      const d = new Date(w + 'T12:00:00');
+      if (d < h.start || d > h.ende) { toast('Der Termin liegt nicht im aktuellen Halbjahr.'); return lpDetail(); }
+      const alt = { [schl]: p[schl] }; p[schl] = w + 'T12:00:00Z'; lpListe(); lpDetail();
+      return lpFeldSpeichern(p, { [feld]: p[schl] }, `${feld === 'Ordnungsdienste' ? 'Ordnungsdienst 1' : 'Ordnungsdienst 2'} gespeichert: ${lpDatum(d)}`, alt);
+    }
+  });
+}
+
+/* ---------------------------------------------------------------- Check-In durchführen */
+const lpCiAngefangen = () => LP.ci && (Object.keys(LP.ci.werte).length || LP.ci.notiz.trim() || Object.values(LP.ci.texte).some(t => t.trim()));
+const lpCiErgebnis = w => {
+  const r = Object.fromEntries(LP_BEREICHE.map(b => [b.k, b.items.reduce((s, _, i) => s + (w[`${b.k}_${i + 1}`] ?? 0), 0) / b.items.length]));
+  r.level = LP_BEREICHE.reduce((s, b) => s + b.gewicht * r[b.k], 0);
+  return r;
+};
+function lpCheckInStart(p) {
+  if (!p) return;
+  LP.ci = { p, werte: {}, notiz: '', texte: Object.fromEntries(LP_FRAGEN.map(([k]) => [k, ''])), schritt: 1, speichert: false };
+  const el = document.createElement('div'); el.className = 'lp-ci';
+  el.innerHTML = `<header class="pl-top"><button class="btn ghost" data-ci="abbrechen">✕ Abbrechen</button><div class="sep"></div>
+    <div class="pl-titel"><span class="pl-art">Check-In</span><span class="lp-ci-name">${esc(p.name)}</span></div><span style="flex:1"></span>
+    <div class="lp-schritte"><span data-s="1">1 Verortung</span><span data-s="2">2 Coaching</span></div></header><div class="lp-ci-inhalt"></div>`;
+  lpV().appendChild(el);
+  el.addEventListener('click', async e => {
+    const st = e.target.closest('[data-stufe]');
+    if (st) {
+      const [k, w] = st.dataset.stufe.split(':'); LP.ci.werte[k] = +w;
+      const z = st.closest('.lp-item'); $$('button', z).forEach(b => b.classList.toggle('an', b === st)); z.classList.remove('offen');
+      return lpCiFortschritt(el);
+    }
+    const a = e.target.closest('[data-ci]')?.dataset.ci;
+    if (a === 'abbrechen') { if (lpCiAngefangen() && !confirm('Check-In verwerfen? Die Eingaben gehen verloren.')) return; LP.ci = null; return el.remove(); }
+    if (a === 'weiter') {
+      const offen = LP_ITEMS.filter(k => LP.ci.werte[k] == null);
+      if (offen.length) { $$('.lp-item', el).forEach(z => z.classList.toggle('offen', LP.ci.werte[z.dataset.item] == null)); $(`.lp-item[data-item="${offen[0]}"]`, el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(`Noch ${offen.length} Aussage${offen.length === 1 ? '' : 'n'} verorten.`); }
+      LP.ci.schritt = 2; return lpCiZeigen(el);
+    }
+    if (a === 'zurueck') { LP.ci.schritt = 1; return lpCiZeigen(el); }
+    if (a === 'fertig') return lpCiAbschliessen(el, e.target.closest('button'));
+  });
+  el.addEventListener('input', e => {
+    if (e.target.matches('[data-notiz]')) LP.ci.notiz = e.target.value;
+    if (e.target.matches('[data-frage]')) { LP.ci.texte[e.target.dataset.frage] = e.target.value; e.target.closest('.lp-feld').querySelector('small').textContent = ''; }
+  });
+  lpCiZeigen(el);
+}
+function lpCiFortschritt(el) {
+  const n = LP_ITEMS.filter(k => LP.ci.werte[k] != null).length, f = $('.lp-fortschritt', el), b = $('[data-ci=weiter]', el);
+  if (f) f.textContent = n === LP_ITEMS.length ? '✔ Alle Aussagen verortet' : `${n} von ${LP_ITEMS.length} Aussagen verortet`;
+  if (b) b.classList.toggle('prim', n === LP_ITEMS.length);
+}
+function lpCiZeigen(el) {
+  const c = LP.ci, inh = $('.lp-ci-inhalt', el);
+  $$('[data-s]', el).forEach(s => s.classList.toggle('an', +s.dataset.s === c.schritt));
+  if (c.schritt === 1) {
+    inh.innerHTML = `<div class="lp-ci-breite">
+      <div class="lp-skala">${LP_SKALA.map(([k, t, e], i) => `<div><b>${i} · ${k}</b>${t} – ${e}</div>`).join('')}</div>
+      ${LP_BEREICHE.map(b => `<section class="lp-bereich" style="--c:${b.farbe}"><h3>${b.name}</h3><p class="lp-impuls">Impulsfrage: „${b.impuls}“</p>
+        ${b.items.map((t, i) => { const k = `${b.k}_${i + 1}`; return `<div class="lp-item" data-item="${k}"><p>${esc(t)}</p><div class="lp-stufen">${LP_SKALA.map(([ab, name, erkl], w) => `<button data-stufe="${k}:${w}" class="${c.werte[k] === w ? 'an' : ''}" title="${name} – ${erkl}" aria-label="${w}: ${name}">${w}<small>${ab}</small></button>`).join('')}</div></div>`; }).join('')}</section>`).join('')}
+      <label class="lp-feld"><span style="font-size:14px;color:var(--ui-text)">Begründung der Einschätzung (optional)</span><textarea data-notiz maxlength="300" placeholder="Nur bei Bedarf: kurze Begründung oder auffällige Beobachtungen (max. 300 Zeichen)">${esc(c.notiz)}</textarea></label>
+      <div class="lp-fuss"><span class="lp-fortschritt"></span><button class="btn" data-ci="weiter">Weiter zum Coaching →</button></div></div>`;
+    lpCiFortschritt(el);
+  } else {
+    const r = lpCiErgebnis(c.werte);
+    inh.innerHTML = `<div class="lp-ci-breite"><div class="lp-coaching"><div>
+        ${LP_FRAGEN.map(([k, f]) => `<label class="lp-feld"><span>${f}</span><textarea data-frage="${k}" rows="3">${esc(c.texte[k])}</textarea><small class="warn"></small></label>`).join('')}
+      </div><aside class="lp-ergebnis"><h4>Ergebnis der Verortung</h4>
+        ${LP_BEREICHE.map(b => `<div class="lp-zeile" style="--c:${b.farbe}"><span><i></i>${b.name}</span><b>${lpZahl(r[b.k])}</b></div>`).join('')}
+        <div class="lp-gesamt"><span>${lpZahl(r.level)}</span>HeLP-Level</div>
+        <p class="wo-hinweis">Gewichtung: Personal und Methoden je 30 %, Sozial und Fach je 20 %.</p></aside></div>
+      <div class="lp-fuss"><button class="btn" data-ci="zurueck">← Verortung</button><button class="btn prim" data-ci="fertig">✔ Check-In abschließen</button></div></div>`;
+  }
+  inh.scrollTop = 0;
+}
+async function lpCiAbschliessen(el, knopf) {
+  const c = LP.ci; if (!c || c.speichert) return;
+  const leer = LP_FRAGEN.filter(([k]) => !c.texte[k].trim());
+  if (leer.length) {
+    leer.forEach(([k]) => { const s = $(`[data-frage="${k}"]`, el)?.closest('.lp-feld').querySelector('small'); if (s) s.textContent = 'Bitte ausfüllen.'; });
+    $(`[data-frage="${leer[0][0]}"]`, el)?.focus();
+    return toast('Bitte fülle alle Coaching-Felder aus.');
+  }
+  c.speichert = true; knopf.disabled = true; knopf.textContent = 'wird gespeichert …';
+  try {
+    const jetzt = new Date(), h = lpHalbjahr(jetzt), r = lpCiErgebnis(c.werte), p = c.p;
+    await lpCisLaden().catch(e => console.warn(e));
+    const nr = lpCisVon(p).filter(x => x.sj === h.sj && x.hj === h.hj).length + 1;
+    const fields = {
+      Title: 'CheckIn ' + jetzt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + jetzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+      CheckInDate: jetzt.toISOString(), SchoolYear: h.sj, Semester: h.hj, CheckInSequence: nr, StudentEmail: p.mail,
+      ...Object.fromEntries(LP_BEREICHE.map(b => [b.feld, r[b.k]])), HeLP_Level: r.level,
+      ...c.werte, ...Object.fromEntries(LP_FRAGEN.map(([k]) => [k, c.texte[k].trim()])), PK_Comment: c.notiz.trim(),
+    };
+    if (p.nameId) fields.StudentLookupId = p.nameId;
+    if (LP.ich) fields.CoachLookupId = LP.ich;
+    await lpG(`/sites/${LP.site.id}/lists/${LP.liste.ci}/items`, { json: { fields } });
+    await lpCisLaden().catch(e => console.warn(e));
+    LP.ci = null; el.remove();
+    LP.tab = 'coaching'; LP.ciSel = null; lpDetail();
+    toast(`Check-In gespeichert – HeLP-Level ${lpZahl(r.level)}.`);
+  } catch (e) {
+    c.speichert = false; knopf.disabled = false; knopf.textContent = '✔ Check-In abschließen';
+    toast('Der Check-In wurde nicht gespeichert: ' + (e?.message || e));
+  }
+}
+$('#saLernprofis').onclick = lpOeffnen;
 
 // Beim Start: Aktivierungslink (?teams=…) übernehmen, bei aktiver Anbindung still anmelden
 async function m365Start() {
