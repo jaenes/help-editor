@@ -1612,7 +1612,14 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pk-freie .lp-chip button{border:0;background:none;color:var(--ui-muted);padding:0 0 0 2px}
 .pk-ch-liste{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .pk-ch{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:start;background:#FBFAFD;border-radius:13px;padding:10px;box-shadow:inset 3px 0 0 var(--k)}
-.pk-ch-icon{width:44px;height:44px;border:0;border-radius:11px;background:#fff;text-align:center;font-size:22px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pk-ch-icon{width:44px;height:44px;border:0;border-radius:11px;background:#fff;text-align:center;font-size:22px;box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;padding:0;line-height:44px}
+.pk-ch-icon:hover{box-shadow:0 0 0 2px #FFC2DD}
+.pk-iconwahl{position:fixed;z-index:3000;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(30,20,60,.22);padding:10px 12px;width:340px;max-width:calc(100vw - 16px)}
+.pk-iw-gruppe small,.pk-iw-eigen small{display:block;font-size:11px;font-weight:700;color:var(--ui-muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 3px}
+.pk-iw-gruppe>div{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.pk-iconwahl button{border:0;background:none;font-size:21px;height:36px;border-radius:9px;cursor:pointer;padding:0}
+.pk-iconwahl button:hover{background:#F4F1FA}.pk-iconwahl button.an{background:#FFE3EF}
+.pk-iw-eigen input{width:100%;box-sizing:border-box;border:1px solid var(--ui-line);border-radius:8px;padding:6px 8px;font-size:16px}
 .pk-ch-mitte{display:flex;flex-direction:column;gap:5px;min-width:0}
 .pk-ch-name{border:0;background:none;font-weight:700;font-size:14.5px;padding:4px 2px;border-bottom:1px dashed transparent}
 .pk-ch-name:hover,.pk-ch-name:focus{border-bottom-color:#D6D3DF;outline:0}
@@ -8043,7 +8050,7 @@ function pkEinstellungen() {
       <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small></h4>
         ${Object.entries(PK_KAT).map(([kat, info]) => `<div class="pk-kat" style="--k:${info.farbe}">${info.name}<small>${info.info}</small></div>
           <div class="pk-ch-liste">${e.challenges.map((c, i) => c.kategorie !== kat ? '' : `<div class="pk-ch" data-i="${i}" style="--k:${info.farbe}">
-            <input class="pk-ch-icon" data-ch="icon" value="${esc(c.icon)}" maxlength="4" title="Symbol (Emoji)">
+            <button type="button" class="pk-ch-icon" data-c="icon" title="Symbol wählen">${esc(c.icon)}</button>
             <div class="pk-ch-mitte"><input class="pk-ch-name" data-ch="name" value="${esc(c.name)}" placeholder="Name der Challenge"><textarea data-ch="beschreibung" rows="2" placeholder="Was genau ist zu tun? (sehen die Lernenden)">${esc(c.beschreibung)}</textarea>
               <div class="pk-ch-optionen"><label class="pk-check"><input type="checkbox" data-ch="absprache"${c.absprache ? ' checked' : ''}> vorher absprechen</label>
               ${las.length ? `<select data-ch="lernaufgabeId" title="Gehört zu einer Lernaufgabe dieses Plans"><option value="">keine Lernaufgabe</option>${las.map(l => `<option value="${esc(l.id)}"${c.lernaufgabeId === l.id ? ' selected' : ''}>LA ${laKurz(l)} ${esc(l.titel.slice(0, 40))}</option>`).join('')}</select>` : ''}</div></div>
@@ -8068,6 +8075,7 @@ function pkEinstellungen() {
     if (c === 'rhWeg') { e.rhythmus.splice(i, 1); return zeichnen(); }
     if (c === 'freiWeg') { e.freieTage.splice(+ev.target.closest('[data-c]').dataset.i, 1); return zeichnen(); }
     if (c === 'chNeu') { const kat = ev.target.closest('[data-kat]').dataset.kat; e.challenges.push({ id: uid(), kategorie: kat, icon: kat === 'idee' ? '💡' : '⭐', name: '', ep: kat === 'idee' ? null : 4, max: kat === 'starter' ? null : 2, absprache: kat !== 'starter', beschreibung: '', lernaufgabeId: null }); zeichnen(); return $(`.pk-ch[data-i="${e.challenges.length - 1}"] .pk-ch-name`, box)?.focus(); }
+    if (c === 'icon') return pkIconWahl(ev.target.closest('[data-c]'), e.challenges[i].icon, ic => { e.challenges[i].icon = ic; ev.target.closest('[data-c]').textContent = ic; });
     if (c === 'chWeg') { const ch = e.challenges[i]; if (ch.name && !confirm(`Challenge „${ch.name}“ entfernen?`)) return; e.challenges.splice(i, 1); return zeichnen(); }
     if (c === 'ntNeu') { const u = e.notentabelle.at(-1); e.notentabelle.push({ min: 0, max: 0, note: u ? (e.skala === 'note' ? Math.min(6, u.note + 1) : Math.max(0, u.note - 1)) : 0 }); ntFolgen(); return zeichnen(); }
     if (c === 'ntWeg') { e.notentabelle.splice(i, 1); ntFolgen(); return zeichnen(); }
@@ -8094,6 +8102,34 @@ function pkEinstellungen() {
     if (t.dataset.g) { ntFolgen(); zeichnen(); }
     if (t.dataset.cF === 'aktiv' || t.dataset.r === 'wochentag') zeichnen();
   });
+}
+
+// Iconwähler für Challenges: Emojis nach Themen, dazu ein Feld für ein eigenes Emoji
+const PK_ICONS = [
+  ['Mitarbeit', '⚡ 🙋 💬 🗣️ 👂 ✋ 🎤 📣 ⏰ ✅ 🎯 💪'],
+  ['Team', '🤝 👥 🫶 🧑‍🏫 🛠️ 🧹 🧭 🗂️ 📋 ⏱️ 🔔 🧩'],
+  ['Lernen', '📚 📖 ✏️ 📝 🧠 💡 🔍 🧪 📐 🧮 🌍 💻'],
+  ['Kreativ', '🎨 🎬 📸 🎵 🎭 ✨ 🖼️ 🎲 🏗️ 🚀 🌱 🔧'],
+  ['Erfolg', '⭐ 🌟 🏆 🥇 🎖️ 🏅 💎 🔥 👑 🎉 💯 📈'],
+];
+function pkIconWahl(knopf, aktuell, wahl) {
+  document.querySelector('.pk-iconwahl')?.remove();
+  const pop = document.createElement('div');
+  pop.className = 'pk-iconwahl';
+  pop.innerHTML = PK_ICONS.map(([t, l]) => `<div class="pk-iw-gruppe"><small>${t}</small><div>${l.split(' ').map(ic => `<button type="button" data-ic="${ic}"${ic.replace(/\uFE0F/g, '') === String(aktuell || '').replace(/\uFE0F/g, '') ? ' class="an"' : ''}>${ic}</button>`).join('')}</div></div>`).join('')
+    + `<label class="pk-iw-eigen"><small>Eigenes Emoji</small><input type="text" maxlength="8" placeholder="z. B. 🦊" value=""></label>`;
+  document.body.appendChild(pop);
+  const r = knopf.getBoundingClientRect(), h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  const zu = () => { pop.remove(); document.removeEventListener('mousedown', aussen, true); document.removeEventListener('keydown', esc_, true); };
+  const aussen = ev => { if (!pop.contains(ev.target) && ev.target !== knopf) zu(); };
+  const esc_ = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); zu(); knopf.focus(); } };
+  setTimeout(() => { document.addEventListener('mousedown', aussen, true); document.addEventListener('keydown', esc_, true); }, 0);
+  pop.addEventListener('click', ev => { const b = ev.target.closest('[data-ic]'); if (b) { wahl(b.dataset.ic); zu(); } });
+  const feld = $('input', pop);
+  feld.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const ic = [...feld.value.trim()].slice(0, 2).join(''); if (ic) { wahl(ic); zu(); } } });
+  feld.addEventListener('change', () => { const ic = [...feld.value.trim()].slice(0, 2).join(''); if (ic) { wahl(ic); zu(); } });
 }
 
 /* =====================================================================
