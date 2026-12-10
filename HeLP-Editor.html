@@ -1342,6 +1342,99 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
   body.druck-plan #plBlatt tbody tr td{background:none!important}
   body.druck-plan .pl-tab td a{color:inherit;text-decoration:none}
 }
+/* ---------------------------------------------------------------- Prozessnote (Stil wie Punktekonto) */
+#pnAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
+body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
+.pk-medaille.pn-medaille{background:linear-gradient(135deg,#E3F0FF,#F3E8FF);color:#5B3FD0}
+.pk-medaille.pn-medaille.aus{background:#F1EFF5;color:#B5B0BF}
+.pk-medaille.pn-medaille.neu{background:#fff;box-shadow:inset 0 0 0 1.5px #C9B8F5}
+.pn-fach{color:var(--ui-muted);font-weight:600}
+.pn-legende{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ui-muted);font-size:12px;margin:-4px 0 8px}
+.pn-legende span{display:inline-flex;align-items:center;gap:5px}
+.pn-zeile{display:grid;grid-template-columns:auto minmax(150px,1fr) auto 150px 44px 96px;gap:14px;align-items:center;width:100%;border:0;background:none;text-align:left;font:inherit;padding:9px 6px;border-top:1px solid #F1EFF5;cursor:pointer;border-radius:0}
+.pn-zeile:first-of-type{border-top:0}
+.pn-zeile:hover{background:#FAF9FC;border-radius:12px}
+.pn-zeile .lp-foto{--g:40px}
+.pn-punkte{display:flex;gap:4px;flex-wrap:wrap}
+.pn-punkt{position:relative;width:16px;height:16px;border-radius:50%;background:#ECEAF1;display:inline-block;font-style:normal}
+.pn-punkt.ja{background:#2FA35A}
+.pn-punkt.v{border-radius:5px;transform:scale(.85)}
+.pn-punkt.v.ja{background:#8B5CF6}
+.pn-strich,.pn-punkt .pn-strich{position:absolute;left:1px;right:1px;bottom:-5px;height:3px;border-radius:2px;display:block}
+.pn-legende .pn-strich{position:static;width:14px;display:inline-block}
+.pn-strich.spaet{background:#F5A524}
+.pn-strich.nein{background:#E0245E}
+.pn-zahlen{display:flex;flex-direction:column;font-size:12px;color:var(--ui-muted)}
+.pn-zahlen b{color:var(--ui-text);font-size:13px}
+.pn-hw-zahl{background:#FFF4E0;color:#8A5300;border-radius:20px;padding:3px 8px;font-size:12px;font-weight:700}
+.pn-note{min-width:72px;font-size:12.5px;padding:4px 10px}
+.pn-note.gross{font-size:18px;padding:8px 16px;align-self:center}
+.pn-p-held{grid-template-columns:auto 1fr auto}
+.pn-p-held .lp-foto{--g:72px;grid-row:auto}
+.pn-zurueck-immer{display:inline-flex}
+.pn-hinweise{margin:12px 0 0}
+.pn-hinweise span.unbekannt{background:#F1EFF5;color:#5E5A6B}
+.pn-person{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;margin-top:14px;align-items:start}
+.pn-spalte{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pn-bewertung{position:sticky;top:0}
+.pn-teil h3{flex-wrap:wrap}
+.pn-teil h3 small{margin-left:auto}
+.pn-teil h3 .btn{margin-left:4px}
+.pn-teil.fehlt{background:#FBFAFD;box-shadow:inset 0 0 0 1.5px #ECEAF1}
+.pn-la.v{box-shadow:inset 4px 0 0 #8B5CF6,0 1px 2px rgba(40,30,60,.06),0 8px 24px rgba(40,30,60,.05)}
+.pn-la.v.fehlt{box-shadow:inset 4px 0 0 #D9CCFB,inset 0 0 0 1.5px #ECEAF1}
+.pn-nr{background:#FFE3EF;color:#C0005A;border-radius:9px;padding:2px 8px;font-size:12.5px;flex:none}
+.pn-la.v .pn-nr{background:#EDE9FE;color:#6D28D9}
+.pn-block{margin-top:10px}
+.pn-block h5{margin:0 0 4px;font-size:12px;color:var(--ui-muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pn-text{margin:4px 0 0;font-size:14px;line-height:1.5;white-space:pre-wrap;color:#2C2938}
+.pn-text.leer{color:#B5B0BF}
+.pn-kz{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;margin-top:6px}
+.pn-kz .kc{margin-top:4px}
+.pn-kz .pn-text{margin:0}
+.pn-chips{display:flex;flex-wrap:wrap;gap:5px}
+.lp-chip.leise{background:#F7F6FA;color:var(--ui-muted);font-weight:500}
+.pn-zwei{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pn-abg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:#F7F6FA;border-radius:12px}
+.pn-abg select{border:0;background:#fff;border-radius:9px;padding:6px 8px;font:inherit;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pn-abg .pk-check{margin:0 0 0 auto}
+.pk-status.spaet{background:#FFF4E0;color:#8A5300}
+.pk-status.offen{background:#F1EFF5;color:#5E5A6B}
+.pn-alt{margin-top:10px;font-size:13px}
+.pn-alt summary{cursor:pointer;color:var(--ui-muted);font-weight:600}
+.pn-alt-e{border-left:3px solid #ECEAF1;padding:4px 0 4px 10px;margin-top:6px}
+.pn-alt-e small{color:var(--ui-muted)}
+.pn-kz-zeile{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #F4F3F7;font-size:13.5px}
+.pn-kz-zeile:first-of-type{border-top:0}
+.pn-kz-zeile span{color:var(--ui-muted)}
+.pn-kz-zeile b{text-align:right}
+.pn-bewertung .btn.klein{margin-top:8px}
+.pn-krit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #F4F3F7}
+.pn-krit:first-of-type{border-top:0}
+.pn-krit b{display:block;font-size:13.5px}
+.pn-krit small{display:block;color:var(--ui-muted);font-size:12px;line-height:1.35}
+.pn-krit small.pn-ki-b{color:#5B3FD0;margin-top:4px}
+.pn-k button{padding:6px 12px;font-size:14px}
+.pn-hand{margin-top:10px}
+.pn-ki .pk-aktionen{display:flex;flex-wrap:wrap;gap:8px}
+.pn-ki-erg{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.pn-ki-erg small{color:var(--ui-muted)}
+.pn-ki-feld{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;border:1px solid #E3E0EA;border-radius:12px;padding:10px;box-sizing:border-box}
+.pn-la-zeile{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #F4F3F7}
+.pn-la-zeile:first-of-type{border-top:0}
+.pn-la-zeile b{color:#C0005A}
+.pn-la-zeile.v b{color:#6D28D9}
+.pn-la-zeile small{color:var(--ui-muted);font-size:12px}
+.pn-cfg-stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.pn-cfg-stand>div{background:#F7F6FA;border-radius:14px;padding:10px 12px}
+.pn-cfg-stand b{font-size:20px;display:block}
+.pn-cfg-stand span{font-weight:600;font-size:13px}
+.pn-cfg-stand small{display:block;color:var(--ui-muted);font-size:12px;margin-top:3px}
+.pn-gew .f>span small{color:var(--ui-muted);font-weight:400}
+.pn-prozent{display:flex;align-items:center;gap:6px}
+.pn-prozent input{width:80px}
+@media (max-width:1100px){.pn-person{grid-template-columns:1fr}.pn-bewertung{position:static}.pn-zeile{grid-template-columns:auto 1fr auto 96px}.pn-punkte{grid-column:2/-1;grid-row:2}.pn-zahlen,.pn-hw{display:none}}
+@media (max-width:700px){.pn-zwei,.pn-cfg-stand{grid-template-columns:1fr}.pn-zeile{grid-template-columns:auto 1fr auto}.pn-zeile .lp-foto{display:none}}
 /* ---------------------------------------------------------------- Punktekonto (Stil wie Lernprofis) */
 #pkAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
@@ -1685,6 +1778,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <symbol id="i-woche" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2.2L15.5 12"/></g></symbol>
         <symbol id="i-lernprofis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.8" cy="9" r="2.5"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5.5 4.6"/></g></symbol>
         <symbol id="i-stethoskop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5H4v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M8.5 13v2.5a4.5 4.5 0 0 0 9 0V13"/><circle cx="17.5" cy="10.5" r="2.5"/></g></symbol>
+        <symbol id="i-prozess" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v3.8h-3.8M6 21v-3.8h3.8"/><path d="m9 12 2 2 4-4"/></g></symbol>
         <symbol id="i-punkte" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 9.4 6 3h4.2l1.8 4.2M15.4 9.4 18 3h-4.2l-1 2.4"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2 2.1.3-1.5 1.5.4 2.1-2-1-2 1 .4-2.1-1.5-1.5 2.1-.3z"/></g></symbol>
         <symbol id="i-band" viewBox="0 0 20 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="8" r="6"/><circle cx="10" cy="8" r="2.6"/><path d="M6 12.6 4.5 22l5.5-3 5.5 3L14 12.6"/></g></symbol>
         <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
@@ -1695,6 +1789,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
       <button class="sa-werkzeug hidden" id="saWoche" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><svg><use href="#i-woche"/></svg><b>HeLP-Week</b></button>
       <button class="sa-werkzeug hidden" id="saLernprofis" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><svg><use href="#i-lernprofis"/></svg><b>Lernprofis</b></button>
       <button class="sa-werkzeug hidden" id="saPunkte" title="Punktekonto: Einreichungen bestätigen, Anwesenheit, Kontostände"><svg><use href="#i-punkte"/></svg><b>Punktekonto</b></button>
+      <button class="sa-werkzeug hidden" id="saProzess" title="Prozessnote: Zielvereinbarungen, Reflexionen und Abschluss der Lernenden bewerten"><svg><use href="#i-prozess"/></svg><b>Prozessnote</b></button>
       <span class="sa-luecke"></span>
       <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
         <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
@@ -1707,6 +1802,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 
 <div id="lpAnsicht" class="hidden"></div>
 <div id="pkAnsicht" class="hidden"></div>
+<div id="pnAnsicht" class="hidden"></div>
 <div id="planAnsicht" class="hidden">
   <header class="pl-top">
     <button class="btn ghost" id="plZurueck" title="Zurück zum Schreibtisch">🗂 Schreibtisch</button>
@@ -1716,7 +1812,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
     <button class="btn icon ghost" id="plRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
-    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
+    <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn" id="plProzess" title="Prozessnote: Zielvereinbarung, Reflexion je Lernaufgabe und Abschlussreflexion in der HeLP-App"><svg><use href="#i-prozess"/></svg><span>Prozessnote</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
     <button class="btn icon ghost" id="plFeedback" title="Wunsch oder Fehler melden">💡</button>
@@ -4735,6 +4831,7 @@ function normPlan(raw = {}) {
       konsolidierungsfrage: rt(la.konsolidierungsfrage),
     })),
     punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
+    prozessnote: raw.format === 'helpplan' ? pnNorm(raw.prozessnote) : null,
   };
   planSortieren(doc);
   return doc;
@@ -4845,7 +4942,7 @@ function planRender({ panel = true } = {}) {
   $('#plName').textContent = p.planname || 'Neuer HeLP-Plan';
   $('#plStatus').textContent = P.plan.status; $('#plStatus').className = 'pl-status ' + (P.plan.status === 'Fertig' ? 'ok' : '');
   $('#plUndo').disabled = !P.undo.length; $('#plRedo').disabled = !P.redo.length;
-  pkPlanKnopf();
+  pkPlanKnopf(); pnPlanKnopf();
   document.title = (p.planname || 'HeLP-Plan') + ' · HeLP Desk';
   if (panel) planPanel();
 }
@@ -4869,6 +4966,7 @@ function planPanel() {
       <div class="h3">Kopfgrafik</div>
       <div class="pp-kbild">${P.plan.kopfbild ? `<img src="${P.plan.kopfbild}" alt="">` : '<span>keine</span>'}<div><button class="btn klein${P.plan.kopfbild ? '' : ' prim'}" data-pp="kopfbild">${P.plan.kopfbild ? 'Andere Grafik …' : 'Grafik wählen …'}</button>${P.plan.kopfbild ? ' <button class="btn klein gefahr" data-pp="kopfbildWeg">Entfernen</button>' : ''}<small>Beispiel je Fach wählen oder eigene Grafik für Kurs, Fach oder Thema – steht links neben Planname &amp; Co. <b>Quadratisch, ideal 600 × 600 Pixel</b> (mind. 400 × 400), PNG mit transparentem oder weißem Hintergrund. Im Druck 3,2 × 3,2 cm.</small></div></div>
       ${pkPanelHTML()}
+      ${pnPanelHTML()}
       <div class="h3">Kompetenzcodes</div>
       <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
       <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
@@ -4983,6 +5081,8 @@ $('#plPanel').addEventListener('click', e => {
   if (a === 'zurueck') { P.sel = 'kopf'; return planRender(); }
   if (a === 'raster') return planKompetenzen();
   if (a === 'punktekonto') return pkEinstellungen();
+  if (a === 'prozessnote') return pnEinstellungen();
+  if (a === 'prozessnoteAuf') return pnOeffnen(M.cfg ? { planId: P.plan.id } : { demo: true, planId: P.plan.id });
   if (a === 'punktekontoAuf') return pkOeffnen(M.cfg ? { planId: P.plan.id } : { demo: true, planId: P.plan.id });
   if (a === 'kopfbild') return kopfbildDialog();
   if (a === 'kopfbildWeg') return planMutate(() => { P.plan.kopfbild = null; });
@@ -6149,6 +6249,7 @@ function m365Knopf() {
   $('#saWoche')?.classList.toggle('hidden', !M.cfg);
   $('#saLernprofis')?.classList.toggle('hidden', !M.cfg);
   $('#saPunkte')?.classList.toggle('hidden', !M.cfg);
+  $('#saProzess')?.classList.toggle('hidden', !M.cfg);
   teamsKnopf();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
@@ -7923,6 +8024,787 @@ function pkEinstellungen() {
     if (t.dataset.cF === 'aktiv' || t.dataset.r === 'wochentag') zeichnen();
   });
 }
+
+/* =====================================================================
+   Prozessnote – den Arbeitsprozess sichtbar und bewertbar machen, unabhängig vom Ergebnis.
+   Im Plan eingeschaltet, je Kursteam gestartet. Die Lernenden füllen in der HeLP-App eine
+   Zielvereinbarung aus, reflektieren jede Lernaufgabe (Antwort, Methode, Sozialform) und schließen
+   mit einer Abschlussreflexion ab. Alles Abgeschickte ist festgeschrieben; die Lehrkraft kann einen
+   Eintrag zurückgeben, dann schreiben die Lernenden ihn neu.
+   Daten in den SharePoint-Listen „HeLP Prozessnoten“ (je Plan und Kurs), „HeLP Reflexionen“
+   (Einträge der Lernenden) und „HeLP Prozessnoten-Bewertung“ (nur Lehrkräfte).
+   Einrichtung: PROZESSNOTE-EINRICHTUNG.md im Repo help-schueler.
+
+   Rechnung (wie das Excel-Modell):
+     Arbeitsprozess %   = MAX(0; MIN(100; Basis·100 + Vertiefungsbonus) − Methoden-Malus − Sozialform-Malus)
+       Basis            = (40·Reflexionsquote + 35·Abgabequote + 25·Pünktlichkeit) / 100  (Gewichte einstellbar)
+       Vertiefungsbonus = MIN(5; MAX(0; reflektierte Vertiefungen − Soll) · 2,5)
+       Malus            = je 25 %, wenn zu wenig verschiedene Methoden bzw. Sozialformen
+     Reflexionsqualität % = (K1 + K2 + K3 + K4) / 8 · 100   (je 0–2 Punkte, von Hand oder per KI vorgeschlagen)
+     Prozessnote %      = Mittel beider Hälften → Notenpunkte über den MSS-Schlüssel → ggf. Note 1–6
+   Hinweise (Mindestanforderung, Selbsteinschätzung, Ballung) laufen nebenher und ändern die Note nicht.
+   ===================================================================== */
+const PN_KRITERIEN = [
+  ['Plausibilität', 'Die Antworten auf die Lernaufgaben sind fachlich plausibel und beantworten die Frage der Lernaufgabe.'],
+  ['Begründung', 'Die Wahl von Methode und Sozialform ist nachvollziehbar begründet.'],
+  ['Reflexionstiefe', 'Die Abschlussreflexion geht über bloßes Wiedergeben hinaus: konkret, selbstkritisch, mit einer Konsequenz für den nächsten Plan.'],
+  ['Zielbezug', 'Die Zielvereinbarung wird aufgegriffen und eingehalten.'],
+];
+const PN_SOZIAL = { EA: 'Einzelarbeit', PA: 'Partnerarbeit', GA: 'Gruppenarbeit' };
+const PN_SKALEN = { mss: { name: 'Notenpunkte 0–15' }, note: { name: 'Noten 1–6' } };
+// MSS-Schlüssel: ab wie viel Prozent welche Notenpunkte
+const PN_SCHWELLEN = [0, 20, 27, 33, 39, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
+const PN_FEIN = ['6', '5−', '5', '5+', '4−', '4', '4+', '3−', '3', '3+', '2−', '2', '2+', '1−', '1', '1+'];
+const PN_STANDARD = () => ({ aktiv: true, skala: 'mss', gewichte: { reflexion: 40, abgabe: 35, puenktlich: 25 }, vertiefungSoll: 0, bonusJe: 2.5, bonusMax: 5, minMethoden: 3, minSozialformen: 2, malus: 25 });
+const pnNp = pct => pct == null ? null : PN_SCHWELLEN.reduce((n, s, i) => pct >= s ? i : n, 0);
+const pnNoteGanz = np => np == null ? null : np === 0 ? 6 : 6 - Math.ceil(np / 3);
+const pnNpAusSelbst = (w, skala) => w == null || w === '' ? null : skala === 'note' ? ({ 1: 14, 2: 11, 3: 8, 4: 5, 5: 2, 6: 0 })[+w] ?? null : Math.max(0, Math.min(15, +w));
+const pnNoteText = (np, skala) => np == null ? '–' : skala === 'note' ? 'Note ' + PN_FEIN[np] : np + ' NP';
+const pnSelbstText = (w, skala) => w == null || w === '' ? '–' : skala === 'note' ? 'Note ' + w : w + ' NP';
+const pnFarbe = np => np == null ? '' : lpStufeFarbe(np / 15 * 5);
+const pnProz = v => v == null ? '–' : Math.round(v) + ' %';
+const pnKomma = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const PN_SYMBOL = '<svg viewBox="0 0 24 24"><use href="#i-prozess"/></svg>';
+
+/* Einstellungen im Plan */
+function pnNorm(r) {
+  if (!r || typeof r !== 'object') return null;
+  const s = PN_STANDARD(), z = (v, d, max = 100) => v === '' || v == null || !Number.isFinite(+v) ? d : Math.max(0, Math.min(max, +v));
+  const g = r.gewichte || {};
+  return {
+    aktiv: r.aktiv !== false, skala: PN_SKALEN[r.skala] ? r.skala : 'mss',
+    gewichte: { reflexion: z(g.reflexion, s.gewichte.reflexion), abgabe: z(g.abgabe, s.gewichte.abgabe), puenktlich: z(g.puenktlich, s.gewichte.puenktlich) },
+    vertiefungSoll: Math.round(z(r.vertiefungSoll, s.vertiefungSoll, 20)), bonusJe: z(r.bonusJe, s.bonusJe, 100), bonusMax: z(r.bonusMax, s.bonusMax, 100),
+    minMethoden: Math.round(z(r.minMethoden, s.minMethoden, 20)), minSozialformen: Math.round(z(r.minSozialformen, s.minSozialformen, 3)), malus: z(r.malus, s.malus, 100),
+  };
+}
+function pnPruefen(doc) {
+  const n = doc.prozessnote, f = [];
+  if (!n?.aktiv) return ['Die Prozessnote ist für diesen Plan nicht eingeschaltet.'];
+  const pflicht = doc.lernaufgaben.filter(l => !l.vertiefungsstufe);
+  if (!pflicht.length) f.push('Der Plan hat noch keine Lernaufgabe.');
+  if (doc.lernaufgaben.some(l => !String(l.titel || '').trim())) f.push('Eine Lernaufgabe hat noch keinen Titel (die Frage, die die Lernenden beantworten).');
+  if (!doc.plan.kompetenzcodes.length) f.push('Im Plan sind noch keine Kompetenzcodes gesetzt – die Zielvereinbarung baut darauf auf.');
+  if (!(n.gewichte.reflexion + n.gewichte.abgabe + n.gewichte.puenktlich)) f.push('Die Gewichte für Reflexion, Abgabe und Pünktlichkeit sind alle 0.');
+  return f;
+}
+// Konfiguration im Format help-prozessnote/1 (das liest die Schüler-App)
+function pnKonfigAusPlan(doc, mitglieder, aufgaben = {}) {
+  const n = doc.prozessnote;
+  return {
+    format: 'help-prozessnote/1', fach: doc.plan.fach || '', thema: doc.plan.planname || '', skala: n.skala,
+    kompetenzen: doc.plan.kompetenzcodes.slice(), anzahlPlan: Math.min(3, doc.plan.kompetenzcodes.length),
+    lernaufgaben: doc.lernaufgaben.map(la => ({ id: la.id, nummer: laKurz(la), titel: String(la.titel || '').trim(), stufe: la.vertiefungsstufe, sozialform: la.sozialform || 'frei', aufgabeId: aufgaben[la.id]?.id || null, faellig: aufgaben[la.id]?.faellig || null })),
+    mitglieder: mitglieder.map(m => ({ name: m.name, mail: m.mail })).sort((a, b) => a.name.localeCompare(b.name, 'de')),
+    regeln: { gewichte: { ...n.gewichte }, vertiefungSoll: n.vertiefungSoll, bonusJe: n.bonusJe, bonusMax: n.bonusMax, minMethoden: n.minMethoden, minSozialformen: n.minSozialformen, malus: n.malus },
+  };
+}
+
+/* ---------------------------------------------------------------- Datenquelle: SharePoint oder Demo */
+const PN_LISTEN = { noten: 'HeLP Prozessnoten', refl: 'HeLP Reflexionen', bew: 'HeLP Prozessnoten-Bewertung' };
+// „HeLP Reflexionen“ zeigt Lernenden nur eigene Einträge – wie bei „HeLP Punkte“ braucht die Lehrkraft dafür Sites.Manage.All
+const PN_SCOPES = l => l === 'refl' ? ['Sites.Manage.All'] : LP_SCOPES;
+const PN_FELDER = {
+  noten: 'Title,PlanId,KursId,KursName,LehrkraftEmail,Status,Konfiguration',
+  refl: 'Title,ProzessnoteId,StudentEmail,Art,LernaufgabeId,Inhalt,Status,Rueckmeldung',
+  bew: 'Title,ProzessnoteId,StudentEmail,Bewertung',
+};
+const PN_DEMO_LS = LS('help-prozessnote-demo');
+const PN = { quelle: null, site: null, liste: {}, noten: [], refl: [], bew: [], abgaben: {}, abgabenLaden: {}, status: '', fehler: '', fehlen: null, stand: 0, sel: null, person: null, tab: 'klasse', sort: 'name', ich: '', ichId: '', planId: null };
+function pnAusItem(l, it) {
+  const f = it.fields || {};
+  if (l === 'noten') return { id: String(it.id), titel: f.Title || '', planId: f.PlanId || '', kursId: f.KursId || '', kursName: f.KursName || '', lehrkraft: pkMail(f.LehrkraftEmail), status: f.Status || 'aktiv', k: pkJson(f.Konfiguration, {}) || {} };
+  if (l === 'refl') return { id: String(it.id), pnId: String(f.ProzessnoteId ?? ''), mail: pkMail(f.StudentEmail), art: f.Art || 'la', laId: f.LernaufgabeId || '', inhalt: pkJson(f.Inhalt, {}) || {}, status: f.Status || 'abgegeben', rueck: f.Rueckmeldung || '', t: Date.parse(it.createdDateTime) || 0, von: pkMail(it.createdBy?.user?.email) };
+  return { id: String(it.id), pnId: String(f.ProzessnoteId ?? ''), mail: pkMail(f.StudentEmail), name: f.Title || f.StudentEmail || '', b: pkJson(f.Bewertung, {}) || {} };
+}
+const pnSp = {
+  name: 'sp',
+  async laden() {
+    let url; try { url = new URL(LP.cfg.site || LP_SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
+    const site = await lpG(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,displayName`);
+    const listen = await lpGAlle(`/sites/${site.id}/lists?$select=id,displayName&$top=200`);
+    const liste = Object.fromEntries(Object.entries(PN_LISTEN).map(([k, n]) => [k, listen.find(l => l.displayName === n)?.id]));
+    const fehlen = Object.entries(PN_LISTEN).filter(([k]) => !liste[k]).map(([, n]) => n);
+    if (fehlen.length) throw Object.assign(new Error(`Auf der SharePoint-Seite „${site.displayName}“ fehlen die Listen ${fehlen.map(n => `„${n}“`).join(', ')}.`), { fehlen });
+    PN.site = site; PN.liste = liste;
+    PN.ich = pkMail(M.konto?.username); PN.ichId = M.konto?.localAccountId || '';
+    const b = `/sites/${site.id}/lists/`, opt = { scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' } };
+    const noten = (await graphAlle(`${b}${liste.noten}/items?$top=500&$expand=fields($select=${PN_FELDER.noten})`, opt)).map(i => pnAusItem('noten', i));
+    const relevant = noten.filter(k => k.status !== 'abgeschlossen' || k.lehrkraft === PN.ich);
+    const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PN_FELDER[l]})&$filter=fields/ProzessnoteId eq ${+k.id}`, { ...opt, scopes: PN_SCOPES(l) }).then(v => v.map(i => pnAusItem(l, i)));
+    const [refl, bew] = await Promise.all(['refl', 'bew'].map(l => Promise.all(relevant.map(k => je(l, k))).then(x => x.flat())));
+    return { noten, refl, bew };
+  },
+  async neu(l, fields) { return pnAusItem(l, await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items`, { scopes: PN_SCOPES(l), json: { fields } })); },
+  async setzen(l, id, fields) { await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items/${id}/fields`, { scopes: PN_SCOPES(l), method: 'PATCH', json: fields }); },
+  mitglieder: kursId => pkSp.mitglieder(kursId),
+  // Abgaben aus den Teams-Aufgaben des Kurses: je Lernende:r und Lernaufgabe pünktlich / spät / fehlt / offen
+  async abgaben(kt) {
+    const las = (kt.k.lernaufgaben || []).map(la => ({ ...la, ...pnTeamsAufgabe(kt, la.id) })).filter(la => la.aufgabeId);
+    if (!las.length) return null;
+    const ids = new Map((await graphAlle(`/education/classes/${kt.kursId}/members?$select=id,mail,userPrincipalName`, { scopes: T_SCOPES.kurse })).map(u => [u.id, pkMail(u.mail || u.userPrincipalName)]));
+    const out = {};
+    await Promise.all(las.map(async la => {
+      let faellig = la.faellig;
+      try { const a = await graph(`/education/classes/${kt.kursId}/assignments/${la.aufgabeId}?$select=id,dueDateTime`, { scopes: T_SCOPES.aufgaben, still: true }); if (a?.dueDateTime) faellig = Date.parse(a.dueDateTime); }
+      catch (e) { if (e.status === 404) return; throw e; }
+      const subs = await graphAlle(`/education/classes/${kt.kursId}/assignments/${la.aufgabeId}/submissions?$top=200`, { scopes: T_SCOPES.aufgaben });
+      subs.forEach(s => {
+        const mail = ids.get(s.recipient?.userId); if (!mail) return;
+        const ab = ['submitted', 'returned', 'reassigned'].includes(s.status), t = s.submittedDateTime ? Date.parse(s.submittedDateTime) : null;
+        (out[mail] ||= {})[la.id] = { st: ab ? (faellig && t && t > faellig ? 'spaet' : 'puenktlich') : faellig && Date.now() > faellig ? 'fehlt' : 'offen', t, faellig };
+      });
+    }));
+    return out;
+  },
+};
+// Teams-Aufgabe zu einer Lernaufgabe: auf diesem Gerät aus der Zuordnung, sonst aus der Konfiguration
+function pnTeamsAufgabe(kt, laId) {
+  const z = M.cfg ? zuordnungen(kt.planId).find(x => x.klasse.id === kt.kursId) : null, a = z?.aufgaben?.[laId];
+  const k = (kt.k.lernaufgaben || []).find(l => l.id === laId);
+  return a ? { aufgabeId: a.id, faellig: a.faellig } : { aufgabeId: k?.aufgabeId || null, faellig: k?.faellig || null };
+}
+
+// Demo: alles im Browser, mit ausgedachten Lernenden
+const pnDemoDaten = () => pkJson(localStorage.getItem(PN_DEMO_LS), null);
+const pnDemoSpeichern = d => localStorage.setItem(PN_DEMO_LS, JSON.stringify(d));
+const PN_DEMO_LAS = [
+  ['d1', '1', 0, 'Wie stelle ich einen Anteil als Bruch dar?', 'Einzelarbeit', -24],
+  ['d1v', '1.1', 1, 'Wo begegnen mir Brüche im Alltag?', 'Partnerarbeit', -20],
+  ['d2', '2', 0, 'Welcher Anteil ist größer?', 'Einzelarbeit', -16],
+  ['d3', '3', 0, 'Wie kann ich Brüche erweitern und kürzen?', 'Gruppenarbeit', -8],
+  ['d3v', '3.1', 1, 'Warum ändert Kürzen den Wert eines Bruchs nicht?', 'frei', -5],
+  ['d4', '4', 0, 'Wie addiere ich Brüche mit verschiedenen Nennern?', 'frei', -1],
+];
+function pnDemoErzeugen() {
+  const tag = n => Date.now() + n * 864e5, zufall = (() => { let s = 11; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+  const lernende = PK_DEMO_NAMEN.slice(0, 8).map((name, i) => ({ name, mail: `demo${i + 1}@schule` }));
+  const k = {
+    format: 'help-prozessnote/1', fach: 'Mathe', thema: 'Bruchrechnung (Demo)', skala: 'mss', kompetenzen: ['F1', 'F5', 'F8', 'M4', 'P5', 'S7'], anzahlPlan: 3,
+    lernaufgaben: PN_DEMO_LAS.map(([id, nummer, stufe, titel, sozialform, f]) => ({ id, nummer, titel, stufe, sozialform, aufgabeId: null, faellig: tag(f) })),
+    mitglieder: lernende, regeln: { ...PN_STANDARD(), aktiv: undefined, skala: undefined },
+  };
+  let n = 1; const id = () => String(n++);
+  const pn = { id: id(), fields: { Title: 'Bruchrechnung (Demo) · Demo-Kurs 11a', PlanId: 'demo', KursId: 'demo-kurs', KursName: 'Demo-Kurs 11a', LehrkraftEmail: 'demo@schule', Status: 'aktiv', Konfiguration: JSON.stringify(k) } };
+  const methoden = ['Methode im HeLP Plan vorgegeben', 'Stichpunkte / Fließtext', 'Strukturierte Übersicht (z. B. Tabelle, Vergleich, Schema)', 'Mindmap', 'Erklärvideo', 'Lernplakat', 'Podcast'];
+  const antworten = {
+    d1: 'Ein Bruch zeigt, wie viele Teile von einem Ganzen ich habe. Der Nenner sagt, in wie viele gleich große Teile geteilt wird, der Zähler, wie viele davon gemeint sind.',
+    d1v: 'Beim Pizzateilen, bei Rezepten (½ Liter Milch) und bei Rabatten wie „ein Viertel billiger“.',
+    d2: 'Ich bringe beide Brüche auf denselben Nenner und vergleiche dann die Zähler. 3/4 ist größer als 2/3, weil 9/12 mehr ist als 8/12.',
+    d3: 'Erweitern heißt Zähler und Nenner mit derselben Zahl malnehmen, kürzen heißt durch dieselbe Zahl teilen. Der Wert bleibt gleich.',
+    d3v: 'Weil ich Zähler und Nenner durch dieselbe Zahl teile – das ist wie geteilt durch 1, also bleibt der Anteil gleich groß.',
+    d4: 'Erst einen gemeinsamen Nenner suchen (am besten das kgV), dann beide Brüche erweitern und die Zähler addieren.',
+  };
+  const ziel = (i) => ({ plan: [['F1', 'Ich schreibe mir zu jeder Lernaufgabe die Fachbegriffe auf und erkläre sie mit eigenen Worten.'], ['F8', 'Ich rechne zu jeder Regel mindestens drei eigene Beispiele.'], ['M4', 'Ich mache mir eine Übersicht, in der alle Regeln zusammen stehen.']].map(([code, wie]) => ({ code, wie })),
+    zusatz: i % 3 ? [{ code: 'P7', wie: 'Nach jeder Lernaufgabe frage ich mich, was ich noch nicht verstanden habe.' }] : [{ code: 'S5', wie: 'In der Gruppenarbeit höre ich mir erst alle Lösungswege an.' }, { code: 'P3', wie: 'Wenn ich nicht weiterkomme, mache ich eine kurze Pause statt aufzugeben.' }],
+    methoden: ['Mindmap', 'Strukturierte Übersicht (z. B. Tabelle, Vergleich, Schema)', 'Erklärvideo'].slice(0, 2 + i % 2), methodenWarum: 'Mit einer Mindmap behalte ich den Überblick, mit einer Tabelle kann ich die Regeln gut vergleichen.',
+    sozialformen: ['EA', 'PA', 'GA'].slice(0, 2 + (i % 2)), sozialWarum: 'Allein verstehe ich die Regeln am besten, mit anderen kann ich prüfen, ob ich richtig liege.' });
+  const refl = [], bew = [], abgaben = {};
+  const r = (mail, art, laId, inhalt, t, status = 'abgegeben', rueck = '') => refl.push({ id: id(), createdBy: { user: { email: mail } }, createdDateTime: new Date(t).toISOString(), fields: { Title: art, ProzessnoteId: +pn.id, StudentEmail: mail, Art: art, LernaufgabeId: laId, Inhalt: JSON.stringify(inhalt), Status: status, Rueckmeldung: rueck } });
+  lernende.forEach((l, i) => {
+    const fleiss = [0.95, 0.8, 1, 0.55, 0.9, 0.35, 0.85, 0.7][i];
+    abgaben[l.mail] = {};
+    r(l.mail, 'ziel', '', ziel(i), tag(-26) + i * 36e5);
+    let ballung = i === 3; // eine Person schreibt alles an einem Tag nach
+    k.lernaufgaben.forEach((la, j) => {
+      const faellig = la.faellig, vorbei = faellig < Date.now();
+      const ab = zufall() < fleiss + (la.stufe ? -0.3 : 0.1), st = ab ? (zufall() < .8 ? 'puenktlich' : 'spaet') : vorbei ? 'fehlt' : 'offen';
+      abgaben[l.mail][la.id] = { st, t: ab ? faellig + (st === 'spaet' ? 864e5 : -864e5) : null, faellig };
+      if (!ab || (la.stufe && zufall() < .4)) return;
+      const methode = i % 4 === 1 ? methoden[1] : methoden[(i + j * (1 + i % 3)) % methoden.length];
+      const sozial = la.sozialform === 'Partnerarbeit' ? 'PA' : la.sozialform === 'Gruppenarbeit' ? 'GA' : i % 4 === 1 ? 'EA' : ['EA', 'PA', 'GA'][(i + j) % 3];
+      const mit = sozial === 'EA' ? [] : lernende.filter(x => x !== l).slice(j % 3, j % 3 + (sozial === 'PA' ? 1 : 2)).map(x => x.name);
+      r(l.mail, 'la', la.id, {
+        antwort: i === 5 && j === 2 ? 'Keine Ahnung, hab einfach gerechnet.' : antworten[la.id], methode, methodeSonstiges: '',
+        methodeWarum: methode === methoden[0] ? 'Im Plan war es so vorgegeben.' : 'Damit konnte ich die Schritte besser sehen als in einem Fließtext.',
+        sozialform: sozial, mitWem: mit, sozialWarum: sozial === 'EA' ? 'Ich wollte erst selbst verstehen, bevor ich mit anderen vergleiche.' : 'Zu zweit konnten wir uns gegenseitig die Fehler erklären.',
+      }, ballung ? tag(-1) + j * 6e5 : faellig - 432e5 + j * 6e5, i === 6 && j === 0 ? 'zurueckgegeben' : 'abgegeben', i === 6 && j === 0 ? 'Bitte beantworte die Frage in eigenen Worten.' : '');
+      if (i === 6 && j === 0) r(l.mail, 'la', la.id, { antwort: 'Der Nenner sagt, in wie viele Teile das Ganze geteilt ist, der Zähler zählt die Teile, die ich habe. 3/8 heißt: drei von acht Teilen.', methode: methoden[3], methodeSonstiges: '', methodeWarum: 'Mit der Mindmap habe ich Zähler und Nenner getrennt erklärt.', sozialform: 'EA', mitWem: [], sozialWarum: 'Ich wollte es allein schaffen.' }, faellig + 864e5);
+    });
+    if (fleiss >= .8) r(l.mail, 'abschluss', '', {
+      gelernt: 'Ich kann jetzt Brüche vergleichen und addieren. Vorher habe ich bei verschiedenen Nennern einfach die Nenner addiert. Meine Übersicht aus der Zielvereinbarung hat mir dabei sehr geholfen.',
+      gutFunktioniert: 'Die Zeitplanung: Ich habe jede Lernaufgabe vor der Fälligkeit abgegeben. Die Partnerarbeit hat geholfen, weil wir uns die Fehler erklärt haben.',
+      andersMachen: 'Ich will früher Fragen stellen, statt lange allein festzuhängen.',
+      inhaltlich: 'Überrascht hat mich, dass Kürzen den Wert nicht ändert. Ich denke jetzt bei Anteilen immer an das Ganze.',
+      selbstnote: [13, 11, 14, 8, 12, 6, 12, 10][i],
+    }, tag(-1) + i * 6e5);
+    bew.push({ id: id(), fields: { Title: l.name, ProzessnoteId: +pn.id, StudentEmail: l.mail, Bewertung: JSON.stringify(i < 2 ? { k: [2, i ? 1 : 2, 2, 1] } : {}) } });
+  });
+  return { n, noten: [pn], refl, bew, abgaben };
+}
+const pnDemo = {
+  name: 'demo',
+  async laden() {
+    let d = pnDemoDaten(); if (!d) { d = pnDemoErzeugen(); pnDemoSpeichern(d); }
+    PN.ich = 'demo@schule'; PN.ichId = 'demo-lk';
+    return { noten: d.noten.map(i => pnAusItem('noten', i)), refl: d.refl.map(i => pnAusItem('refl', i)), bew: d.bew.map(i => pnAusItem('bew', i)) };
+  },
+  async neu(l, fields) {
+    const d = pnDemoDaten() || pnDemoErzeugen(), it = { id: String(d.n++), fields, createdBy: { user: { email: PN.ich } }, createdDateTime: new Date().toISOString() };
+    d[l].push(it); pnDemoSpeichern(d); return pnAusItem(l, it);
+  },
+  async setzen(l, id, fields) {
+    const d = pnDemoDaten(), it = d?.[l].find(x => x.id === id); if (!it) throw new Error('Eintrag nicht gefunden.');
+    Object.assign(it.fields, fields); pnDemoSpeichern(d);
+  },
+  mitglieder: () => pkDemo.mitglieder(),
+  async abgaben(kt) { return kt.kursId === 'demo-kurs' ? pnDemoDaten()?.abgaben || null : null; },
+};
+const pnQ = () => PN.quelle === 'demo' ? pnDemo : pnSp;
+
+/* ---------------------------------------------------------------- Auswertung */
+const pnTeil = kt => PN.bew.filter(b => b.pnId === kt.id).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const pnLas = kt => kt.k.lernaufgaben || [];
+const pnRegeln = kt => ({ ...PN_STANDARD(), ...(kt.k.regeln || {}) });
+// Aktuelle Einträge einer Person: je Teil der jüngste, der nicht zurückgegeben ist
+function pnEintraege(kt, mail) {
+  // maßgeblich ist „Erstellt von“: Einträge unter fremder Adresse zählen nicht (wie beim Punktekonto)
+  const eig = PN.refl.filter(r => r.pnId === kt.id && r.mail === mail && !pkFremd(r)).sort((a, b) => a.t - b.t);
+  const aktuell = eig.filter(r => r.status !== 'zurueckgegeben'), letzte = (art, laId = '') => aktuell.filter(r => r.art === art && (art !== 'la' || r.laId === laId)).at(-1) || null;
+  const la = {}; pnLas(kt).forEach(l => { const r = letzte('la', l.id); if (r) la[l.id] = r; });
+  return { ziel: letzte('ziel'), abschluss: letzte('abschluss'), la, alle: eig, zurueck: eig.filter(r => r.status === 'zurueckgegeben') };
+}
+const pnMethodeName = i => i?.methode === 'Sonstiges' ? (i.methodeSonstiges?.trim() ? 'Sonstiges: ' + i.methodeSonstiges.trim() : 'Sonstiges') : i?.methode || '';
+// Abgabe einer Lernaufgabe: von Hand gesetzt, sonst aus Teams, sonst unbekannt (null)
+function pnAbgabe(kt, mail, laId, b) {
+  const hand = b.abgabe?.[laId]; if (hand) return { st: hand, quelle: 'hand' };
+  const t = PN.abgaben[kt.id]?.[mail]?.[laId]; return t ? { ...t, quelle: 'teams' } : { st: null, quelle: '' };
+}
+function pnAuswertung(kt, t) {
+  const g = pnRegeln(kt), las = pnLas(kt), pflicht = las.filter(l => !l.stufe), vert = las.filter(l => l.stufe);
+  const e = pnEintraege(kt, t.mail), b = t.b || {}, ents = new Set(b.entschuldigt || []);
+  const abg = Object.fromEntries(las.map(l => [l.id, pnAbgabe(kt, t.mail, l.id, b)]));
+  const reflektiert = pflicht.filter(l => e.la[l.id]).length;
+  const abgegeben = pflicht.filter(l => ['puenktlich', 'spaet'].includes(abg[l.id].st));
+  const puenktlich = abgegeben.filter(l => abg[l.id].st === 'puenktlich' || ents.has(l.id)).length;
+  const unbekannt = pflicht.filter(l => !abg[l.id].st).length;
+  const n = Math.max(1, pflicht.length);
+  const q = { reflexion: reflektiert / n, abgabe: abgegeben.length / n, puenktlich: abgegeben.length ? puenktlich / abgegeben.length : 0 };
+  const summeG = g.gewichte.reflexion + g.gewichte.abgabe + g.gewichte.puenktlich || 1;
+  const basis = (g.gewichte.reflexion * q.reflexion + g.gewichte.abgabe * q.abgabe + g.gewichte.puenktlich * q.puenktlich) / summeG;
+  const vertiefungen = vert.filter(l => e.la[l.id]).length;
+  const bonus = Math.min(g.bonusMax, Math.max(0, vertiefungen - g.vertiefungSoll) * g.bonusJe);
+  const laR = Object.values(e.la);
+  const methoden = [...new Set(laR.map(r => pnMethodeName(r.inhalt)).filter(Boolean))];
+  const sozial = [...new Set(laR.map(r => r.inhalt.sozialform).filter(s => PN_SOZIAL[s]))];
+  // Malus erst, wenn genug Reflexionen da sind, um die Vielfalt überhaupt zeigen zu können
+  const malusM = laR.length >= g.minMethoden && methoden.length < g.minMethoden ? g.malus : 0;
+  const malusS = laR.length >= g.minSozialformen && sozial.length < g.minSozialformen ? g.malus : 0;
+  const ap = Math.max(0, Math.min(100, basis * 100 + bonus) - malusM - malusS);
+  const k = [0, 1, 2, 3].map(i => b.k?.[i] ?? null), rq = k.every(x => x != null) ? k.reduce((s, x) => s + x, 0) / 8 * 100 : null;
+  const pct = rq == null ? null : (ap + rq) / 2, np = pnNp(pct), note = b.note != null && b.note !== '' ? +b.note : np;
+  // Hinweise – ändern die Note nicht
+  const hinweise = [];
+  const fehlt = [!e.ziel && 'Zielvereinbarung', pflicht.length - reflektiert && `${pflicht.length - reflektiert} Reflexion${pflicht.length - reflektiert === 1 ? '' : 'en'}`, pflicht.length - abgegeben.length - unbekannt > 0 && `${pflicht.length - abgegeben.length - unbekannt} Abgabe${pflicht.length - abgegeben.length - unbekannt === 1 ? '' : 'n'}`, !e.abschluss && 'Abschlussreflexion'].filter(Boolean);
+  if (fehlt.length) hinweise.push({ art: 'mindest', text: 'Mindestanforderung: es fehlt ' + fehlt.join(', ') });
+  if (unbekannt) hinweise.push({ art: 'unbekannt', text: `${unbekannt} Abgabe${unbekannt === 1 ? '' : 'n'} ohne Angabe – aus Teams laden oder von Hand setzen` });
+  const selbst = pnNpAusSelbst(e.abschluss?.inhalt?.selbstnote, kt.k.skala);
+  if (selbst != null && note != null && Math.abs(selbst - note) > 3) hinweise.push({ art: 'selbst', text: `Selbsteinschätzung ${pnSelbstText(e.abschluss.inhalt.selbstnote, kt.k.skala)} weicht deutlich ab` });
+  const tage = {}; laR.filter(r => !ents.has(r.laId)).forEach(r => { const d = pkIso(new Date(r.t)); tage[d] = (tage[d] || 0) + 1; });
+  const ballung = Object.entries(tage).filter(([, c]) => c >= 3);
+  if (ballung.length) hinweise.push({ art: 'ballung', text: `Ballung: ${ballung.map(([d, c]) => `${c} Reflexionen am ${pkDatum(d)}`).join(', ')}` });
+  // Abgleich mit der Zielvereinbarung (nur zur Info)
+  const z = e.ziel?.inhalt || {}, zielM = (z.methoden || []).filter(m => methoden.includes(m)).length, zielS = (z.sozialformen || []).filter(s => sozial.includes(s)).length;
+  return { e, b, ents, abg, pflicht, vert, reflektiert, abgegeben: abgegeben.length, puenktlich, unbekannt, q, basis, vertiefungen, bonus, methoden, sozial, malusM, malusS, ap, k, rq, pct, np, note, hinweise, selbst, zielM, zielS, g };
+}
+
+/* ---------------------------------------------------------------- Pläne mit Prozessnote */
+function pnPlaene() {
+  const plaene = S.plaene.map(r => { const d = pkJson(r.json, null); return d?.prozessnote?.aktiv ? { rec: r, doc: d } : null; }).filter(Boolean);
+  if (P.plan?.prozessnote?.aktiv) { const i = plaene.findIndex(x => x.doc.id === P.plan.id); if (i >= 0) plaene[i].doc = P.plan; else plaene.push({ rec: null, doc: P.plan }); }
+  return plaene;
+}
+function pnBereit() {
+  const out = [];
+  pnPlaene().forEach(({ doc }) => {
+    const zs = PN.quelle === 'demo' ? [{ klasse: { id: 'demo-neu-' + doc.id, name: 'Demo-Kurs 11b' }, kurs: true }] : M.cfg ? zuordnungen(doc.id).filter(z => z.kurs) : [];
+    zs.filter(z => !PN.noten.some(k => k.planId === doc.id && k.kursId === z.klasse.id)).forEach(z => out.push({ doc, z }));
+  });
+  return out;
+}
+
+/* ---------------------------------------------------------------- Ansicht */
+const pnV = () => $('#pnAnsicht');
+const pnKonto = () => PN.noten.find(k => k.id === PN.sel);
+const pnFoto = t => lpFoto({ name: t.name, mail: PN.quelle === 'demo' ? '' : t.mail, strike: '' });
+const pnTitel = kt => `${kt.k.fach ? `<span class="pn-fach">${esc(kt.k.fach)} · </span>` : ''}${esc(kt.k.thema || kt.titel)}`;
+function pnOeffnen(opt = {}) {
+  const v = pnV();
+  if (opt.demo) { PN.quelle = 'demo'; PN.noten = []; PN.sel = null; PN.person = null; }
+  else if (!PN.quelle) PN.quelle = M.konto ? 'sp' : null;
+  if (opt.planId) PN.planId = opt.planId;
+  if (!v.firstChild) {
+    v.innerHTML = `<header class="pl-top lp-top">
+        <button class="btn ghost" data-pn="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
+        <div class="pl-titel"><span class="pl-art">HeLP</span>Prozessnote</div><span class="pk-demo-band hidden" id="pnDemoBand">Demo</span><span style="flex:1"></span>
+        <span class="lp-stand" id="pnStand"></span>
+        <button class="btn icon ghost" data-pn="laden" title="Neu laden">⟳</button></header>
+      <div class="lp-body" id="pnBody">
+        <aside class="lp-liste"><div class="lp-zahl pk-listenkopf" id="pnZahl"></div><div class="lp-karten" id="pnKarten"></div><div class="pk-listenfuss" id="pnFuss"></div></aside>
+        <main class="lp-detail" id="pnDetail"></main>
+      </div>`;
+    pnEreignisse(v);
+  }
+  v.classList.remove('hidden'); document.body.classList.add('pn-offen'); document.title = 'Prozessnote – HeLP Desk';
+  pnZeichnen();
+  if (PN.quelle && (opt.demo || !PN.stand || Date.now() - PN.stand > 5 * 6e4) && PN.status !== 'laden') pnNeuLaden();
+}
+function pnSchliessen() {
+  pnV().classList.add('hidden'); document.body.classList.remove('pn-offen');
+  document.title = P.plan && planOffen() ? (P.plan.plan.planname || 'HeLP-Plan') + ' · HeLP Desk' : 'HeLP Desk';
+}
+async function pnNeuLaden() {
+  PN.status = 'laden'; PN.fehler = ''; PN.fehlen = null; pnZeichnen();
+  try {
+    const d = await pnQ().laden(); Object.assign(PN, d); PN.status = 'ok'; PN.stand = Date.now(); PN.abgaben = {}; PN.abgabenLaden = {};
+    if (!PN.noten.some(k => k.id === PN.sel)) {
+      const vomPlan = PN.planId && PN.noten.filter(k => k.planId === PN.planId);
+      PN.sel = (vomPlan?.length ? vomPlan : PN.noten.filter(k => k.status !== 'abgeschlossen'))[0]?.id || null; PN.person = null;
+    }
+  } catch (e) {
+    PN.status = 'fehler'; PN.fehlen = e?.fehlen || null;
+    PN.fehler = e?.status === 403 || e?.status === 401 ? 'Kein Zugriff auf die SharePoint-Listen. Prüfe, ob du Mitglied der HeLP-Seite bist.' : e?.status === 404 ? 'Die SharePoint-Seite wurde nicht gefunden.' : (e?.message || String(e));
+  }
+  pnZeichnen();
+  const kt = pnKonto(); if (kt) pnAbgabenHolen(kt);
+}
+async function pnAbgabenHolen(kt, still = true) {
+  if (PN.abgabenLaden[kt.id] === 'laden') return;
+  PN.abgabenLaden[kt.id] = 'laden'; if (!still) pnDetail();
+  try {
+    const a = await pnQ().abgaben(kt);
+    PN.abgaben[kt.id] = a || {}; PN.abgabenLaden[kt.id] = a ? 'ok' : 'keine';
+    if (!still) toast(a ? 'Abgaben aus Teams aktualisiert.' : 'Zu diesem Plan gibt es in diesem Kurs keine Teams-Aufgaben – Abgaben bitte von Hand setzen.');
+  } catch (e) { PN.abgabenLaden[kt.id] = 'fehler'; toast('Teams-Abgaben: ' + (e?.message || e)); }
+  if (PN.sel === kt.id) pnDetail();
+}
+function pnZeichnen() { if (!pnV().firstChild) return; pnListe(); pnDetail(); }
+// Wie viele Lernende sind so weit, dass bewertet werden kann (Abschluss da, K1–K4 noch nicht vollständig)?
+const pnZuBewerten = kt => pnTeil(kt).filter(t => pnEintraege(kt, t.mail).abschluss && [0, 1, 2, 3].some(i => t.b?.k?.[i] == null) && (t.b?.note == null || t.b?.note === '')).length;
+function pnListe() {
+  $('#pnDemoBand').classList.toggle('hidden', PN.quelle !== 'demo');
+  $('#pnStand').textContent = PN.status === 'laden' ? '⟳ wird geladen …' : PN.stand ? 'Stand ' + new Date(PN.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  const karte = kt => {
+    const n = pnTeil(kt).length, o = pnZuBewerten(kt);
+    return `<button class="lp-karte pk-karte${kt.id === PN.sel ? ' an' : ''}" data-konto="${esc(kt.id)}"><span class="pk-medaille pn-medaille${kt.status === 'abgeschlossen' ? ' aus' : ''}">${PN_SYMBOL}</span>
+      <span class="lp-kname"><b>${pnTitel(kt)}</b><small>${esc(kt.kursName)} · ${n} Lernende</small></span>
+      <span class="lp-rechts">${o ? `<span class="lp-pille pk-offen-pille" title="Abschlussreflexion da, noch nicht bewertet">${o}</span>` : '<span class="lp-pille leer" title="Nichts zu bewerten">✓</span>'}</span></button>`;
+  };
+  const meine = PN.noten.filter(k => k.lehrkraft === PN.ich), andere = PN.noten.filter(k => k.lehrkraft !== PN.ich);
+  const aktiv = l => l.filter(k => k.status !== 'abgeschlossen'), zu = l => l.filter(k => k.status === 'abgeschlossen');
+  // nach Fach sortiert, wie in der Schüler-App
+  const sortiert = l => [...l].sort((a, b) => (a.k.fach || '').localeCompare(b.k.fach || '', 'de') || (a.k.thema || '').localeCompare(b.k.thema || '', 'de'));
+  const bereit = PN.quelle ? pnBereit() : [];
+  const gruppe = (titel, l) => l.length ? `<div class="pk-gruppe">${titel}</div>` + sortiert(l).map(karte).join('') : '';
+  $('#pnZahl').textContent = PN.noten.length ? `${aktiv(PN.noten).length} laufende${PN.noten.length > aktiv(PN.noten).length ? `, ${zu(PN.noten).length} abgeschlossene` : ''}` : '';
+  $('#pnKarten').innerHTML = (bereit.length ? `<div class="pk-gruppe">Bereit zum Start</div>` + bereit.map(({ doc, z }) => `<div class="pk-bereit"><span class="pk-medaille pn-medaille neu">${PN_SYMBOL}</span><span class="lp-kname"><b>${esc(doc.plan.planname || 'Plan ohne Namen')}</b><small>${esc(z.klasse.name)}</small></span><button class="btn prim klein" data-start="${esc(doc.id)}" data-kurs="${esc(z.klasse.id)}">Starten</button></div>`).join('') : '')
+    + gruppe('Meine Prozessnoten', aktiv(meine)) + gruppe('Kolleg:innen', aktiv(andere)) + gruppe('Abgeschlossen', zu(PN.noten));
+  $('#pnFuss').innerHTML = PN.quelle === 'demo' ? `<button class="btn klein ghost" data-pn="demoNeu" title="Demo-Daten neu erzeugen">↺ Demo zurücksetzen</button>${M.konto ? '<button class="btn klein ghost" data-pn="echt">Zu meinen Prozessnoten</button>' : ''}` : '';
+}
+function pnDetail() {
+  const d = $('#pnDetail'), body = $('#pnBody'), kt = pnKonto();
+  body.classList.toggle('detail', !!kt);
+  if (!PN.quelle) {
+    d.innerHTML = `<div class="lp-leer">${PN_SYMBOL}<b>Prozessnote</b>Die Lernenden vereinbaren Ziele, reflektieren jede Lernaufgabe in der HeLP-App und schließen mit einer Abschlussreflexion ab – du bewertest hier den Arbeitsprozess.<br>Die Daten liegen in SharePoint – dafür brauchst du deine Schulanmeldung.<br>
+      ${M.cfg ? '<button class="btn prim" data-pn="anmelden">Anmelden</button> ' : ''}<button class="btn" data-pn="demo">Mit Beispieldaten ansehen</button></div>`; return;
+  }
+  const fehlen = PN.fehlen ? `<div class="lp-leer">${PN_SYMBOL}<b>Die Prozessnoten-Listen fehlen noch</b>${esc(PN.fehler)}<br>Die Einrichtung (einmalig, durch die Besitzer der HeLP-Seite) steht in <b>PROZESSNOTE-EINRICHTUNG.md</b> im Projekt der Schüler-App.<br><button class="btn" data-pn="demo">Mit Beispieldaten ansehen</button></div>` : '';
+  const fehler = PN.fehler && !PN.fehlen ? `<div class="lp-fehler">⚠ ${esc(PN.fehler)} <button class="btn klein" data-pn="laden">Erneut versuchen</button></div>` : '';
+  if (!kt) {
+    d.innerHTML = fehlen || fehler + (PN.status === 'laden' ? `<div class="lp-leer">${PN_SYMBOL}<b>Prozessnoten werden geladen …</b></div>`
+      : `<div class="lp-leer">${PN_SYMBOL}<b>${PN.noten.length ? 'Wähle eine Prozessnote' : 'Noch keine Prozessnote'}</b>${PN.noten.length ? '' : 'Schalte die Prozessnote in einem Plan ein (Plankopf → Prozessnote) und ordne den Plan einem Kursteam zu. Dann erscheint er links unter „Bereit zum Start“.'}</div>`);
+    return;
+  }
+  const teil = pnTeil(kt);
+  const person = PN.person && teil.find(t => t.mail === PN.person);
+  if (person) { d.innerHTML = fehler + pnPersonHTML(kt, person); lpFotosBeobachten(d); return; }
+  const aus = teil.map(t => ({ t, a: pnAuswertung(kt, t) })), las = pnLas(kt), pflicht = las.filter(l => !l.stufe);
+  const ziele = aus.filter(x => x.a.e.ziel).length, absch = aus.filter(x => x.a.e.abschluss).length;
+  const refl = aus.reduce((s, x) => s + x.a.reflektiert, 0), bewertet = aus.filter(x => x.a.note != null);
+  const schnitt = bewertet.length ? Math.round(bewertet.reduce((s, x) => s + x.a.note, 0) / bewertet.length) : null;
+  const tab = PN.tab === 'konto' ? pnTabKonto(kt) : pnTabKlasse(kt, aus);
+  const al = PN.abgabenLaden[kt.id];
+  d.innerHTML = `${fehler}<button class="btn lp-zurueck" data-pn="liste">‹ Alle Prozessnoten</button>
+    <section class="lp-karte-w lp-held pk-held"><span class="pk-medaille pn-medaille gross">${PN_SYMBOL}</span>
+      <div><h2>${pnTitel(kt)}</h2><div class="lp-chips"><span class="lp-chip">${esc(kt.kursName)}</span><span class="lp-chip">${pflicht.length} Lernaufgaben${las.length > pflicht.length ? ` + ${las.length - pflicht.length} Vertiefungen` : ''}</span><span class="lp-chip">${PN_SKALEN[kt.k.skala]?.name || ''}</span>${kt.status === 'abgeschlossen' ? '<span class="lp-chip pk-zu">abgeschlossen</span>' : ''}</div></div>
+      <button class="btn lp-ci-start" data-pn="abgaben" title="Abgaben und Pünktlichkeit aus den Teams-Aufgaben des Kurses lesen">${al === 'laden' ? '⟳ lädt …' : '⟳ Teams-Abgaben'}</button>
+      <div class="lp-kacheln pk-kacheln">
+        <div class="lp-kachel"><div><small>Zielvereinbarungen</small><b>${ziele}/${teil.length}</b><span class="unter">abgeschickt</span></div></div>
+        <div class="lp-kachel"><div><small>Reflexionen</small><b>${refl}/${teil.length * pflicht.length}</b><span class="unter">Pflicht-Lernaufgaben</span></div></div>
+        <div class="lp-kachel"><div><small>Abschlussreflexion</small><b>${absch}/${teil.length}</b><span class="unter">abgeschickt</span></div></div>
+        <div class="lp-kachel"><div><small>Ø Prozessnote</small><b>${schnitt == null ? '–' : pnNoteText(schnitt, kt.k.skala)}</b><span class="unter">${bewertet.length} bewertet</span></div></div>
+      </div></section>
+    <div class="lp-tabs">${[['klasse', 'Klasse'], ['konto', 'Einstellungen']].map(([k, t]) => `<button data-tab="${k}" class="${PN.tab === k ? 'an' : ''}">${t}</button>`).join('')}</div>
+    ${tab}`;
+  lpFotosBeobachten(d);
+}
+const PN_ABG = { puenktlich: ['pünktlich', 'ja'], spaet: ['zu spät', 'spaet'], fehlt: ['fehlt', 'nein'], offen: ['noch offen', 'offen'] };
+function pnTabKlasse(kt, aus) {
+  const las = pnLas(kt), skala = kt.k.skala;
+  const rows = [...aus].sort((a, b) => PN.sort === 'note' ? (b.a.note ?? -1) - (a.a.note ?? -1) || a.t.name.localeCompare(b.t.name, 'de') : a.t.name.localeCompare(b.t.name, 'de'));
+  return `<section class="lp-karte-w pn-klasse"><h3>Klasse<small><span class="lp-seg">${[['name', 'nach Namen'], ['note', 'nach Note']].map(([k, t]) => `<button data-sort="${k}" class="${PN.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
+    <div class="pn-legende"><span><i class="pn-punkt ja"></i>reflektiert</span><span><i class="pn-punkt"></i>offen</span><span><i class="pn-punkt v ja"></i>Vertiefung</span><span><i class="pn-strich spaet"></i>Abgabe zu spät</span><span><i class="pn-strich nein"></i>Abgabe fehlt</span></div>
+    ${rows.length ? rows.map(({ t, a }) => {
+      const f = pnFarbe(a.note);
+      return `<button class="pn-zeile" data-person="${esc(t.mail)}">${pnFoto(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${a.e.ziel ? '✓ Ziel' : '<span class="pk-o">Ziel fehlt</span>'} · ${a.reflektiert}/${a.pflicht.length} LA${a.vertiefungen ? ` · +${a.vertiefungen} V` : ''} · ${a.e.abschluss ? '✓ Abschluss' : 'Abschluss offen'}</small></span>
+        <span class="pn-punkte">${las.map(l => { const r = a.e.la[l.id], ab = a.abg[l.id].st; return `<i class="pn-punkt${l.stufe ? ' v' : ''}${r ? ' ja' : ''}" title="LA ${esc(l.nummer)}: ${r ? 'reflektiert' : 'nicht reflektiert'}${ab ? ' · Abgabe ' + PN_ABG[ab][0] : ''}${a.ents.has(l.id) ? ' · entschuldigt' : ''}">${!l.stufe && (ab === 'spaet' || ab === 'fehlt') && !a.ents.has(l.id) ? `<b class="pn-strich ${PN_ABG[ab][1]}"></b>` : ''}</i>`; }).join('')}</span>
+        <span class="pn-zahlen"><span title="Arbeitsprozess">AP <b>${pnProz(a.ap)}</b></span><span title="Reflexionsqualität (K1–K4)">RQ <b>${pnProz(a.rq)}</b></span></span>
+        <span class="pn-hw">${a.hinweise.filter(h => h.art !== 'unbekannt').length ? `<span class="pn-hw-zahl" title="${esc(a.hinweise.map(h => h.text).join('\n'))}">⚠ ${a.hinweise.filter(h => h.art !== 'unbekannt').length}</span>` : ''}</span>
+        <span class="lp-pille pn-note" style="--c:${f || '#EFEDF3'};--t:${!f ? '#8E8A99' : lpHell(f) ? '#3D3200' : '#fff'}" title="${a.b.note != null && a.b.note !== '' ? 'von Hand gesetzt' : a.rq == null ? 'K1–K4 noch nicht vollständig' : 'berechnet'}">${a.note == null ? 'offen' : pnNoteText(a.note, skala)}${a.b.note != null && a.b.note !== '' ? ' ✎' : ''}</span></button>`;
+    }).join('') : '<p class="lp-hinweis">Noch niemand im Kurs. Unter „Einstellungen“ die Kursliste abgleichen.</p>'}</section>`;
+}
+function pnTabKonto(kt) {
+  const g = pnRegeln(kt), plan = pnPlaene().find(x => x.doc.id === kt.planId);
+  return `<div class="lp-raster">
+    <section class="lp-karte-w"><h3>Rechnung</h3><dl class="pk-regeln">
+      <dt>Basis</dt><dd>${g.gewichte.reflexion} % Reflexionsquote · ${g.gewichte.abgabe} % Abgabequote · ${g.gewichte.puenktlich} % Pünktlichkeit</dd>
+      <dt>Vertiefungen</dt><dd>je ${pnKomma(g.bonusJe)} % Bonus über ${g.vertiefungSoll} hinaus, höchstens ${pnKomma(g.bonusMax)} %</dd>
+      <dt>Vielfalt</dt><dd>${g.malus} % Abzug bei weniger als ${g.minMethoden} Methoden bzw. ${g.minSozialformen} Sozialformen</dd>
+      <dt>Reflexion</dt><dd>K1–K4 je 0–2 Punkte: ${PN_KRITERIEN.map(k => k[0]).join(', ')}</dd>
+      <dt>Note</dt><dd>Mittel aus Arbeitsprozess und Reflexionsqualität → MSS-Schlüssel${kt.k.skala === 'note' ? ' → Note 1–6' : ''}</dd></dl></section>
+    <section class="lp-karte-w"><h3>Verwalten</h3><div class="pk-aktionen">
+      ${plan ? `<button class="btn" data-pn="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pn="ausPlan" title="Lernaufgaben, Kompetenzcodes und Rechnung aus dem Plan übernehmen – Reflexionen und Bewertungen bleiben">⟳ Aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
+      <button class="btn" data-pn="kursliste" title="Neue Mitglieder des Kursteams aufnehmen">👥 Kursliste abgleichen</button>
+      <button class="btn" data-pn="prompt" title="Den Prompt für die KI-Auswertung kopieren">✦ KI-Prompt kopieren</button>
+      <button class="btn" data-pn="csv">⤓ Als Tabelle exportieren (CSV)</button>
+      ${kt.lehrkraft === PN.ich || PN.quelle === 'demo' ? `<button class="btn${kt.status === 'abgeschlossen' ? '' : ' gefahr'}" data-pn="abschliessen">${kt.status === 'abgeschlossen' ? 'Wieder öffnen' : 'Prozessnote abschließen'}</button>` : ''}</div>
+      <p class="fe-tipp">Abgeschlossene Prozessnoten bleiben als Nachweis erhalten; die Lernenden sehen sie nur noch an.</p></section>
+    <section class="lp-karte-w breit"><h3>Lernaufgaben<small>${(kt.k.kompetenzen || []).length ? 'Kompetenzen ' + kompChips(kt.k.kompetenzen) : ''}</small></h3>
+      ${pnLas(kt).map(l => { const a = pnTeamsAufgabe(kt, l.id); return `<div class="pn-la-zeile${l.stufe ? ' v' : ''}"><b>${esc(l.nummer)}</b><span>${esc(l.titel)}</span><small>${l.stufe ? 'Vertiefung' : 'Pflicht'}${a.aufgabeId ? ` · Teams-Aufgabe${a.faellig ? ', fällig ' + kurzDatum(a.faellig) : ''}` : ' · keine Teams-Aufgabe'}</small></div>`; }).join('')}</section>
+  </div>`;
+}
+const pnText = s => s ? `<p class="pn-text">${esc(s)}</p>` : '<p class="pn-text leer">–</p>';
+function pnZielHTML(kt, r) {
+  const z = r.inhalt, kc = c => kompInfo(c) ? kompChips([c]) : esc(c);
+  return `<div class="pn-block"><h5>Kompetenzen aus dem Plan</h5>${(z.plan || []).map(p => `<div class="pn-kz">${kc(p.code)}${pnText(p.wie)}</div>`).join('') || pnText('')}</div>
+    <div class="pn-block"><h5>Zusätzlich aus dem Raster</h5>${(z.zusatz || []).map(p => `<div class="pn-kz">${kc(p.code)}${pnText(p.wie)}</div>`).join('') || pnText('')}</div>
+    <div class="pn-block"><h5>Methoden</h5><div class="pn-chips">${(z.methoden || []).map(m => `<span class="lp-chip">${esc(m)}</span>`).join('')}</div>${pnText(z.methodenWarum)}</div>
+    <div class="pn-block"><h5>Sozialformen</h5><div class="pn-chips">${(z.sozialformen || []).map(s => `<span class="lp-chip">${esc(PN_SOZIAL[s] || s)}</span>`).join('')}</div>${pnText(z.sozialWarum)}</div>`;
+}
+function pnLaReflHTML(r) {
+  const i = r.inhalt;
+  return `<div class="pn-block"><h5>Antwort</h5>${pnText(i.antwort)}</div>
+    <div class="pn-zwei"><div class="pn-block"><h5>Methode</h5><div class="pn-chips"><span class="lp-chip">${esc(pnMethodeName(i) || '–')}</span></div>${pnText(i.methodeWarum)}</div>
+    <div class="pn-block"><h5>Sozialform</h5><div class="pn-chips"><span class="lp-chip">${esc(PN_SOZIAL[i.sozialform] || i.sozialform || '–')}</span>${(i.mitWem || []).map(n => `<span class="lp-chip leise">mit ${esc(n)}</span>`).join('')}</div>${pnText(i.sozialWarum)}</div></div>`;
+}
+function pnAbschlussHTML(kt, r) {
+  const i = r.inhalt;
+  return [['Was hast du dazugelernt?', i.gelernt], ['Was hat in deinem Lernprozess besonders gut funktioniert?', i.gutFunktioniert], ['Was würdest du beim nächsten HeLP-Plan anders machen?', i.andersMachen], ['Was hast du inhaltlich gelernt – und was hat dich überrascht?', i.inhaltlich]].map(([f, t]) => `<div class="pn-block"><h5>${f}</h5>${pnText(t)}</div>`).join('')
+    + `<div class="pn-block"><h5>Selbsteinschätzung</h5><span class="lp-chip">${pnSelbstText(i.selbstnote, kt.k.skala)}</span></div>`;
+}
+const pnWann = t => t ? new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+function pnZurueckHTML(e, art, laId = '') {
+  const l = e.zurueck.filter(r => r.art === art && (art !== 'la' || r.laId === laId));
+  return l.length ? `<details class="pn-alt"><summary>${l.length} zurückgegebene Fassung${l.length === 1 ? '' : 'en'}</summary>${l.map(r => `<div class="pn-alt-e"><small>${pnWann(r.t)}${r.rueck ? ` · Rückmeldung: „${esc(r.rueck)}“` : ''}</small>${art === 'la' ? pnText(r.inhalt.antwort) : ''}</div>`).join('')}</details>` : '';
+}
+function pnPersonHTML(kt, t) {
+  const a = pnAuswertung(kt, t), skala = kt.k.skala, zu = kt.status === 'abgeschlossen', f = pnFarbe(a.note);
+  const rueck = r => zu || !r ? '' : `<button class="btn klein ghost" data-rueck="${esc(r.id)}" title="Zurückgeben: Die Person schreibt diesen Teil neu">↺ Zurückgeben</button>`;
+  const karte = (titel, r, inhalt, extra = '') => `<section class="lp-karte-w pn-teil${r ? '' : ' fehlt'}"><h3>${titel}<small>${r ? pnWann(r.t) : 'noch nicht abgeschickt'}</small>${rueck(r)}</h3>${extra}${r ? inhalt() : ''}</section>`;
+  const laKarte = l => {
+    const r = a.e.la[l.id], ab = a.abg[l.id], ent = a.ents.has(l.id);
+    const wahl = `<span class="pn-abg"><select data-abgabe="${esc(l.id)}" title="Abgabe in Teams"${zu ? ' disabled' : ''}>${[['', ab.quelle === 'teams' ? `aus Teams: ${PN_ABG[ab.st]?.[0] || '–'}` : 'Abgabe: keine Angabe'], ['puenktlich', 'pünktlich abgegeben'], ['spaet', 'zu spät abgegeben'], ['fehlt', 'nicht abgegeben']].map(([v, txt]) => `<option value="${v}"${(a.b.abgabe?.[l.id] || '') === v ? ' selected' : ''}>${txt}</option>`).join('')}</select>
+      ${ab.st ? `<span class="pk-status ${PN_ABG[ab.st][1]}">${PN_ABG[ab.st][0]}${ab.t ? ' · ' + kurzDatum(ab.t) : ''}</span>` : ''}
+      <label class="pk-check" title="Krank oder entschuldigt: Späte Abgabe und spätes Nachholen zählen nicht"><input type="checkbox" data-ents="${esc(l.id)}"${ent ? ' checked' : ''}${zu ? ' disabled' : ''}> entschuldigt</label></span>`;
+    return `<section class="lp-karte-w pn-teil pn-la${l.stufe ? ' v' : ''}${r ? '' : ' fehlt'}"><h3><span class="pn-nr">${esc(l.nummer)}</span>${esc(l.titel)}<small>${l.stufe ? 'Vertiefung · ' : ''}${r ? pnWann(r.t) : 'nicht reflektiert'}</small>${rueck(r)}</h3>
+      ${l.stufe ? '' : wahl}${r ? pnLaReflHTML(r) : ''}${pnZurueckHTML(a.e, 'la', l.id)}</section>`;
+  };
+  const k = a.k, kBtn = i => `<span class="lp-seg pn-k">${[0, 1, 2].map(p => `<button data-k="${i}" data-p="${p}" class="${k[i] === p ? 'an' : ''}"${zu ? ' disabled' : ''}>${p}</button>`).join('')}</span>`;
+  const ki = a.b.ki;
+  const noteOpt = [['', 'berechnet'], ...Array.from({ length: 16 }, (_, i) => 15 - i).map(np => [np, pnNoteText(np, skala)])];
+  const zeile = (l, w, titel = '') => `<div class="pn-kz-zeile"${titel ? ` title="${esc(titel)}"` : ''}><span>${l}</span><b>${w}</b></div>`;
+  return `<button class="btn lp-zurueck pn-zurueck-immer" data-pn="klasse">‹ Klasse</button>
+    <section class="lp-karte-w lp-held pn-p-held">${pnFoto(t)}<div><h2>${esc(t.name)}</h2><div class="lp-chips"><span class="lp-chip">${pnTitel(kt)}</span><span class="lp-chip">${esc(kt.kursName)}</span></div></div>
+      <span class="lp-pille pn-note gross" style="--c:${f || '#EFEDF3'};--t:${!f ? '#8E8A99' : lpHell(f) ? '#3D3200' : '#fff'}">${a.note == null ? 'offen' : pnNoteText(a.note, skala)}</span></section>
+    ${a.hinweise.length ? `<div class="pk-hinweise pn-hinweise">${a.hinweise.map(h => `<span class="${h.art}">⚠ ${esc(h.text)}</span>`).join('')}</div>` : ''}
+    <div class="pn-person">
+      <div class="pn-spalte">
+        ${karte('Zielvereinbarung', a.e.ziel, () => pnZielHTML(kt, a.e.ziel) + (a.e.ziel.inhalt.methoden?.length || a.e.ziel.inhalt.sozialformen?.length ? `<p class="fe-tipp">Umgesetzt: ${a.zielM} von ${(a.e.ziel.inhalt.methoden || []).length} geplanten Methoden, ${a.zielS} von ${(a.e.ziel.inhalt.sozialformen || []).length} geplanten Sozialformen.</p>` : ''), pnZurueckHTML(a.e, 'ziel'))}
+        ${pnLas(kt).map(laKarte).join('')}
+        ${karte('Abschlussreflexion', a.e.abschluss, () => pnAbschlussHTML(kt, a.e.abschluss), pnZurueckHTML(a.e, 'abschluss'))}
+      </div>
+      <aside class="pn-spalte pn-bewertung"><section class="lp-karte-w">
+        <h3>Arbeitsprozess<small>${pnProz(a.ap)}</small></h3>
+        ${zeile('Reflexionen', `${a.reflektiert}/${a.pflicht.length} · ${pnProz(a.q.reflexion * 100)}`)}
+        ${zeile('Abgaben', `${a.abgegeben}/${a.pflicht.length} · ${pnProz(a.q.abgabe * 100)}`, a.unbekannt ? `${a.unbekannt} ohne Angabe` : '')}
+        ${zeile('Pünktlich', `${a.puenktlich}/${a.abgegeben} · ${pnProz(a.q.puenktlich * 100)}`, 'Entschuldigte Lernaufgaben zählen als pünktlich')}
+        ${zeile('Basis', pnProz(a.basis * 100))}
+        ${zeile('Vertiefungen', `${a.vertiefungen} · +${pnKomma(a.bonus)} %`)}
+        ${zeile('Methoden', `${a.methoden.length}${a.malusM ? ` · −${a.malusM} %` : ''}`, a.methoden.join('\n'))}
+        ${zeile('Sozialformen', `${a.sozial.map(s => s).join(', ') || '–'}${a.malusS ? ` · −${a.malusS} %` : ''}`)}
+        ${a.unbekannt && !zu ? `<button class="btn klein" data-pn="allePuenktlich" title="Alle Lernaufgaben ohne Angabe als pünktlich abgegeben setzen">Ohne Angabe → pünktlich</button>` : ''}
+      </section>
+      <section class="lp-karte-w"><h3>Reflexionsqualität<small>${pnProz(a.rq)}</small></h3>
+        ${PN_KRITERIEN.map(([n, info], i) => `<div class="pn-krit"><div><b>K${i + 1} ${esc(n)}</b><small>${esc(info)}</small>${ki?.k?.[i] ? `<small class="pn-ki-b">✦ KI: ${ki.k[i].punkte} – ${esc(ki.k[i].begruendung || '')}</small>` : ''}</div>${kBtn(i)}</div>`).join('')}
+      </section>
+      <section class="lp-karte-w"><h3>Prozessnote</h3>
+        ${zeile('Arbeitsprozess', pnProz(a.ap))}${zeile('Reflexionsqualität', pnProz(a.rq))}${zeile('Prozessnote', a.pct == null ? 'K1–K4 fehlen' : `${pnProz(a.pct)} → ${pnNoteText(a.np, skala)}`)}
+        ${a.selbst != null ? zeile('Selbsteinschätzung', pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala)) : ''}
+        <label class="f pn-hand"><span>Note festlegen</span><select data-note${zu ? ' disabled' : ''}>${noteOpt.map(([v, txt]) => `<option value="${v}"${String(a.b.note ?? '') === String(v) ? ' selected' : ''}>${v === '' ? `berechnet (${a.np == null ? 'offen' : pnNoteText(a.np, skala)})` : txt}</option>`).join('')}</select></label>
+        <label class="f"><span>Notiz (nur für dich)</span><textarea data-notiz rows="3" placeholder="z. B. Stichprobe LA 2 geprüft"${zu ? ' disabled' : ''}>${esc(a.b.notiz || '')}</textarea></label>
+      </section>
+      <section class="lp-karte-w pn-ki"><h3>✦ KI-Auswertung</h3>
+        <p class="fe-tipp">Kopiert Prompt und Daten ohne Namen und E-Mail-Adresse. In eine KI deiner Wahl einfügen, die Antwort hier wieder einfügen. Stichprobenartig selbst prüfen!</p>
+        <div class="pk-aktionen"><button class="btn" data-pn="kiKopieren">Für KI kopieren</button><button class="btn" data-pn="kiEinfuegen"${zu ? ' disabled' : ''}>KI-Antwort einfügen …</button></div>
+        ${ki ? `<div class="pn-ki-erg"><small>Vorschlag vom ${pnWann(ki.t)}</small>${(ki.lernaufgaben || []).map(x => `<div><b>LA ${esc(x.nummer)}</b> <span class="pk-status ${x.plausibel === 'ja' ? 'ja' : x.plausibel === 'nein' ? 'nein' : 'spaet'}">${esc(x.plausibel || '?')}</span> ${esc(x.kommentar || '')}</div>`).join('')}${(ki.hinweise || []).map(h => `<div>⚠ ${esc(h)}</div>`).join('')}${(ki.stichproben || []).length ? `<div><b>Stichprobe empfohlen:</b> LA ${ki.stichproben.map(esc).join(', ')}</div>` : ''}</div>` : ''}
+      </section></aside>
+    </div>`;
+}
+
+/* ---------------------------------------------------------------- KI-Auswertung */
+const PN_KI_PROMPT = `Du unterstützt eine Lehrkraft bei der Prozessnote zu einem HeLP-Plan (selbstgesteuertes Lernen mit Lernaufgaben). Die Note bewertet den Arbeitsprozess, nicht das Ergebnis. Du schlägst nur vor – die Lehrkraft entscheidet.
+
+Im JSON unten stehen die Einträge EINER lernenden Person (pseudonymisiert):
+- zielvereinbarung: gewählte Kompetenzen (Codes des Handlungskompetenzrasters mit Text), wie sie vertieft werden sollen, geplante Methoden und Sozialformen
+- lernaufgaben: die Frage der Lernaufgabe, die Arbeitsaufträge, die Abgabe in Teams und die Reflexion (Antwort in 1–3 Sätzen, Methode, Sozialform, Begründungen)
+- abschlussreflexion: vier Fragen und eine Selbsteinschätzung
+- kennzahlen: Quoten, die HeLP Desk schon berechnet hat
+
+Deine Aufgaben:
+1. Prüfe je Lernaufgabe, ob die Antwort die Frage fachlich plausibel beantwortet (ja / teilweise / nein), mit einem kurzen Kommentar.
+2. Bewerte vier Kriterien mit je 0, 1 oder 2 Punkten (0 = nicht erfüllt, 1 = teilweise, 2 = erfüllt) und begründe knapp mit Bezug auf konkrete Stellen:
+   K1 Plausibilität: Die Antworten auf die Lernaufgaben sind fachlich plausibel und beantworten die Frage.
+   K2 Begründung: Die Wahl von Methode und Sozialform ist nachvollziehbar begründet (nicht nur „war vorgegeben“ oder „hat Spaß gemacht“).
+   K3 Reflexionstiefe: Die Abschlussreflexion geht über bloßes Wiedergeben hinaus – konkret, selbstkritisch, mit einer Konsequenz für den nächsten Plan.
+   K4 Zielbezug: Die Zielvereinbarung wird in den Reflexionen und im Abschluss aufgegriffen, die geplanten Methoden und Sozialformen wurden genutzt.
+3. Nenne Auffälligkeiten (z. B. kopiert wirkende oder sehr ähnliche Antworten, Widersprüche, Selbsteinschätzung passt nicht).
+4. Empfiehl 1–2 Lernaufgaben, deren Abgabe die Lehrkraft stichprobenartig selbst ansehen sollte.
+
+Sei fair und wohlwollend: Kurze, aber treffende Antworten sind gut. Bewerte keine Rechtschreibung. Erfinde nichts, was nicht im JSON steht.
+
+Antworte AUSSCHLIESSLICH mit einem JSON in einem Codeblock, genau in diesem Format:
+{
+  "format": "help-prozessnote-ki-antwort/1",
+  "lernende": "<Kürzel aus dem JSON>",
+  "kriterien": [
+    { "k": 1, "punkte": 0, "begruendung": "" },
+    { "k": 2, "punkte": 0, "begruendung": "" },
+    { "k": 3, "punkte": 0, "begruendung": "" },
+    { "k": 4, "punkte": 0, "begruendung": "" }
+  ],
+  "lernaufgaben": [ { "nummer": "1", "plausibel": "ja", "kommentar": "" } ],
+  "hinweise": [ "" ],
+  "stichproben": [ "1" ]
+}`;
+const pnKuerzel = (kt, t) => 'S' + String(pnTeil(kt).findIndex(x => x.mail === t.mail) + 1).padStart(2, '0');
+function pnKiDaten(kt, t) {
+  const a = pnAuswertung(kt, t), skala = kt.k.skala, plan = pnPlaene().find(x => x.doc.id === kt.planId)?.doc;
+  const komp = c => { const i = kompInfo(c); return i ? `${c} ${i.text}` : c; };
+  const z = a.e.ziel?.inhalt, ab = a.e.abschluss?.inhalt;
+  return {
+    format: 'help-prozessnote-ki/1', lernende: pnKuerzel(kt, t), fach: kt.k.fach || '', thema: kt.k.thema || '',
+    kompetenzenImPlan: (kt.k.kompetenzen || []).map(komp),
+    zielvereinbarung: z ? { kompetenzenAusDemPlan: (z.plan || []).map(p => ({ kompetenz: komp(p.code), wieVertiefen: p.wie || '' })), zusaetzlicheKompetenzen: (z.zusatz || []).map(p => ({ kompetenz: komp(p.code), wieVertiefen: p.wie || '' })), geplanteMethoden: z.methoden || [], begruendungMethoden: z.methodenWarum || '', geplanteSozialformen: (z.sozialformen || []).map(s => PN_SOZIAL[s] || s), begruendungSozialformen: z.sozialWarum || '' } : 'fehlt',
+    lernaufgaben: pnLas(kt).map(l => {
+      const r = a.e.la[l.id]?.inhalt, la = plan?.lernaufgaben.find(x => x.id === l.id), ab = a.abg[l.id];
+      return {
+        nummer: l.nummer, art: l.stufe ? 'Vertiefung (freiwillig)' : 'Pflicht', frage: l.titel, sozialformImPlan: l.sozialform,
+        ...(la ? { arbeitsauftraege: la.auftraege.map(x => `${x.operator} ${richText(x.text || '')}`.trim()).filter(Boolean) } : {}),
+        ...(l.stufe ? {} : { abgabe: ab.st ? PN_ABG[ab.st][0] : 'unbekannt', entschuldigt: a.ents.has(l.id) }),
+        reflexion: r ? { antwort: r.antwort || '', methode: pnMethodeName(r), begruendungMethode: r.methodeWarum || '', sozialform: PN_SOZIAL[r.sozialform] || r.sozialform || '', anzahlPartner: (r.mitWem || []).length, begruendungSozialform: r.sozialWarum || '' } : 'nicht reflektiert',
+      };
+    }),
+    abschlussreflexion: ab ? { wasDazugelernt: ab.gelernt || '', wasGutFunktioniert: ab.gutFunktioniert || '', wasAndersMachen: ab.andersMachen || '', inhaltlichGelerntUndUeberrascht: ab.inhaltlich || '', selbsteinschaetzung: pnSelbstText(ab.selbstnote, skala) } : 'fehlt',
+    kennzahlen: { reflexionsquote: pnProz(a.q.reflexion * 100), abgabequote: pnProz(a.q.abgabe * 100), puenktlichkeit: pnProz(a.q.puenktlich * 100), vertiefungen: a.vertiefungen, verschiedeneMethoden: a.methoden, verschiedeneSozialformen: a.sozial.map(s => PN_SOZIAL[s]), arbeitsprozess: pnProz(a.ap) },
+  };
+}
+function pnKiEinfuegen(kt, t) {
+  const bg = modal('KI-Antwort einfügen · ' + esc(t.name), `<p class="fe-tipp">Füge die komplette Antwort der KI ein (das JSON im Codeblock). Die Punkte für K1–K4 werden übernommen – du kannst sie danach ändern.</p><textarea class="pn-ki-feld" rows="12" placeholder='{ "format": "help-prozessnote-ki-antwort/1", … }'></textarea>`, [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
+    let j; try { j = jsonAusText($('.pn-ki-feld', bg).value); } catch { j = null; }
+    if (!j || !Array.isArray(j.kriterien)) { toast('Das sieht nicht nach der KI-Antwort aus – bitte das JSON aus dem Codeblock einfügen.'); return false; }
+    if (j.lernende && j.lernende !== pnKuerzel(kt, t) && !confirm(`Die Antwort gehört zu „${j.lernende}“, hier ist „${pnKuerzel(kt, t)}“. Trotzdem übernehmen?`)) return false;
+    const k = [0, 1, 2, 3].map(i => { const x = j.kriterien.find(c => +c.k === i + 1); return x && [0, 1, 2].includes(+x.punkte) ? { punkte: +x.punkte, begruendung: String(x.begruendung || '') } : null; });
+    const ki = { t: Date.now(), k, lernaufgaben: (j.lernaufgaben || []).map(x => ({ nummer: String(x.nummer ?? ''), plausibel: String(x.plausibel || ''), kommentar: String(x.kommentar || '') })), hinweise: (j.hinweise || []).map(String).filter(Boolean), stichproben: (j.stichproben || []).map(String).filter(Boolean) };
+    pnBewSetzen(kt, t, { ki, k: k.map((x, i) => x ? x.punkte : t.b?.k?.[i] ?? null) }, 'KI-Vorschlag übernommen – bitte prüfen.');
+  }]]);
+  $('.modal', bg).classList.add('breit');
+  setTimeout(() => $('.pn-ki-feld', bg)?.focus(), 30);
+}
+
+/* ---------------------------------------------------------------- Aktionen */
+async function pnSetzen(l, item, felder, lokal, meldung) {
+  const alt = Object.fromEntries(Object.keys(lokal).map(k => [k, item[k]]));
+  Object.assign(item, lokal); pnZeichnen();
+  try { await pnQ().setzen(l, item.id, felder); if (meldung) toast(meldung); return true; }
+  catch (e) { Object.assign(item, alt); pnZeichnen(); toast('Nicht gespeichert: ' + (e?.message || e)); return false; }
+}
+const pnBewSetzen = (kt, t, patch, meldung) => { const b = { ...(t.b || {}), ...patch }; return pnSetzen('bew', t, { Bewertung: JSON.stringify(b) }, { b }, meldung); };
+async function pnStarten(planId, kursId) {
+  const x = pnPlaene().find(p => p.doc.id === planId), z = pnBereit().find(b => b.doc.id === planId && b.z.klasse.id === kursId)?.z;
+  if (!x || !z) return;
+  const doc = x.doc, f = pnPruefen(doc);
+  if (f.length) {
+    modal('Prozessnote noch nicht startklar', `<p>Im Plan „${esc(doc.plan.planname)}“ fehlt noch etwas:</p><ul>${f.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`, [['Schließen', ''], ['Plan öffnen', 'prim', () => { pnPlanOeffnen(planId, true); }]]);
+    return;
+  }
+  const pflicht = doc.lernaufgaben.filter(l => !l.vertiefungsstufe).length;
+  if (!confirm(`Prozessnote „${doc.plan.planname}“ für ${z.klasse.name} starten?\n\n${pflicht} Lernaufgaben${doc.lernaufgaben.length > pflicht ? ` und ${doc.lernaufgaben.length - pflicht} Vertiefungen` : ''} zum Reflektieren, dazu Zielvereinbarung und Abschlussreflexion.\nDie Lernenden sehen es danach in der HeLP-App unter „Prozessnote“.`)) return;
+  toast('Prozessnote wird angelegt …');
+  try {
+    const q = pnQ(), mitglieder = await q.mitglieder(z.klasse.id);
+    if (!mitglieder.length) throw new Error('Im Kursteam sind keine Lernenden eingetragen.');
+    const kt = await q.neu('noten', { Title: `${doc.plan.planname} · ${z.klasse.name}`, PlanId: doc.id, KursId: z.klasse.id, KursName: z.klasse.name, LehrkraftEmail: PN.ich, Status: 'aktiv', Konfiguration: JSON.stringify(pnKonfigAusPlan(doc, mitglieder, z.aufgaben)) });
+    PN.noten.push(kt);
+    for (const m of mitglieder) PN.bew.push(await q.neu('bew', { Title: m.name, ProzessnoteId: +kt.id, StudentEmail: m.mail, Bewertung: '{}' }));
+    PN.sel = kt.id; PN.person = null; PN.tab = 'klasse'; pnZeichnen();
+    toast(`Prozessnote für ${z.klasse.name} gestartet – ${mitglieder.length} Lernende.`);
+  } catch (e) { toast('Nicht gestartet: ' + (e?.message || e)); pnNeuLaden(); }
+}
+async function pnKurslisteAbgleichen(kt) {
+  try {
+    const da = new Set(pnTeil(kt).map(t => t.mail)), alle = await pnQ().mitglieder(kt.kursId), neu = alle.filter(m => !da.has(m.mail));
+    if (!neu.length) return toast('Die Kursliste ist aktuell.');
+    if (!confirm(`${neu.length} neue Lernende aufnehmen?\n\n${neu.map(m => m.name).join('\n')}`)) return;
+    for (const m of neu) PN.bew.push(await pnQ().neu('bew', { Title: m.name, ProzessnoteId: +kt.id, StudentEmail: m.mail, Bewertung: '{}' }));
+    const k = { ...kt.k, mitglieder: [...pnTeil(kt).map(t => ({ name: t.name, mail: t.mail }))].sort((a, b) => a.name.localeCompare(b.name, 'de')) };
+    await pnSetzen('noten', kt, { Konfiguration: JSON.stringify(k) }, { k }, `${neu.length} Lernende aufgenommen.`);
+  } catch (e) { toast('Kursliste: ' + (e?.message || e)); }
+}
+function pnCsv(kt) {
+  const z = v => `"${String(v ?? '').replace(/"/g, '""')}"`, skala = kt.k.skala, r = v => v == null ? '' : Math.round(v);
+  const zeilen = [['Name', 'E-Mail', 'Zielvereinbarung', 'Reflexionen', 'Abgaben', 'pünktlich', 'Vertiefungen', 'Methoden', 'Sozialformen', 'Arbeitsprozess %', 'K1', 'K2', 'K3', 'K4', 'Reflexionsqualität %', 'Prozessnote %', 'Notenpunkte', ...(skala === 'note' ? ['Note'] : []), 'von Hand', 'Selbsteinschätzung', 'Hinweise', 'Notiz']]
+    .concat(pnTeil(kt).map(t => { const a = pnAuswertung(kt, t); return [t.name, t.mail, a.e.ziel ? 'ja' : 'nein', `${a.reflektiert}/${a.pflicht.length}`, `${a.abgegeben}/${a.pflicht.length}`, a.puenktlich, a.vertiefungen, a.methoden.length, a.sozial.join(' '), r(a.ap), ...a.k.map(x => x ?? ''), r(a.rq), r(a.pct), a.note ?? '', ...(skala === 'note' ? [a.note == null ? '' : PN_FEIN[a.note]] : []), a.b.note != null && a.b.note !== '' ? 'ja' : '', a.e.abschluss ? pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala) : '', a.hinweise.map(h => h.text).join(' | '), a.b.notiz || '']; }));
+  dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Prozessnote ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
+}
+async function pnPlanOeffnen(planId, einstellungen) {
+  const rec = S.plaene.find(r => r.id === planId);
+  pnSchliessen();
+  if (P.plan?.id !== planId) { if (!rec) return toast('Der Plan liegt nicht auf diesem Gerät.'); if (P.plan && planOffen()) planSpeichern(true); planOeffnen(rec); }
+  if (einstellungen) setTimeout(pnEinstellungen, 80);
+}
+function pnEreignisse(v) {
+  v.addEventListener('click', async e => {
+    const a = e.target.closest('[data-pn]')?.dataset.pn, kt = pnKonto(), t = kt && PN.person ? pnTeil(kt).find(x => x.mail === PN.person) : null;
+    if (a === 'zurueck') return pnSchliessen();
+    if (a === 'laden') return pnNeuLaden();
+    if (a === 'liste') { PN.sel = null; PN.person = null; return pnZeichnen(); }
+    if (a === 'klasse') { PN.person = null; pnDetail(); $('#pnDetail').scrollTop = 0; return; }
+    if (a === 'demo') { PN.quelle = 'demo'; PN.sel = null; PN.person = null; PN.stand = 0; return pnNeuLaden(); }
+    if (a === 'demoNeu') { localStorage.removeItem(PN_DEMO_LS); PN.sel = null; PN.person = null; return pnNeuLaden(); }
+    if (a === 'echt') { PN.quelle = 'sp'; PN.sel = null; PN.person = null; PN.noten = []; return pnNeuLaden(); }
+    if (a === 'anmelden') { try { await m365Anmelden(); } catch (err) { toast(err.message); } if (M.konto) { PN.quelle = 'sp'; pnNeuLaden(); } return; }
+    if (a === 'abgaben' && kt) return pnAbgabenHolen(kt, false);
+    if (a === 'planOeffnen' && kt) return pnPlanOeffnen(kt.planId, false);
+    if (a === 'prompt') return kopieren(PN_KI_PROMPT, 'KI-Prompt kopiert.');
+    if (a === 'ausPlan' && kt) {
+      const doc = pnPlaene().find(x => x.doc.id === kt.planId)?.doc; if (!doc) return;
+      const f = pnPruefen(doc); if (f.length) return toast(f[0]);
+      if (!confirm('Lernaufgaben, Kompetenzcodes und Rechnung aus dem Plan übernehmen? Reflexionen und Bewertungen bleiben.\n\nReflexionen zu Lernaufgaben, die es im Plan nicht mehr gibt, werden nicht mehr angezeigt.')) return;
+      const z = M.cfg ? zuordnungen(doc.id).find(x => x.klasse.id === kt.kursId) : null;
+      const k = pnKonfigAusPlan(doc, kt.k.mitglieder || pnTeil(kt).map(t => ({ name: t.name, mail: t.mail })), z?.aufgaben || Object.fromEntries((kt.k.lernaufgaben || []).filter(l => l.aufgabeId).map(l => [l.id, { id: l.aufgabeId, faellig: l.faellig }])));
+      return pnSetzen('noten', kt, { Konfiguration: JSON.stringify(k) }, { k }, 'Übernommen – die Lernenden sehen es beim nächsten Öffnen.');
+    }
+    if (a === 'kursliste' && kt) return pnKurslisteAbgleichen(kt);
+    if (a === 'csv' && kt) return pnCsv(kt);
+    if (a === 'abschliessen' && kt) {
+      const zu = kt.status !== 'abgeschlossen';
+      if (zu && !confirm('Prozessnote abschließen? Die Lernenden können danach nichts mehr abschicken, nur noch ansehen.')) return;
+      return pnSetzen('noten', kt, { Status: zu ? 'abgeschlossen' : 'aktiv' }, { status: zu ? 'abgeschlossen' : 'aktiv' }, zu ? 'Prozessnote abgeschlossen.' : 'Prozessnote wieder geöffnet.');
+    }
+    if (a === 'kiKopieren' && t) return kopieren(PN_KI_PROMPT + '\n\n```json\n' + JSON.stringify(pnKiDaten(kt, t), null, 2) + '\n```', `Prompt und Daten für ${pnKuerzel(kt, t)} kopiert – in die KI einfügen.`);
+    if (a === 'kiEinfuegen' && t) return pnKiEinfuegen(kt, t);
+    if (a === 'allePuenktlich' && t) {
+      const au = pnAuswertung(kt, t), abgabe = { ...(t.b.abgabe || {}) };
+      au.pflicht.filter(l => !au.abg[l.id].st).forEach(l => { abgabe[l.id] = 'puenktlich'; });
+      return pnBewSetzen(kt, t, { abgabe });
+    }
+    const st = e.target.closest('[data-start]'); if (st) return pnStarten(st.dataset.start, st.dataset.kurs);
+    const k = e.target.closest('[data-konto]');
+    if (k) { if (PN.sel !== k.dataset.konto) { PN.sel = k.dataset.konto; PN.person = null; const n = pnKonto(); if (n && !PN.abgaben[n.id]) pnAbgabenHolen(n); } pnZeichnen(); $('#pnDetail').scrollTop = 0; return; }
+    const tb = e.target.closest('[data-tab]'); if (tb) { PN.tab = tb.dataset.tab; return pnDetail(); }
+    const so = e.target.closest('[data-sort]'); if (so) { e.preventDefault(); PN.sort = so.dataset.sort; return pnDetail(); }
+    const pe = e.target.closest('[data-person]'); if (pe) { PN.person = pe.dataset.person; pnDetail(); $('#pnDetail').scrollTop = 0; return; }
+    if (!kt || !t) return;
+    const kb = e.target.closest('[data-k]');
+    if (kb) { const kk = [0, 1, 2, 3].map(i => t.b?.k?.[i] ?? null), i = +kb.dataset.k, p = +kb.dataset.p; kk[i] = kk[i] === p ? null : p; return pnBewSetzen(kt, t, { k: kk }); }
+    const rb = e.target.closest('[data-rueck]');
+    if (rb) {
+      const r = PN.refl.find(x => x.id === rb.dataset.rueck); if (!r) return;
+      const grund = prompt('Zurückgeben: Die Person schreibt diesen Teil in der HeLP-App neu.\n\nRückmeldung für die Person (optional):', '');
+      if (grund === null) return;
+      return pnSetzen('refl', r, { Status: 'zurueckgegeben', Rueckmeldung: grund.trim() }, { status: 'zurueckgegeben', rueck: grund.trim() }, 'Zurückgegeben – die Person sieht es beim nächsten Öffnen der App.');
+    }
+  });
+  v.addEventListener('change', e => {
+    const kt = pnKonto(), t = kt && PN.person ? pnTeil(kt).find(x => x.mail === PN.person) : null; if (!t) return;
+    const el = e.target;
+    if (el.matches('[data-abgabe]')) { const abgabe = { ...(t.b.abgabe || {}) }; if (el.value) abgabe[el.dataset.abgabe] = el.value; else delete abgabe[el.dataset.abgabe]; return pnBewSetzen(kt, t, { abgabe }); }
+    if (el.matches('[data-ents]')) { const s = new Set(t.b.entschuldigt || []); el.checked ? s.add(el.dataset.ents) : s.delete(el.dataset.ents); return pnBewSetzen(kt, t, { entschuldigt: [...s] }); }
+    if (el.matches('[data-note]')) return pnBewSetzen(kt, t, { note: el.value === '' ? null : +el.value }, el.value === '' ? 'Note wird wieder berechnet.' : 'Note festgelegt.');
+    if (el.matches('[data-notiz]')) return pnBewSetzen(kt, t, { notiz: el.value }, 'Notiz gespeichert.');
+  });
+}
+
+/* ---------------------------------------------------------------- Einstellungen im Plan */
+function pnPanelHTML() {
+  const n = P.plan.prozessnote;
+  const zs = M.cfg ? zuordnungen(P.plan.id).filter(z => z.kurs) : [];
+  return `<div class="h3">Prozessnote</div>
+    <div class="pk-panel${n?.aktiv ? ' an' : ''}"><span class="pk-medaille pn-medaille${n?.aktiv ? '' : ' aus'}">${PN_SYMBOL}</span><div>${n?.aktiv
+      ? `<b>eingeschaltet</b><small>Zielvereinbarung, Reflexion je Lernaufgabe, Abschluss${pnPruefen(P.plan).length ? ' · noch nicht startklar' : ''}</small>`
+      : '<b>aus</b><small>Arbeitsprozess sichtbar machen: die Lernenden reflektieren in der HeLP-App</small>'}</div></div>
+    <div class="row2"><button class="btn klein${n?.aktiv ? '' : ' prim'}" data-pp="prozessnote">${n?.aktiv ? 'Einstellungen …' : 'Einrichten …'}</button>${n?.aktiv && (zs.length || !M.cfg) ? `<button class="btn klein" data-pp="prozessnoteAuf">${M.cfg ? 'Prozessnoten öffnen' : 'Demo ansehen'}</button>` : ''}</div>`;
+}
+function pnPlanKnopf() {
+  const b = $('#plProzess'); if (!b || !P.plan) return;
+  const an = !!P.plan.prozessnote?.aktiv; b.classList.toggle('an', an); b.querySelector('span').textContent = an ? 'Prozessnote ✓' : 'Prozessnote';
+}
+function pnEinstellungen() {
+  if (!P.plan) return;
+  let e = P.plan.prozessnote ? pnNorm(JSON.parse(JSON.stringify(P.plan.prozessnote))) : null;
+  const bg = modal('Prozessnote · ' + esc(P.plan.plan.planname || 'Plan'), '<div class="pk-cfg pn-cfg"></div>', [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
+    planMutate(() => { P.plan.prozessnote = e ? pnNorm(e) : null; }); pnPlanKnopf();
+    if (e?.aktiv) { const f = pnPruefen(P.plan); toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : 'Gespeichert. Gestartet wird je Kurs unter „Prozessnote“.'); }
+  }]]);
+  $('.modal', bg).classList.add('breit', 'pk-modal');
+  const box = $('.pk-cfg', bg);
+  const zeichnen = () => {
+    const pflicht = P.plan.lernaufgaben.filter(l => !l.vertiefungsstufe).length, vert = P.plan.lernaufgaben.length - pflicht, kc = P.plan.plan.kompetenzcodes;
+    if (!e) {
+      box.innerHTML = `<div class="pk-intro"><span class="pk-medaille pn-medaille gross">${PN_SYMBOL}</span><div><h3>Prozessnote für diesen Plan</h3>
+        <p>Die Lernenden machen ihren Arbeitsprozess in der HeLP-App sichtbar: Zu Beginn eine <b>Zielvereinbarung</b> (3 Kompetenzen aus dem Plan, 1–2 aus dem Raster, Methoden, Sozialformen), nach jeder Lernaufgabe eine kurze <b>Reflexion</b> (Antwort, Methode, Sozialform) und am Ende eine <b>Abschlussreflexion</b> mit Selbsteinschätzung.</p>
+        <p>HeLP Desk rechnet daraus den Arbeitsprozess (Reflexionen, Abgaben, Pünktlichkeit, Vertiefungen, Vielfalt) und hilft dir, die Reflexionsqualität zu bewerten – von Hand oder mit einer KI deiner Wahl.</p>
+        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird später je Kursteam.</p>
+        <div class="pk-intro-knoepfe"><button class="btn prim" data-c="an">Prozessnote einschalten<small>Rechnung wie im bewährten Excel-Modell, später anpassbar</small></button></div></div></div>`;
+      return;
+    }
+    const zahl = (k, w, extra = '') => `<input type="number" data-n="${k}" value="${w}" ${extra}>`;
+    const summe = e.gewichte.reflexion + e.gewichte.abgabe + e.gewichte.puenktlich;
+    box.innerHTML = `<label class="pk-schalter"><input type="checkbox" data-n="aktiv"${e.aktiv ? ' checked' : ''}><span></span><b>Prozessnote für diesen Plan eingeschaltet</b></label>
+      <div class="pn-cfg-stand">${[[pflicht, 'Lernaufgaben', 'je eine Reflexion'], [vert, 'Vertiefungen', 'freiwillig, mit Bonus'], [kc.length, 'Kompetenzcodes', kc.length ? kompChips(kc) : 'noch keine gesetzt']].map(([n, t, s]) => `<div><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join('')}</div>
+      ${pnPruefen({ ...P.plan, prozessnote: e }).filter(f => !/eingeschaltet/.test(f)).map(f => `<div class="lp-fehler">${esc(f)}</div>`).join('')}
+      <div class="pk-cfg-raster">
+        <section class="pk-abschnitt"><h4>Arbeitsprozess<small>Basis aus drei Quoten</small></h4>
+          <div class="pn-gew">${[['reflexion', 'Reflexionsquote', 'reflektierte Pflicht-Lernaufgaben'], ['abgabe', 'Abgabequote', 'in Teams abgegeben'], ['puenktlich', 'Pünktlichkeit', 'vor der Fälligkeit abgegeben']].map(([k, t, s]) => `<label class="f"><span>${t} <small>${s}</small></span><span class="pn-prozent">${zahl('g.' + k, e.gewichte[k], 'min="0" max="100"')}%</span></label>`).join('')}</div>
+          <p class="fe-tipp">${summe === 100 ? 'Zusammen 100 %.' : `Zusammen ${summe} % – wird anteilig auf 100 % gerechnet.`}</p>
+        </section>
+        <section class="pk-abschnitt"><h4>Bonus und Abzug</h4>
+          <div class="row2"><label class="f"><span>Vertiefungen ohne Bonus (Soll)</span>${zahl('vertiefungSoll', e.vertiefungSoll, 'min="0" max="20"')}</label><label class="f"><span>Bonus je weitere Vertiefung (%)</span>${zahl('bonusJe', e.bonusJe, 'min="0" max="100" step="0.5"')}</label></div>
+          <div class="row2"><label class="f"><span>Bonus höchstens (%)</span>${zahl('bonusMax', e.bonusMax, 'min="0" max="100" step="0.5"')}</label><label class="f"><span>Abzug bei zu wenig Vielfalt (%)</span>${zahl('malus', e.malus, 'min="0" max="100"')}</label></div>
+          <div class="row2"><label class="f"><span>mindestens verschiedene Methoden</span>${zahl('minMethoden', e.minMethoden, 'min="0" max="20"')}</label><label class="f"><span>mindestens verschiedene Sozialformen</span>${zahl('minSozialformen', e.minSozialformen, 'min="0" max="3"')}</label></div>
+          <p class="fe-tipp">„Methode im HeLP Plan vorgegeben“ zählt als eine Methode. Der Abzug greift erst, wenn genug Reflexionen da sind, um die Vielfalt überhaupt zu zeigen.</p>
+        </section>
+      </div>
+      <section class="pk-abschnitt"><h4>Note</h4>
+        <div class="f"><span>Bewertung</span><span class="lp-seg pk-seg">${Object.entries(PN_SKALEN).map(([k, s]) => `<button data-skala="${k}" class="${e.skala === k ? 'an' : ''}">${s.name}</button>`).join('')}</span></div>
+        <p class="fe-tipp">Prozessnote = Mittel aus Arbeitsprozess und Reflexionsqualität (K1–K4 je 0–2 Punkte). Umrechnung über den MSS-Schlüssel: ${PN_SCHWELLEN.map((s, i) => `${i} NP ab ${s} %`).reverse().slice(0, 4).join(', ')} … In dieser Skala wählen die Lernenden auch ihre Selbsteinschätzung.</p>
+      </section>`;
+  };
+  zeichnen();
+  box.addEventListener('click', ev => {
+    if (ev.target.closest('[data-c="an"]')) { e = PN_STANDARD(); return zeichnen(); }
+    const sk = ev.target.closest('[data-skala]'); if (sk) { ev.preventDefault(); e.skala = sk.dataset.skala; return zeichnen(); }
+  });
+  box.addEventListener('change', ev => {
+    const t = ev.target, k = t.dataset.n; if (!k) return;
+    if (k === 'aktiv') e.aktiv = t.checked;
+    else if (k.startsWith('g.')) e.gewichte[k.slice(2)] = Math.max(0, Math.min(100, +t.value || 0));
+    else e[k] = Math.max(0, +t.value || 0);
+    e = pnNorm(e); zeichnen();
+  });
+}
+$('#saProzess').onclick = () => pnOeffnen();
+$('#plProzess').onclick = () => pnEinstellungen();
 
 // Beim Start: Aktivierungslink (?teams=…) übernehmen, bei aktiver Anbindung still anmelden
 async function m365Start() {
