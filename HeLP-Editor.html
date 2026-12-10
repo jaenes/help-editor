@@ -6336,6 +6336,7 @@ function zuordnungSetzen(planId, z) {
   if (i >= 0) l[i] = z; else l.push(z);
   localStorage.setItem(T_LS, JSON.stringify(d));
   teamsKnopf();
+  if (i < 0 && z.kurs) setTimeout(() => pnAutoStart(planId, true), 0);
 }
 function zuordnungEntfernen(planId, klasseId) {
   const d = teamsDaten(); d[planId] = (d[planId] || []).filter(x => x.klasse.id !== klasseId);
@@ -8367,6 +8368,7 @@ async function pnNeuLaden() {
   }
   pnZeichnen();
   const kt = pnKonto(); if (kt) pnAbgabenHolen(kt);
+  if (PN.status === 'ok' && PN.quelle === 'sp' && !pnAutoLaeuft && pnBereit().some(b => !pnPruefen(b.doc).length)) pnAutoStart(null, true);
 }
 async function pnAbgabenHolen(kt, still = true) {
   if (PN.abgabenLaden[kt.id] === 'laden') return;
@@ -8641,14 +8643,46 @@ async function pnStarten(planId, kursId) {
   if (!confirm(`Prozessnote „${doc.plan.planname}“ für ${z.klasse.name} starten?\n\n${pflicht} Lernaufgaben${doc.lernaufgaben.length > pflicht ? ` und ${doc.lernaufgaben.length - pflicht} Vertiefungen` : ''} zum Reflektieren, dazu Zielvereinbarung und Abschlussreflexion.\nDie Lernenden sehen es danach in der HeLP-App unter „Prozessnote“.`)) return;
   toast('Prozessnote wird angelegt …');
   try {
-    const q = pnQ(), mitglieder = await q.mitglieder(z.klasse.id);
-    if (!mitglieder.length) throw new Error('Im Kursteam sind keine Lernenden eingetragen.');
+    const kt = await pnAnlegen(doc, z);
+    PN.sel = kt.id; PN.person = null; PN.tab = 'klasse'; pnZeichnen();
+    toast(`Prozessnote für ${z.klasse.name} gestartet – ${pnTeil(kt).length} Lernende.`);
+  } catch (e) { toast('Nicht gestartet: ' + (e?.message || e)); pnNeuLaden(); }
+}
+// Legt die Prozessnote für ein Kursteam an: Eintrag mit Konfiguration (inkl. Kursliste) und je Mitglied ein Bewertungs-Eintrag
+async function pnAnlegen(doc, z) {
+  const q = pnQ(), mitglieder = await q.mitglieder(z.klasse.id);
+  if (!mitglieder.length) throw new Error(`Im Kursteam ${z.klasse.name} sind keine Lernenden eingetragen.`);
+  {
     const kt = await q.neu('noten', { Title: `${doc.plan.planname} · ${z.klasse.name}`, PlanId: doc.id, KursId: z.klasse.id, KursName: z.klasse.name, LehrkraftEmail: PN.ich, Status: 'aktiv', Konfiguration: JSON.stringify(pnKonfigAusPlan(doc, mitglieder, z.aufgaben)) });
     PN.noten.push(kt);
     for (const m of mitglieder) PN.bew.push(await q.neu('bew', { Title: m.name, ProzessnoteId: +kt.id, StudentEmail: m.mail, Bewertung: '{}' }));
-    PN.sel = kt.id; PN.person = null; PN.tab = 'klasse'; pnZeichnen();
-    toast(`Prozessnote für ${z.klasse.name} gestartet – ${mitglieder.length} Lernende.`);
-  } catch (e) { toast('Nicht gestartet: ' + (e?.message || e)); pnNeuLaden(); }
+    return kt;
+  }
+}
+/* Automatisch starten: Ist die Prozessnote im Plan eingeschaltet und startklar, wird sie für jedes zugeordnete
+   Kursteam angelegt – beim Zuordnen, beim Einschalten, nach der Anmeldung und beim Öffnen der Übersicht.
+   Vor dem Anlegen wird SharePoint frisch gelesen, damit nichts doppelt entsteht. */
+let pnAutoLaeuft = null;
+async function pnAutoStart(planId = null, laut = false) {
+  if (!M.konto || PN.quelle === 'demo') return;
+  if (pnAutoLaeuft) await pnAutoLaeuft.catch(() => {});
+  const plaene = pnPlaene().filter(x => (!planId || x.doc.id === planId) && zuordnungen(x.doc.id).some(z => z.kurs));
+  if (laut) plaene.forEach(x => { const f = pnPruefen(x.doc); if (f.length) toast(`Prozessnote „${x.doc.plan.planname || 'Plan'}“ startet noch nicht: ${f[0]}`); });
+  if (!plaene.some(x => !pnPruefen(x.doc).length)) return;
+  pnAutoLaeuft = (async () => {
+    PN.quelle = 'sp';
+    Object.assign(PN, await pnSp.laden()); PN.status = 'ok'; PN.stand = Date.now();
+    const offen = pnBereit().filter(b => (!planId || b.doc.id === planId) && !pnPruefen(b.doc).length);
+    const ok = [], fehler = [];
+    for (const { doc, z } of offen) {
+      try { await pnAnlegen(doc, z); ok.push(z.klasse.name); } catch (e) { fehler.push(`${z.klasse.name}: ${e?.message || e}`); }
+    }
+    if (ok.length) toast(`Prozessnote gestartet für ${ok.join(', ')} – die Lernenden sehen sie jetzt in der HeLP-App.`);
+    if (fehler.length) toast('Prozessnote nicht gestartet – ' + fehler.join('; '));
+    if (!pnV().classList.contains('hidden')) pnZeichnen();
+  })();
+  try { await pnAutoLaeuft; } catch (e) { if (laut) toast('Prozessnote: ' + (e?.message || e)); console.warn('Prozessnote automatisch starten', e); }
+  finally { pnAutoLaeuft = null; }
 }
 async function pnKurslisteAbgleichen(kt) {
   try {
@@ -8754,7 +8788,11 @@ function pnEinstellungen() {
   let e = P.plan.prozessnote ? pnNorm(JSON.parse(JSON.stringify(P.plan.prozessnote))) : null;
   const bg = modal('Prozessnote · ' + esc(P.plan.plan.planname || 'Plan'), '<div class="pk-cfg pn-cfg"></div>', [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
     planMutate(() => { P.plan.prozessnote = e ? pnNorm(e) : null; }); pnPlanKnopf();
-    if (e?.aktiv) { const f = pnPruefen(P.plan); toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : 'Gespeichert. Gestartet wird je Kurs unter „Prozessnote“.'); }
+    if (e?.aktiv) {
+      const f = pnPruefen(P.plan), kurse = zuordnungen(P.plan.id).filter(z => z.kurs);
+      toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : kurse.length ? `Gespeichert. Die Prozessnote startet für ${kurse.map(z => z.klasse.name).join(', ')}.` : 'Gespeichert. Sobald du den Plan einem Kursteam zuordnest, startet die Prozessnote dort automatisch.');
+      if (!f.length && kurse.length) pnAutoStart(P.plan.id, true);
+    }
   }]]);
   $('.modal', bg).classList.add('breit', 'pk-modal');
   const box = $('.pk-cfg', bg);
@@ -8764,8 +8802,8 @@ function pnEinstellungen() {
       box.innerHTML = `<div class="pk-intro"><span class="pk-medaille pn-medaille gross">${PN_SYMBOL}</span><div><h3>Prozessnote für diesen Plan</h3>
         <p>Die Lernenden machen ihren Arbeitsprozess in der HeLP-App sichtbar: Zu Beginn eine <b>Zielvereinbarung</b> (3 Kompetenzen aus dem Plan, 1–2 aus dem Raster, Methoden, Sozialformen), nach jeder Lernaufgabe eine kurze <b>Reflexion</b> (Antwort, Methode, Sozialform) und am Ende eine <b>Abschlussreflexion</b> mit Selbsteinschätzung.</p>
         <p>HeLP Desk rechnet daraus den Arbeitsprozess (Reflexionen, Abgaben, Pünktlichkeit, Vertiefungen, Vielfalt) und hilft dir, die Reflexionsqualität zu bewerten – von Hand oder mit einer KI deiner Wahl.</p>
-        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird später je Kursteam.</p>
-        <div class="pk-intro-knoepfe"><button class="btn prim" data-c="an">Prozessnote einschalten<small>Rechnung wie im bewährten Excel-Modell, später anpassbar</small></button></div></div></div>`;
+        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird automatisch für jedes Kursteam, dem der Plan zugeordnet ist.</p>
+        <div class="pk-intro-knoepfe"><button class="btn prim" data-c="an">Prozessnote einschalten<small>Gewichte und Regeln später anpassbar</small></button></div></div></div>`;
       return;
     }
     const zahl = (k, w, extra = '') => `<input type="number" data-n="${k}" value="${w}" ${extra}>`;
@@ -8818,6 +8856,7 @@ async function m365Start() {
   m365Knopf();
   if (M.cfg && M365_MOEGLICH) { try { await m365Pca(); } catch (e) { console.warn('Microsoft 365', e); } m365Knopf(); sicherungStatus(); }
   if (M.konto) setTimeout(odAutomatisch, 20e3);
+  if (M.konto) setTimeout(() => pnAutoStart(), 4000);
 }
 $('#btnM365').onclick = m365Dialog;
 
