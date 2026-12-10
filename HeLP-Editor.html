@@ -7333,7 +7333,7 @@ function pkAusfall(k) {
 function pkKonfigAusPlan(doc) {
   const k = doc.punktekonto;
   return {
-    format: 'help-punktekonto/1', thema: doc.plan.planname || '', skala: k.skala, wochenlimit: k.wochenlimit, anwesenheitPflicht: k.anwesenheitPflicht, ideeMaxEp: k.ideeMaxEp,
+    format: 'help-punktekonto/1', fach: doc.plan.fach || '', thema: doc.plan.planname || '', skala: k.skala, wochenlimit: k.wochenlimit, anwesenheitPflicht: k.anwesenheitPflicht, ideeMaxEp: k.ideeMaxEp,
     rhythmus: k.rhythmus.map(r => ({ wochentag: r.wochentag, beginn: SCHULSTUNDEN[r.von - 1][1], ende: SCHULSTUNDEN[r.bis - 1][2] })),
     ausfall: pkAusfall(k),
     challenges: k.challenges.map(c => ({ ...c })),
@@ -7449,7 +7449,7 @@ const pkDemoSpeichern = d => localStorage.setItem(PK_DEMO_LS, JSON.stringify(d))
 function pkDemoErzeugen() {
   const heute = pkTag(pkHeute()), tage = n => { const d = new Date(heute); d.setDate(d.getDate() + n); return pkIso(d); };
   const k = { ...PK_VORLAGE(), beginn: tage(-38), ende: tage(24), rhythmus: [{ wochentag: 1, von: 1, bis: 2 }, { wochentag: 3, von: 3, bis: 4 }, { wochentag: 5, von: 5, bis: 6 }] };
-  const doc = { plan: { planname: 'Ausdauer (Demo)' }, punktekonto: k };
+  const doc = { plan: { planname: 'Ausdauer (Demo)', fach: 'Sport' }, punktekonto: k };
   const cfg = pkKonfigAusPlan(doc);
   const termine = pkTermine(k.beginn, pkHeute(), new Set(k.rhythmus.map(r => r.wochentag)), cfg.ausfall);
   let n = 1; const id = () => String(n++);
