@@ -1589,6 +1589,8 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pk-intro h3{margin:0 0 6px;font-size:18px}
 .pk-intro p{margin:0 0 8px;font-size:14px}
 .pk-intro-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pk-ch-vorlagen{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:400;color:var(--ui-muted)}
+.pk-dank{text-align:center;color:var(--ui-muted);font-size:13px;margin:18px 0 2px}
 .pk-intro-knoepfe .btn{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;padding:12px 16px;border-radius:13px;max-width:290px;font-size:14px}
 .pk-intro-knoepfe .btn small{font-weight:400;font-size:12px;opacity:.85}
 .pk-schalter{display:flex;align-items:center;gap:10px;margin:4px 0 12px;cursor:pointer;font-size:14px}
@@ -7421,9 +7423,20 @@ const PK_TABELLE_NOTE = [1, 2, 3, 4, 5, 6].map(n => {
   const z = PK_TABELLE_MSS.filter(g => (g.note === 0 ? 6 : 6 - Math.ceil(g.note / 3)) === n);
   return { min: Math.min(...z.map(g => g.min)), max: Math.max(...z.map(g => g.max)), note: n };
 });
-const PK_VORLAGE = () => ({
-  aktiv: true, skala: 'mss', beginn: '', ende: '', wochenlimit: 2, anwesenheitPflicht: true, ideeMaxEp: 10, rhythmus: [], freieTage: [],
-  challenges: [
+// Challenge-Vorlagen: [id, Kategorie, Symbol, Name, Punkte, höchstens, vorher absprechen, Beschreibung]
+const PK_CH_VORLAGEN = {
+  unterricht: { name: 'Unterricht', info: 'Für den regulären Unterricht', liste: [
+    ['mitarbeit', 'starter', '⚡', 'Mitarbeit/aktive Teilnahme', 6, 7, false, 'Pünktlich da, startet direkt in die Arbeitsphase, arbeitet konzentriert an den Lernaufgaben, stellt Fragen und bringt sich ins Gespräch ein. Bei Entschuldigung eine passende Ersatzaufgabe (Rücksprache Lehrkraft).'],
+    ['manager', 'starter', '🗂️', 'Manager-Rolle', 4, 7, false, 'Zeitwächter, Materialdienst, Moderation oder Tafeldienst – jede Stunde neu verteilt, zu Beginn bei der Lehrkraft melden.'],
+    ['support', 'starter', '🤝', 'Support-Crew', 2, 7, false, 'Mitschüler:innen beim Lernen unterstützen: erklären, Fragen beantworten, Feedback geben.'],
+    ['protokoll', 'wildcard', '📝', 'Stundenprotokoll', 6, 2, false, 'Stundeninhalt, was habe ich gelernt, woran muss ich noch arbeiten? (1 Seite, handschriftlich)'],
+    ['uebung', 'wildcard', '✏️', 'Übungsaufgaben erstellen', 6, 2, true, 'Zum Thema Übungsaufgaben mit Lösung erstellen, die die Klasse nutzen kann.'],
+    ['quiz', 'wildcard', '🎲', 'Quiz', 6, 2, true, 'Ein Quiz zum Thema (z. B. Kahoot oder Lernkarten) erstellen und mit der Klasse durchführen.'],
+    ['erklaervideo', 'wildcard', '🎬', 'Erklärvideo', 8, 2, true, 'Ein kurzes Erklärvideo oder einen Podcast zu einem Teil des Themas erstellen.'],
+    ['ausarbeitung', 'wildcard', '📚', 'Ausarbeitung', 10, 2, true, 'Zu einem Bereich passend zum Thema, mit kurzer Vorstellung.'],
+    ['idee', 'idee', '💡', 'Deine Idee', null, 1, true, 'Deine Idee passt zum Thema und bringt den Unterricht voran.'],
+  ] },
+  sport: { name: 'Sport', info: 'Wie im Punktekonto-Verfahren', liste: [
     ['mitarbeit', 'starter', '⚡', 'Mitarbeit/aktive Teilnahme', 6, 7, false, 'Pünktlich da, stellt Rückfragen, startet direkt in die Übungszeit, hält durch, beachtet Regeln und Sicherheit, fair. Bei Entschuldigung eine passende Ersatzaufgabe (Rücksprache Lehrkraft).'],
     ['manager', 'starter', '🛠', 'Manager-Rolle', 4, 7, false, 'Auf- und Abbau, Schiedsrichter, Zeitnehmer, Regelwärter – jede Stunde neu verteilt, zu Beginn bei der Lehrkraft melden.'],
     ['support', 'starter', '🤝', 'Support-Crew', 2, 7, false, 'Mitschüler:innen beim Üben unterstützen.'],
@@ -7432,7 +7445,12 @@ const PK_VORLAGE = () => ({
     ['ausarbeitung', 'wildcard', '📚', 'Ausarbeitung', 10, 2, true, 'Zu einem Bereich passend zum Thema, mit kurzer Vorstellung.'],
     ['spiel', 'wildcard', '🎮', 'Spiel', 6, 2, true, 'Zum Thema ein passendes Spiel ausarbeiten und anleiten.'],
     ['idee', 'idee', '💡', 'Deine Idee', null, 1, true, 'Deine Idee passt zum Thema und bringt den Unterricht voran.'],
-  ].map(([id, kategorie, icon, name, ep, max, absprache, beschreibung]) => ({ id, kategorie, icon, name, ep, max, absprache, beschreibung, lernaufgabeId: null })),
+  ] },
+};
+const pkChVorlage = art => (PK_CH_VORLAGEN[art] || PK_CH_VORLAGEN.sport).liste.map(([id, kategorie, icon, name, ep, max, absprache, beschreibung]) => ({ id, kategorie, icon, name, ep, max, absprache, beschreibung, lernaufgabeId: null }));
+const PK_VORLAGE = (art = 'sport') => ({
+  aktiv: true, skala: 'mss', beginn: '', ende: '', wochenlimit: 2, anwesenheitPflicht: true, ideeMaxEp: 10, rhythmus: [], freieTage: [],
+  challenges: pkChVorlage(art),
   notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })),
 });
 // Schulferien Rheinland-Pfalz – bei Bedarf um weitere Schuljahre ergänzen
@@ -8028,7 +8046,7 @@ function pkEinstellungen() {
       box.innerHTML = `<div class="pk-intro"><span class="pk-medaille gross">${PK_SYMBOL}</span><div><h3>Punktekonto für diesen Plan</h3>
         <p>Die Lernenden sammeln Punkte für Challenges – etwa <i>Mitarbeit</i>, <i>Aufwärmprogramm anleiten</i> oder eine eigene Idee. Sie reichen in der HeLP-App ein, du bestätigst in HeLP Desk. Die Punkte ergeben über eine Notentabelle eine Note.</p>
         <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird später je Kursteam.</p>
-        <div class="pk-intro-knoepfe"><button class="btn prim" data-c="vorlage">Mit Vorlage beginnen<small>8 Challenges und Notentabelle aus dem Punktekonto-Verfahren (Sport, B. Busch)</small></button><button class="btn" data-c="leer">Leer beginnen<small>Eigene Challenges und Notentabelle</small></button></div></div></div>`;
+        <div class="pk-intro-knoepfe">${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn prim" data-c="vorlage" data-art="${art}">Vorlage ${v.name}<small>${esc(v.info)}: Mitarbeit, Rollen und ${v.liste.filter(x => x[1] === 'wildcard').map(x => x[3]).join(', ')}</small></button>`).join('')}<button class="btn" data-c="leer">Leer beginnen<small>Eigene Challenges und Notentabelle</small></button></div></div></div>`;
       return;
     }
     const nm = (k, w, ph = '', typ = 'text', extra = '') => `<input type="${typ}" data-c-f="${k}" value="${esc(w ?? '')}" placeholder="${esc(ph)}" ${extra}>`;
@@ -8047,7 +8065,7 @@ function pkEinstellungen() {
           <p class="fe-tipp pk-termine-info">${termineInfo()}</p><p class="fe-tipp">Ferien in Rheinland-Pfalz sind schon berücksichtigt.</p>
         </section>
       </div>
-      <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small></h4>
+      <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small><span class="pk-ch-vorlagen">Vorlage einsetzen: ${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn klein ghost" data-c="chVorlage" data-art="${art}" title="${esc(v.info)}">${v.name}</button>`).join('')}</span></h4>
         ${Object.entries(PK_KAT).map(([kat, info]) => `<div class="pk-kat" style="--k:${info.farbe}">${info.name}<small>${info.info}</small></div>
           <div class="pk-ch-liste">${e.challenges.map((c, i) => c.kategorie !== kat ? '' : `<div class="pk-ch" data-i="${i}" style="--k:${info.farbe}">
             <button type="button" class="pk-ch-icon" data-c="icon" title="Symbol wählen">${esc(c.icon)}</button>
@@ -8062,14 +8080,16 @@ function pkEinstellungen() {
       ${e.skala === 'punkte' ? '' : `<section class="pk-abschnitt"><h4>Notentabelle<small>ab wie vielen Punkten welche ${e.skala === 'mss' ? 'Notenpunkte' : 'Note'}</small></h4>
         <div class="pk-nt">${e.notentabelle.map((g, i) => { const f = pkNoteFarbe(g.note, e.skala); return `<div class="pk-nt-z" data-i="${i}"><span class="pk-nt-note" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${g.note}</span><span>ab</span><input type="number" min="0" data-g="min" value="${g.min}"><span>Punkte</span><button class="btn ghost icon" data-c="ntWeg" title="Zeile entfernen">✕</button></div>`; }).join('')}</div>
         <div class="pk-nt-knoepfe"><button class="btn klein" data-c="ntNeu">+ Zeile</button><button class="btn klein ghost" data-c="ntVorlage">Vorlage ${e.skala === 'mss' ? 'Notenpunkte' : 'Noten 1–6'} einsetzen</button></div>
-        <p class="fe-tipp">Wer gefehlt hat, braucht anteilig weniger Punkte: Bei 80 % Anwesenheit gelten 80 % der Grenzen.</p></section>`}`;
+        <p class="fe-tipp">Wer gefehlt hat, braucht anteilig weniger Punkte: Bei 80 % Anwesenheit gelten 80 % der Grenzen.</p></section>`}
+      <p class="pk-dank">In Kooperation mit Björn Busch entstanden 👊</p>`;
   };
   // Obergrenzen der Notentabelle ergeben sich aus der nächsthöheren Zeile
   const ntFolgen = () => { e.notentabelle.sort((a, b) => b.min - a.min); e.notentabelle.forEach((g, i) => { g.max = i ? Math.max(g.min, e.notentabelle[i - 1].min - 1) : 999; }); };
   zeichnen();
   box.addEventListener('click', ev => {
     const c = ev.target.closest('[data-c]')?.dataset.c, i = +ev.target.closest('[data-i]')?.dataset.i;
-    if (c === 'vorlage') { e = PK_VORLAGE(); e.beginn = ''; return zeichnen(); }
+    if (c === 'vorlage') { e = PK_VORLAGE(ev.target.closest('[data-art]')?.dataset.art); e.beginn = ''; return zeichnen(); }
+    if (c === 'chVorlage') { const v = PK_CH_VORLAGEN[ev.target.closest('[data-art]').dataset.art]; if (e.challenges.length && !confirm(`Alle Challenges durch die Vorlage „${v.name}“ ersetzen?\n\nZeitraum, Unterrichtstage und Notentabelle bleiben.`)) return; e.challenges = pkChVorlage(ev.target.closest('[data-art]').dataset.art); return zeichnen(); }
     if (c === 'leer') { e = { ...PK_VORLAGE(), challenges: [], notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })) }; return zeichnen(); }
     if (c === 'rhNeu') { const l = e.rhythmus.at(-1); e.rhythmus.push(l ? { ...l, wochentag: Math.min(5, l.wochentag + 1) } : { wochentag: 1, von: 1, bis: 2 }); return zeichnen(); }
     if (c === 'rhWeg') { e.rhythmus.splice(i, 1); return zeichnen(); }
