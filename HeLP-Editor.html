@@ -822,6 +822,14 @@ html.beta .beta-banner{display:flex}
 .tm-zahl b{display:block;font-size:17px;line-height:1.1}
 .tm-zahl small{font-size:11px;color:var(--ui-muted)}
 .tm-kurs-akt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end;margin-top:-4px}
+.tm-module{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;flex-basis:100%}
+.tm-modul{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.78);border-radius:12px;padding:8px 10px}
+.tm-modul.laeuft{background:#fff;box-shadow:inset 0 0 0 1.5px #22A06B33}
+.tm-modul-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.tm-modul-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.tm-modul-icon.pn{background:#F3E8FF;color:#7C3AED}.tm-modul-icon.pk{background:#FFF1E6;color:#C2410C}
+.tm-modul-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.tm-modul-txt b{font-size:13.5px}.tm-modul-txt small{font-size:12px;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis}
 .tm-kurs-akt .btn{background:rgba(255,255,255,.7)}
 .tm-las{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .tm-la{display:grid;grid-template-columns:44px 1fr 250px 118px;gap:14px;align-items:center;background:#fff;border:1px solid var(--ui-line);border-radius:14px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
@@ -6349,7 +6357,6 @@ function zuordnungSetzen(planId, z) {
   if (i >= 0) l[i] = z; else l.push(z);
   localStorage.setItem(T_LS, JSON.stringify(d));
   teamsKnopf();
-  if (i < 0 && z.kurs) setTimeout(() => pnAutoStart(planId, true), 0);
 }
 function zuordnungEntfernen(planId, klasseId) {
   const d = teamsDaten(); d[planId] = (d[planId] || []).filter(x => x.klasse.id !== klasseId);
@@ -6540,6 +6547,7 @@ function teamsPlanDialog(klasseId) {
       <div class="tm-kurs-txt"><small>Kurs</small><select id="tmKurs" title="Kurs wechseln">${zs.map(x => `<option value="${esc(x.klasse.id)}"${x === z ? ' selected' : ''}>${esc(x.klasse.name)}</option>`).join('')}</select>
         <span class="tm-kanal">Kanal <b># ${esc(z.kanal?.name || '–')}</b></span></div>
       ${las.length ? `<div class="tm-zahlen">${z.kurs ? `<div class="tm-zahl"><b>${nAuf}/${las.length}</b><small>Aufgaben</small></div>` : ''}<div class="tm-zahl"><b>${nOrd}/${las.length}</b><small>Ordner</small></div></div>` : ''}
+      ${z.kurs ? `<div class="tm-module" id="tmModule">${kursModuleHTML(P.plan, z)}</div>` : ''}
       <div class="tm-kurs-akt"><button class="btn klein" data-tm="neu">+ Kurs zuordnen …</button><button class="btn klein ghost" data-tm="weg" title="Zuordnung zu diesem Kurs entfernen – in Teams bleibt alles, wie es ist">Zuordnung entfernen</button></div>
     </div>
     ${z.kurs ? '' : '<div class="m365-hinweis">Dieses Team ist kein Kursteam. Teams-Aufgaben gibt es nur in Kursteams – hier lassen sich die Materialien im Kanal ablegen.</div>'}
@@ -6556,6 +6564,45 @@ function teamsPlanDialog(klasseId) {
   $('[data-tm=weg]', bg).onclick = () => { if (!confirm(`Zuordnung zu „${z.klasse.name}“ entfernen?\n\nIn Teams bleibt alles, wie es ist – HeLP Desk vergisst nur, was es dorthin geschickt hat.`)) return; zuordnungEntfernen(planId, z.klasse.id); bg.remove(); teamsPlanDialog(); };
   $$('[data-auf]', bg).forEach(b => b.onclick = () => { bg.remove(); teamsAufgabeDialog(z.klasse.id, b.dataset.auf); });
   aufgabenAbgleichen(planId, z).then(neu => { if (neu && bg.isConnected) { bg.remove(); teamsPlanDialog(z.klasse.id); } }).catch(() => { });
+  if (z.kurs) kursModuleVerbinden(bg, planId, z);
+}
+/* Prozessnote und Punktekonto je Kurs: Ein Plan kann parallel in mehreren Kursen laufen. Eingeschaltet und eingestellt
+   wird im Plan, gestartet je Kurs hier – so entscheidet die Lehrkraft für jede Klasse einzeln. */
+const KURS_MODULE = {
+  pn: { name: 'Prozessnote', icon: '<svg viewBox="0 0 24 24"><use href="#i-prozess"/></svg>', an: d => d.prozessnote?.aktiv, pruefen: d => pnPruefen(d), liste: () => PN.noten, zustand: () => PN, quelle: () => pnSp, einstellen: () => pnEinstellungen(), starten: (p, k) => pnStarten(p, k), oeffnen: id => { PN.sel = id; PN.person = null; PN.tab = 'klasse'; pnOeffnen(); } },
+  pk: { name: 'Punktekonto', icon: '<svg viewBox="0 0 24 24"><use href="#i-punkte"/></svg>', an: d => d.punktekonto?.aktiv, pruefen: d => pkPruefen(d), liste: () => PK.konten, zustand: () => PK, quelle: () => pkSp, einstellen: () => pkEinstellungen(), starten: (p, k) => pkStarten(p, k), oeffnen: id => { PK.sel = id; pkOeffnen(); } },
+};
+const KM_FEHLER = {};
+function kursModuleHTML(doc, z) {
+  return Object.entries(KURS_MODULE).map(([art, m]) => {
+    const st = m.zustand(), kt = st.quelle === 'sp' && st.stand ? m.liste().find(k => k.planId === doc.id && k.kursId === z.klasse.id) : null;
+    let text, knopf;
+    if (kt) { text = kt.status === 'abgeschlossen' ? 'abgeschlossen' : '✔ läuft in diesem Kurs'; knopf = `<button class="btn klein" data-km="${art}" data-km-was="oeffnen" data-km-id="${esc(kt.id)}">Öffnen</button>`; }
+    else if (!m.an(doc)) { text = 'im Plan nicht eingeschaltet'; knopf = `<button class="btn klein ghost" data-km="${art}" data-km-was="einstellen">Einrichten …</button>`; }
+    else if (KM_FEHLER[art]) { text = KM_FEHLER[art]; knopf = `<button class="btn klein ghost" data-km="${art}" data-km-was="laden">Erneut laden</button>`; }
+    else if (st.quelle !== 'sp' || !st.stand) { text = 'wird geprüft …'; knopf = ''; }
+    else { const f = m.pruefen(doc); text = f.length ? 'noch nicht startklar: ' + f[0] : 'für diesen Kurs noch nicht gestartet'; knopf = `<button class="btn klein${f.length ? ' ghost' : ' prim'}" data-km="${art}" data-km-was="${f.length ? 'einstellen' : 'starten'}">${f.length ? 'Einrichten …' : '▶ Starten'}</button>`; }
+    return `<div class="tm-modul${kt && kt.status !== 'abgeschlossen' ? ' laeuft' : ''}"><span class="tm-modul-icon ${art}">${m.icon}</span><span class="tm-modul-txt"><b>${m.name}</b><small>${esc(text)}</small></span>${knopf}</div>`;
+  }).join('');
+}
+async function kursModuleLaden(art, neu = false) {
+  const m = KURS_MODULE[art], st = m.zustand();
+  if (!neu && st.quelle === 'sp' && st.stand && Date.now() - st.stand < 5 * 6e4) return;
+  try { const d = await m.quelle().laden(); st.quelle = 'sp'; Object.assign(st, d); st.status = 'ok'; st.stand = Date.now(); delete KM_FEHLER[art]; }
+  catch (e) { KM_FEHLER[art] = e?.fehlen ? 'SharePoint-Listen fehlen noch' : 'nicht erreichbar: ' + (e?.message || e); }
+}
+function kursModuleVerbinden(bg, planId, z) {
+  const box = $('#tmModule', bg); if (!box) return;
+  const zeichnen = () => { if (box.isConnected && P.plan?.id === planId) box.innerHTML = kursModuleHTML(P.plan, z); };
+  Promise.all(Object.keys(KURS_MODULE).filter(a => KURS_MODULE[a].an(P.plan)).map(a => kursModuleLaden(a))).then(zeichnen);
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-km]'); if (!b) return;
+    const art = b.dataset.km, m = KURS_MODULE[art], was = b.dataset.kmWas;
+    if (was === 'oeffnen') { bg.remove(); return m.oeffnen(b.dataset.kmId); }
+    if (was === 'einstellen') { bg.remove(); return m.einstellen(); }
+    if (was === 'laden') { delete KM_FEHLER[art]; box.innerHTML = kursModuleHTML(P.plan, z); await kursModuleLaden(art, true); return zeichnen(); }
+    if (was === 'starten') { b.disabled = true; await kursModuleLaden(art, true); await m.starten(planId, z.klasse.id); zeichnen(); }
+  });
 }
 async function teamsZuordnenDialog() {
   const planId = P.plan.id, vorhanden = new Set(zuordnungen(planId).map(x => x.klasse.id));
@@ -8393,7 +8440,6 @@ async function pnNeuLaden() {
   }
   pnZeichnen();
   const kt = pnKonto(); if (kt) pnAbgabenHolen(kt);
-  if (PN.status === 'ok' && PN.quelle === 'sp' && !pnAutoLaeuft && pnBereit().some(b => !pnPruefen(b.doc).length)) pnAutoStart(null, true);
 }
 async function pnAbgabenHolen(kt, still = true) {
   if (PN.abgabenLaden[kt.id] === 'laden') return;
@@ -8685,31 +8731,6 @@ async function pnAnlegen(doc, z) {
     return kt;
   }
 }
-/* Automatisch starten: Ist die Prozessnote im Plan eingeschaltet und startklar, wird sie für jedes zugeordnete
-   Kursteam angelegt – beim Zuordnen, beim Einschalten, nach der Anmeldung und beim Öffnen der Übersicht.
-   Vor dem Anlegen wird SharePoint frisch gelesen, damit nichts doppelt entsteht. */
-let pnAutoLaeuft = null;
-async function pnAutoStart(planId = null, laut = false) {
-  if (!M.konto || PN.quelle === 'demo') return;
-  if (pnAutoLaeuft) await pnAutoLaeuft.catch(() => {});
-  const plaene = pnPlaene().filter(x => (!planId || x.doc.id === planId) && zuordnungen(x.doc.id).some(z => z.kurs));
-  if (laut) plaene.forEach(x => { const f = pnPruefen(x.doc); if (f.length) toast(`Prozessnote „${x.doc.plan.planname || 'Plan'}“ startet noch nicht: ${f[0]}`); });
-  if (!plaene.some(x => !pnPruefen(x.doc).length)) return;
-  pnAutoLaeuft = (async () => {
-    PN.quelle = 'sp';
-    Object.assign(PN, await pnSp.laden()); PN.status = 'ok'; PN.stand = Date.now();
-    const offen = pnBereit().filter(b => (!planId || b.doc.id === planId) && !pnPruefen(b.doc).length);
-    const ok = [], fehler = [];
-    for (const { doc, z } of offen) {
-      try { await pnAnlegen(doc, z); ok.push(z.klasse.name); } catch (e) { fehler.push(`${z.klasse.name}: ${e?.message || e}`); }
-    }
-    if (ok.length) toast(`Prozessnote gestartet für ${ok.join(', ')} – die Lernenden sehen sie jetzt in der HeLP-App.`);
-    if (fehler.length) toast('Prozessnote nicht gestartet – ' + fehler.join('; '));
-    if (!pnV().classList.contains('hidden')) pnZeichnen();
-  })();
-  try { await pnAutoLaeuft; } catch (e) { if (laut) toast('Prozessnote: ' + (e?.message || e)); console.warn('Prozessnote automatisch starten', e); }
-  finally { pnAutoLaeuft = null; }
-}
 /* Abgabe ansehen: die Dateien und Links der Teams-Abgabe, Office- und PDF-Dateien in der Vorschau von Microsoft 365.
    Abgegeben → submittedResources, noch nicht abgegeben → die Arbeitsdateien (resources). */
 async function pnAbgabeZeigen(kt, t, laId) {
@@ -8854,8 +8875,7 @@ function pnEinstellungen() {
     planMutate(() => { P.plan.prozessnote = e ? pnNorm(e) : null; }); pnPlanKnopf();
     if (e?.aktiv) {
       const f = pnPruefen(P.plan), kurse = zuordnungen(P.plan.id).filter(z => z.kurs);
-      toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : kurse.length ? `Gespeichert. Die Prozessnote startet für ${kurse.map(z => z.klasse.name).join(', ')}.` : 'Gespeichert. Sobald du den Plan einem Kursteam zuordnest, startet die Prozessnote dort automatisch.');
-      if (!f.length && kurse.length) pnAutoStart(P.plan.id, true);
+      toast(f.length ? 'Gespeichert – zum Starten fehlt noch: ' + f[0] : kurse.length ? 'Gespeichert. Starten je Kurs unter „Teams“ → Lernaufgaben in Teams.' : 'Gespeichert. Ordne den Plan unter „Teams“ einem Kurs zu und starte die Prozessnote dort.');
     }
   }]]);
   $('.modal', bg).classList.add('breit', 'pk-modal');
@@ -8866,7 +8886,7 @@ function pnEinstellungen() {
       box.innerHTML = `<div class="pk-intro"><span class="pk-medaille pn-medaille gross">${PN_SYMBOL}</span><div><h3>Prozessnote für diesen Plan</h3>
         <p>Die Lernenden machen ihren Arbeitsprozess in der HeLP-App sichtbar: Zu Beginn eine <b>Zielvereinbarung</b> (3 Kompetenzen aus dem Plan, 1–2 aus dem Raster, Methoden, Sozialformen), nach jeder Lernaufgabe eine kurze <b>Reflexion</b> (Antwort, Methode, Sozialform) und am Ende eine <b>Abschlussreflexion</b> mit Selbsteinschätzung.</p>
         <p>HeLP Desk rechnet daraus den Arbeitsprozess (Reflexionen, Abgaben, Pünktlichkeit, Vertiefungen, Vielfalt) und hilft dir, die Reflexionsqualität zu bewerten – von Hand oder mit einer KI deiner Wahl.</p>
-        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird automatisch für jedes Kursteam, dem der Plan zugeordnet ist.</p>
+        <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird je Kurs unter „Teams“ (Lernaufgaben in Teams) – so kann derselbe Plan in einer Klasse mit, in einer anderen ohne Prozessnote laufen.</p>
         <div class="pk-intro-knoepfe"><button class="btn prim" data-c="an">Prozessnote einschalten<small>Gewichte und Regeln später anpassbar</small></button></div></div></div>`;
       return;
     }
@@ -8920,7 +8940,6 @@ async function m365Start() {
   m365Knopf();
   if (M.cfg && M365_MOEGLICH) { try { await m365Pca(); } catch (e) { console.warn('Microsoft 365', e); } m365Knopf(); sicherungStatus(); }
   if (M.konto) setTimeout(odAutomatisch, 20e3);
-  if (M.konto) setTimeout(() => pnAutoStart(), 4000);
 }
 $('#btnM365').onclick = m365Dialog;
 
