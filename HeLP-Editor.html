@@ -43,9 +43,24 @@ button{cursor:pointer}
 .hidden{display:none!important}
 
 /* ---------------------------------------------------------------- App-Gerüst */
-#app{display:grid;grid-template-rows:54px 1fr;grid-template-columns:268px 1fr 292px;height:100vh}
-@media (max-width:1180px){#app{grid-template-columns:224px 1fr 236px}.status,.logo small{display:none}}
-#top{grid-column:1/4;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid var(--ui-line);min-width:0}
+#app{display:grid;grid-template-rows:54px 1fr;grid-template-columns:268px minmax(0,1fr) 292px;height:100vh}
+@media (max-width:1180px){#app{grid-template-columns:224px minmax(0,1fr) 236px}.status,.logo small{display:none}}
+#top{grid-column:1/4;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid var(--ui-line);min-width:0;overflow:hidden}
+#top>*{flex-shrink:0}
+/* Obere Leiste passt sich der Fensterbreite an: erst kürzen Modus und Status, dann werden Knöpfe zu Symbolen */
+#top>.modus{flex-shrink:1;min-width:30px;overflow:hidden}
+#top>.modus span{overflow:hidden;text-overflow:ellipsis}
+#top>.status{flex-shrink:2;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#top>select.doc-wahl{flex:0 1 230px;min-width:110px}
+#top .st-kurz{display:none}
+@media (max-width:1760px){#top .st-lang{display:none}#top .st-kurz{display:inline}}
+@media (max-width:1640px){#btnStart .lbl,#btnZumPlan .lbl{display:none}}
+@media (max-width:1480px){#top>.modus span{display:none}#top>.modus{min-width:0;padding:5px 8px}#top>.modus i{width:10px;height:10px}}
+@media (max-width:1360px){#btnLA .lbl,#zFit,#top .beta-schild{display:none}#top{gap:5px}#top .sep{margin:0 2px}}
+@media (max-width:1100px){#top .logo .desk-schrift{display:none}#btnFeedback{display:none}}
+/* Beim Bearbeiten von Text kommen die Format-Knöpfe dazu – dafür weichen Status und Zoom, bei schmalem Fenster auch Öffnen/Speichern (⌘S geht weiter) */
+@media (max-width:1760px){#top:has(#fmt:not(.hidden)) :is(.status,.zoom,.zoom+.sep){display:none}}
+@media (max-width:1480px){#top:has(#fmt:not(.hidden)) :is(#btnOeffnen,#btnSpeichern,#btnFeedback){display:none}#top .fmt .btn{padding:5px 6px;min-width:26px}}
 #left,#right{background:var(--ui-panel);overflow:auto;min-height:0}
 #left{border-right:1px solid var(--ui-line)}
 #right{border-left:1px solid var(--ui-line)}
@@ -1658,9 +1673,9 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 <div id="app">
   <header id="top">
     <div class="logo" id="zurStart" title="Zum Schreibtisch"><img data-logo alt="HeLP"><i class="desk-schrift" role="img" aria-label="Desk"></i><span class="beta-schild">Beta</span></div>
-    <button class="btn ghost" id="btnStart" title="Zum Schreibtisch mit allen Stapeln, Plänen und Blättern">🗂 Schreibtisch</button>
+    <button class="btn ghost" id="btnStart" title="Zum Schreibtisch mit allen Stapeln, Plänen und Blättern">🗂<span class="lbl">Schreibtisch</span></button>
     <select class="doc-wahl" id="docWahl" title="Zu einem anderen Blatt wechseln"></select>
-    <button class="btn ghost hidden" id="btnZumPlan" title="Zum HeLP-Plan dieses Arbeitsblatts">📋 Plan</button><button class="btn ghost" id="btnLA" title="Dieses Blatt einer Lernaufgabe eines Plans zuordnen">🔗 Lernaufgabe</button>
+    <button class="btn ghost hidden" id="btnZumPlan" title="Zum HeLP-Plan dieses Arbeitsblatts">📋<span class="lbl">Plan</span></button><button class="btn ghost" id="btnLA" title="Dieses Blatt einer Lernaufgabe eines Plans zuordnen">🔗<span class="lbl">Lernaufgabe</span></button>
     <div class="sep"></div>
     <button class="btn icon ghost" id="btnUndo" title="Rückgängig (⌘/Strg + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="btn icon ghost" id="btnRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
@@ -3156,6 +3171,7 @@ function updMode() {
   else if (S.sel === '__kopf') s.textContent = 'Kopf & Fußzeile · Doppelklick auf Text ändert ihn';
   else if (S.sel) { const f = findEl(S.sel); s.textContent = 'Auswahl: ' + (f ? T[f.el.typ].name : '') + (f && T[f.el.typ].edit ? (f.el.typ === 'formel' ? ' · Doppelklick = Formeleditor' : ' · Doppelklick = Text') : ''); }
   else s.textContent = 'Auswählen & Verschieben';
+  m.title = s.textContent;
 }
 function setCur(pid) {
   if (S.cur === pid) return;
@@ -4005,7 +4021,7 @@ async function ladeLib() {
 $('#docWahl').addEventListener('change', async e => { const r = await DB.get(e.target.value); if (r) oeffneRecord(r); });
 function updStatus() {
   if (!S.doc) return;
-  $('#status').innerHTML = S.dateiStand ? (S.fileHandle ? 'In Datei gespeichert' : 'Automatisch gesichert') : (DB.db ? 'Automatisch gesichert · <b>Datei nicht aktuell</b>' : '<b>Ungespeichert</b>');
+  $('#status').innerHTML = S.dateiStand ? (S.fileHandle ? '<span class="st-lang">In Datei gespeichert</span><span class="st-kurz">✓ Gespeichert</span>' : '<span class="st-lang">Automatisch gesichert</span><span class="st-kurz">✓ Gesichert</span>') : (DB.db ? '<span class="st-lang">Automatisch gesichert · </span><b>Datei nicht aktuell</b>' : '<b>Ungespeichert</b>');
   document.title = (S.dateiStand ? '' : '● ') + (S.doc.meta.titel || 'Blatt') + ' · HeLP Desk';
 }
 function updUndo() { $('#btnUndo').disabled = !S.undo.length; $('#btnRedo').disabled = !S.redo.length; }
@@ -5362,7 +5378,7 @@ function zumPlanKnopf() {
   const m = S.doc?.meta, da = m && ((m.planId && S.plaene.some(r => r.id === m.planId)) || S.plaene.some(r => r.meta.plan && r.meta.plan === m.plan));
   $('#btnZumPlan').classList.toggle('hidden', !da);
   const v = S.doc && blattLA(S.doc.id), k = $('#btnLA');
-  k.textContent = v ? `🔗 LA ${laKurz(v.la)}` : '🔗 Lernaufgabe';
+  k.innerHTML = '🔗<span class="lbl">' + (v ? `LA ${laKurz(v.la)}` : 'Lernaufgabe') + '</span>';
   k.title = v ? `Hängt an Lernaufgabe ${laKurz(v.la)} „${v.la.titel || ''}“ im Plan „${v.plan.plan.planname || ''}“ – ändern …` : 'Dieses Blatt einer Lernaufgabe eines Plans zuordnen';
 }
 
