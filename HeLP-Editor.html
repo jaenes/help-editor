@@ -8521,9 +8521,9 @@ function pnTabKlasse(kt, aus) {
       const f = pnFarbe(a.note);
       return `<button class="pn-zeile" data-person="${esc(t.mail)}">${pnFoto(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${a.e.ziel ? '✓ Ziel' : '<span class="pk-o">Ziel fehlt</span>'} · ${a.reflektiert}/${a.pflicht.length} LA${a.vertiefungen ? ` · +${a.vertiefungen} V` : ''} · ${a.e.abschluss ? '✓ Abschluss' : 'Abschluss offen'}</small></span>
         <span class="pn-punkte">${las.map(l => { const r = a.e.la[l.id], ab = a.abg[l.id].st; return `<i class="pn-punkt${l.stufe ? ' v' : ''}${r ? ' ja' : ''}" title="LA ${esc(l.nummer)}: ${r ? 'reflektiert' : 'nicht reflektiert'}${ab ? ' · Abgabe ' + PN_ABG[ab][0] : ''}${a.ents.has(l.id) ? ' · entschuldigt' : ''}">${!l.stufe && (ab === 'spaet' || ab === 'fehlt') && !a.ents.has(l.id) ? `<b class="pn-strich ${PN_ABG[ab][1]}"></b>` : ''}</i>`; }).join('')}</span>
-        <span class="pn-zahlen"><span title="Arbeitsprozess">AP <b>${pnProz(a.ap)}</b></span><span title="Reflexionsqualität (K1–K4)">RQ <b>${pnProz(a.rq)}</b></span></span>
+        <span class="pn-zahlen"><span title="Arbeitsprozess">AP <b>${pnProz(a.ap)}</b></span><span title="Reflexionsqualität">RQ <b>${pnProz(a.rq)}</b></span></span>
         <span class="pn-hw">${a.hinweise.filter(h => h.art !== 'unbekannt').length ? `<span class="pn-hw-zahl" title="${esc(a.hinweise.map(h => h.text).join('\n'))}">⚠ ${a.hinweise.filter(h => h.art !== 'unbekannt').length}</span>` : ''}</span>
-        <span class="lp-pille pn-note" style="--c:${f || '#EFEDF3'};--t:${!f ? '#8E8A99' : lpHell(f) ? '#3D3200' : '#fff'}" title="${a.b.note != null && a.b.note !== '' ? 'von Hand gesetzt' : a.rq == null ? 'K1–K4 noch nicht vollständig' : 'berechnet'}">${a.note == null ? 'offen' : pnNoteText(a.note, skala)}${a.b.note != null && a.b.note !== '' ? ' ✎' : ''}</span></button>`;
+        <span class="lp-pille pn-note" style="--c:${f || '#EFEDF3'};--t:${!f ? '#8E8A99' : lpHell(f) ? '#3D3200' : '#fff'}" title="${a.b.note != null && a.b.note !== '' ? 'von Hand gesetzt' : a.rq == null ? 'Reflexionsqualität noch nicht vollständig bewertet' : 'berechnet'}">${a.note == null ? 'offen' : pnNoteText(a.note, skala)}${a.b.note != null && a.b.note !== '' ? ' ✎' : ''}</span></button>`;
     }).join('') : '<p class="lp-hinweis">Noch niemand im Kurs. Unter „Einstellungen“ die Kursliste abgleichen.</p>'}</section>`;
 }
 function pnTabKonto(kt) {
@@ -8533,7 +8533,7 @@ function pnTabKonto(kt) {
       <dt>Basis</dt><dd>${g.gewichte.reflexion} % Reflexionsquote · ${g.gewichte.abgabe} % Abgabequote · ${g.gewichte.puenktlich} % Pünktlichkeit</dd>
       <dt>Vertiefungen</dt><dd>je ${pnKomma(g.bonusJe)} % Bonus über ${g.vertiefungSoll} hinaus, höchstens ${pnKomma(g.bonusMax)} %</dd>
       <dt>Vielfalt</dt><dd>${g.malus} % Abzug bei weniger als ${g.minMethoden} Methoden bzw. ${g.minSozialformen} Sozialformen</dd>
-      <dt>Reflexion</dt><dd>K1–K4 je 0–2 Punkte: ${PN_KRITERIEN.map(k => k[0]).join(', ')}</dd>
+      <dt>Reflexion</dt><dd>je 0–2 Punkte: ${PN_KRITERIEN.map(k => k[0]).join(', ')}</dd>
       <dt>Note</dt><dd>Mittel aus Arbeitsprozess und Reflexionsqualität → MSS-Schlüssel${kt.k.skala === 'note' ? ' → Note 1–6' : ''}</dd></dl></section>
     <section class="lp-karte-w"><h3>Verwalten</h3><div class="pk-aktionen">
       ${plan ? `<button class="btn" data-pn="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pn="ausPlan" title="Lernaufgaben, Kompetenzcodes und Rechnung aus dem Plan übernehmen – Reflexionen und Bewertungen bleiben">⟳ Aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
@@ -8609,10 +8609,10 @@ function pnPersonHTML(kt, t) {
         ${a.unbekannt && !zu ? `<button class="btn klein" data-pn="allePuenktlich" title="Alle Lernaufgaben ohne Angabe als pünktlich abgegeben setzen">Ohne Angabe → pünktlich</button>` : ''}
       </section>
       <section class="lp-karte-w"><h3>Reflexionsqualität<small>${pnProz(a.rq)}</small></h3>
-        ${PN_KRITERIEN.map(([n, info], i) => `<div class="pn-krit"><div><b>K${i + 1} ${esc(n)}</b><small>${esc(info)}</small>${ki?.k?.[i] ? `<small class="pn-ki-b">✦ KI: ${ki.k[i].punkte} – ${esc(ki.k[i].begruendung || '')}</small>` : ''}</div>${kBtn(i)}</div>`).join('')}
+        ${PN_KRITERIEN.map(([n, info], i) => `<div class="pn-krit"><div><b>${esc(n)}</b><small>${esc(info)}</small>${ki?.k?.[i] ? `<small class="pn-ki-b">✦ KI: ${ki.k[i].punkte} – ${esc(ki.k[i].begruendung || '')}</small>` : ''}</div>${kBtn(i)}</div>`).join('')}
       </section>
       <section class="lp-karte-w"><h3>Prozessnote</h3>
-        ${zeile('Arbeitsprozess', pnProz(a.ap))}${zeile('Reflexionsqualität', pnProz(a.rq))}${zeile('Prozessnote', a.pct == null ? 'K1–K4 fehlen' : `${pnProz(a.pct)} → ${pnNoteText(a.np, skala)}`)}
+        ${zeile('Arbeitsprozess', pnProz(a.ap))}${zeile('Reflexionsqualität', pnProz(a.rq))}${zeile('Prozessnote', a.pct == null ? 'Reflexionsqualität fehlt' : `${pnProz(a.pct)} → ${pnNoteText(a.np, skala)}`)}
         ${a.selbst != null ? zeile('Selbsteinschätzung', pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala)) : ''}
         <label class="f pn-hand"><span>Note festlegen</span><select data-note${zu ? ' disabled' : ''}>${noteOpt.map(([v, txt]) => `<option value="${v}"${String(a.b.note ?? '') === String(v) ? ' selected' : ''}>${v === '' ? `berechnet (${a.np == null ? 'offen' : pnNoteText(a.np, skala)})` : txt}</option>`).join('')}</select></label>
         <label class="f"><span>Notiz (nur für dich)</span><textarea data-notiz rows="3" placeholder="z. B. Stichprobe LA 2 geprüft"${zu ? ' disabled' : ''}>${esc(a.b.notiz || '')}</textarea></label>
@@ -8683,7 +8683,7 @@ function pnKiDaten(kt, t) {
   };
 }
 function pnKiEinfuegen(kt, t) {
-  const bg = modal('KI-Antwort einfügen · ' + esc(t.name), `<p class="fe-tipp">Füge die komplette Antwort der KI ein (das JSON im Codeblock). Die Punkte für K1–K4 werden übernommen – du kannst sie danach ändern.</p><textarea class="pn-ki-feld" rows="12" placeholder='{ "format": "help-prozessnote-ki-antwort/1", … }'></textarea>`, [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
+  const bg = modal('KI-Antwort einfügen · ' + esc(t.name), `<p class="fe-tipp">Füge die komplette Antwort der KI ein (das JSON im Codeblock). Die Punkte für Plausibilität, Begründung, Reflexionstiefe und Zielbezug werden übernommen – du kannst sie danach ändern.</p><textarea class="pn-ki-feld" rows="12" placeholder='{ "format": "help-prozessnote-ki-antwort/1", … }'></textarea>`, [['Abbrechen', ''], ['Übernehmen', 'prim', () => {
     let j; try { j = jsonAusText($('.pn-ki-feld', bg).value); } catch { j = null; }
     if (!j || !Array.isArray(j.kriterien)) { toast('Das sieht nicht nach der KI-Antwort aus – bitte das JSON aus dem Codeblock einfügen.'); return false; }
     if (j.lernende && j.lernende !== pnKuerzel(kt, t) && !confirm(`Die Antwort gehört zu „${j.lernende}“, hier ist „${pnKuerzel(kt, t)}“. Trotzdem übernehmen?`)) return false;
@@ -8780,7 +8780,7 @@ async function pnKurslisteAbgleichen(kt) {
 }
 function pnCsv(kt) {
   const z = v => `"${String(v ?? '').replace(/"/g, '""')}"`, skala = kt.k.skala, r = v => v == null ? '' : Math.round(v);
-  const zeilen = [['Name', 'E-Mail', 'Zielvereinbarung', 'Reflexionen', 'Abgaben', 'pünktlich', 'Vertiefungen', 'Methoden', 'Sozialformen', 'Arbeitsprozess %', 'K1', 'K2', 'K3', 'K4', 'Reflexionsqualität %', 'Prozessnote %', 'Notenpunkte', ...(skala === 'note' ? ['Note'] : []), 'von Hand', 'Selbsteinschätzung', 'Hinweise', 'Notiz']]
+  const zeilen = [['Name', 'E-Mail', 'Zielvereinbarung', 'Reflexionen', 'Abgaben', 'pünktlich', 'Vertiefungen', 'Methoden', 'Sozialformen', 'Arbeitsprozess %', ...PN_KRITERIEN.map(k => k[0]), 'Reflexionsqualität %', 'Prozessnote %', 'Notenpunkte', ...(skala === 'note' ? ['Note'] : []), 'von Hand', 'Selbsteinschätzung', 'Hinweise', 'Notiz']]
     .concat(pnTeil(kt).map(t => { const a = pnAuswertung(kt, t); return [t.name, t.mail, a.e.ziel ? 'ja' : 'nein', `${a.reflektiert}/${a.pflicht.length}`, `${a.abgegeben}/${a.pflicht.length}`, a.puenktlich, a.vertiefungen, a.methoden.length, a.sozial.join(' '), r(a.ap), ...a.k.map(x => x ?? ''), r(a.rq), r(a.pct), a.note ?? '', ...(skala === 'note' ? [a.note == null ? '' : PN_FEIN[a.note]] : []), a.b.note != null && a.b.note !== '' ? 'ja' : '', a.e.abschluss ? pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala) : '', a.hinweise.map(h => h.text).join(' | '), a.b.notiz || '']; }));
   dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Prozessnote ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
 }
@@ -8909,7 +8909,7 @@ function pnEinstellungen() {
       </div>
       <section class="pk-abschnitt"><h4>Note</h4>
         <div class="f"><span>Bewertung</span><span class="lp-seg pk-seg">${Object.entries(PN_SKALEN).map(([k, s]) => `<button data-skala="${k}" class="${e.skala === k ? 'an' : ''}">${s.name}</button>`).join('')}</span></div>
-        <p class="fe-tipp">Prozessnote = Mittel aus Arbeitsprozess und Reflexionsqualität (K1–K4 je 0–2 Punkte). Umrechnung über den MSS-Schlüssel: ${PN_SCHWELLEN.map((s, i) => `${i} NP ab ${s} %`).reverse().slice(0, 4).join(', ')} … In dieser Skala wählen die Lernenden auch ihre Selbsteinschätzung.</p>
+        <p class="fe-tipp">Prozessnote = Mittel aus Arbeitsprozess und Reflexionsqualität (Plausibilität, Begründung, Reflexionstiefe, Zielbezug je 0–2 Punkte). Umrechnung über den MSS-Schlüssel: ${PN_SCHWELLEN.map((s, i) => `${i} NP ab ${s} %`).reverse().slice(0, 4).join(', ')} … In dieser Skala wählen die Lernenden auch ihre Selbsteinschätzung.</p>
       </section>`;
   };
   zeichnen();
