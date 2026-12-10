@@ -1342,6 +1342,19 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
   body.druck-plan #plBlatt tbody tr td{background:none!important}
   body.druck-plan .pl-tab td a{color:inherit;text-decoration:none}
 }
+/* Prozessnote: Abgabe ansehen */
+.pn-viewer-modal .inhalt{padding:0}
+.pn-viewer{display:grid;grid-template-columns:240px 1fr;min-height:min(72vh,760px)}
+.pn-v-dateien{border-right:1px solid var(--ui-line,#e6e4ec);padding:14px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.pn-v-stand{font-size:12px;color:var(--ui-muted);margin:0 0 6px}
+.pn-v-datei{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:10px;background:#F7F6FA}
+.pn-v-datei b{font-size:13px;font-weight:600;word-break:break-word}
+.pn-v-datei small{font-size:11px;color:var(--ui-muted)}
+.pn-v-datei.an{background:#F3E8FF;outline:2px solid #7C3AED}
+.pn-v-bild{display:flex;flex-direction:column;padding:12px;min-width:0}
+.pn-v-bild iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}
+.pn-v-oeffnen{margin:0 0 8px;text-align:right;font-size:13px}
+@media (max-width:760px){.pn-viewer{grid-template-columns:1fr}.pn-v-dateien{border-right:0;border-bottom:1px solid var(--ui-line,#e6e4ec)}}
 /* ---------------------------------------------------------------- Prozessnote (Stil wie Punktekonto) */
 #pnAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
@@ -7539,10 +7552,17 @@ const pkSp = {
   },
   async neu(l, fields) { return pkAusItem(l, await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items`, { scopes: PK_SCOPES(l), json: { fields } })); },
   async setzen(l, id, fields) { await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items/${id}/fields`, { scopes: PK_SCOPES(l), method: 'PATCH', json: fields }); },
+  // Nur Lernende: Lehrkräfte (in Teams die Besitzer des Kursteams) stehen auch unter members und werden herausgefiltert
   async mitglieder(kursId) {
-    const v = await graphAlle(`/education/classes/${kursId}/members?$select=id,displayName,mail,userPrincipalName`, { scopes: T_SCOPES.kurse });
-    return v.map(u => ({ name: u.displayName || '', mail: pkMail(u.mail || u.userPrincipalName) })).filter(u => u.mail);
+    const [v, l] = await Promise.all([
+      graphAlle(`/education/classes/${kursId}/members?$select=id,displayName,mail,userPrincipalName`, { scopes: T_SCOPES.kurse }),
+      graphAlle(`/education/classes/${kursId}/teachers?$select=id`, { scopes: T_SCOPES.kurse }).catch(() => []),
+    ]);
+    const lehrkraft = new Set(l.map(u => u.id));
+    if (M.konto?.localAccountId) lehrkraft.add(M.konto.localAccountId);
+    return v.filter(u => !lehrkraft.has(u.id)).map(u => ({ name: u.displayName || '', mail: pkMail(u.mail || u.userPrincipalName) })).filter(u => u.mail);
   },
+  async weg(l, it) { await graph(`/sites/${PK.site.id}/lists/${PK.liste[l]}/items/${it.id}`, { scopes: PK_SCOPES(l), method: 'DELETE' }); },
 };
 // Demo: alles im Browser, mit ausgedachten Lernenden (Name „Demo …“)
 const PK_DEMO_NAMEN = ['Ada Demo', 'Ben Beispiel', 'Cem Muster', 'Dana Probe', 'Emil Test', 'Fiona Fiktiv', 'Gül Exempel', 'Hannes Platzhalter', 'Ida Ausgedacht'];
@@ -7594,6 +7614,7 @@ const pkDemo = {
     Object.assign(it.fields, fields); it.lastModifiedBy = { user: { id: PK.ichId, displayName: 'Demo-Lehrkraft' } }; pkDemoSpeichern(d);
   },
   async mitglieder() { return PK_DEMO_NAMEN.slice(0, 6).map((name, i) => ({ name: name.replace('Demo', 'Neu'), mail: `neu${i + 1}@schule` })); },
+  async weg() { },
 };
 const pkQ = () => PK.quelle === 'demo' ? pkDemo : pkSp;
 
@@ -7827,11 +7848,13 @@ async function pkStarten(planId, kursId) {
 }
 async function pkKurslisteAbgleichen(kt) {
   try {
-    const da = new Set(pkTeil(kt).map(t => t.mail)), neu = (await pkQ().mitglieder(kt.kursId)).filter(m => !da.has(m.mail));
-    if (!neu.length) return toast('Die Kursliste ist aktuell.');
-    if (!confirm(`${neu.length} neue Lernende aufnehmen?\n\n${neu.map(m => m.name).join('\n')}`)) return;
+    const alle = await pkQ().mitglieder(kt.kursId), im = new Set(alle.map(m => m.mail)), da = new Set(pkTeil(kt).map(t => t.mail));
+    const neu = alle.filter(m => !da.has(m.mail)), raus = pkTeil(kt).filter(t => !im.has(t.mail));
+    if (!neu.length && !raus.length) return toast('Die Kursliste ist aktuell.');
+    if (!confirm([neu.length && `${neu.length} neue Lernende aufnehmen:\n${neu.map(m => m.name).join('\n')}`, raus.length && `${raus.length} herausnehmen (Lehrkraft oder nicht mehr im Kurs):\n${raus.map(t => t.name).join('\n')}`].filter(Boolean).join('\n\n'))) return;
     for (const m of neu) PK.teil.push(await pkQ().neu('teil', { Title: m.name, KontoId: +kt.id, StudentEmail: m.mail, Anwesenheit: '{}' }));
-    pkZeichnen(); toast(`${neu.length} Lernende aufgenommen.`);
+    for (const t of raus) { await pkQ().weg('teil', t); PK.teil = PK.teil.filter(x => x !== t); }
+    pkZeichnen(); toast([neu.length && `${neu.length} aufgenommen`, raus.length && `${raus.length} herausgenommen`].filter(Boolean).join(', ') + '.');
   } catch (e) { toast('Kursliste: ' + (e?.message || e)); }
 }
 function pkCsv(kt) {
@@ -8139,6 +8162,7 @@ const pnSp = {
   async neu(l, fields) { return pnAusItem(l, await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items`, { scopes: PN_SCOPES(l), json: { fields } })); },
   async setzen(l, id, fields) { await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items/${id}/fields`, { scopes: PN_SCOPES(l), method: 'PATCH', json: fields }); },
   mitglieder: kursId => pkSp.mitglieder(kursId),
+  async weg(l, it) { await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items/${it.id}`, { scopes: PN_SCOPES(l), method: 'DELETE' }); },
   // Abgaben aus den Teams-Aufgaben des Kurses: je Lernende:r und Lernaufgabe pünktlich / spät / fehlt / offen
   async abgaben(kt) {
     const las = (kt.k.lernaufgaben || []).map(la => ({ ...la, ...pnTeamsAufgabe(kt, la.id) })).filter(la => la.aufgabeId);
@@ -8153,7 +8177,7 @@ const pnSp = {
       subs.forEach(s => {
         const mail = ids.get(s.recipient?.userId); if (!mail) return;
         const ab = ['submitted', 'returned', 'reassigned'].includes(s.status), t = s.submittedDateTime ? Date.parse(s.submittedDateTime) : null;
-        (out[mail] ||= {})[la.id] = { st: ab ? (faellig && t && t > faellig ? 'spaet' : 'puenktlich') : faellig && Date.now() > faellig ? 'fehlt' : 'offen', t, faellig };
+        (out[mail] ||= {})[la.id] = { st: ab ? (faellig && t && t > faellig ? 'spaet' : 'puenktlich') : faellig && Date.now() > faellig ? 'fehlt' : 'offen', t, faellig, sub: s.id, aufgabe: la.aufgabeId, abgegeben: ab };
       });
     }));
     return out;
@@ -8249,6 +8273,7 @@ const pnDemo = {
     Object.assign(it.fields, fields); pnDemoSpeichern(d);
   },
   mitglieder: () => pkDemo.mitglieder(),
+  async weg() { },
   async abgaben(kt) { return kt.kursId === 'demo-kurs' ? pnDemoDaten()?.abgaben || null : null; },
 };
 const pnQ = () => PN.quelle === 'demo' ? pnDemo : pnSp;
@@ -8507,6 +8532,7 @@ function pnPersonHTML(kt, t) {
     const r = a.e.la[l.id], ab = a.abg[l.id], ent = a.ents.has(l.id);
     const wahl = `<span class="pn-abg"><select data-abgabe="${esc(l.id)}" title="Abgabe in Teams"${zu ? ' disabled' : ''}>${[['', ab.quelle === 'teams' ? `aus Teams: ${PN_ABG[ab.st]?.[0] || '–'}` : 'Abgabe: keine Angabe'], ['puenktlich', 'pünktlich abgegeben'], ['spaet', 'zu spät abgegeben'], ['fehlt', 'nicht abgegeben']].map(([v, txt]) => `<option value="${v}"${(a.b.abgabe?.[l.id] || '') === v ? ' selected' : ''}>${txt}</option>`).join('')}</select>
       ${ab.st ? `<span class="pk-status ${PN_ABG[ab.st][1]}">${PN_ABG[ab.st][0]}${ab.t ? ' · ' + kurzDatum(ab.t) : ''}</span>` : ''}
+      ${ab.sub ? `<button class="btn klein ghost" data-ansehen="${esc(l.id)}" title="Dateien der Teams-Abgabe hier ansehen">📄 Abgabe ansehen</button>` : ''}
       <label class="pk-check" title="Krank oder entschuldigt: Späte Abgabe und spätes Nachholen zählen nicht"><input type="checkbox" data-ents="${esc(l.id)}"${ent ? ' checked' : ''}${zu ? ' disabled' : ''}> entschuldigt</label></span>`;
     return `<section class="lp-karte-w pn-teil pn-la${l.stufe ? ' v' : ''}${r ? '' : ' fehlt'}"><h3><span class="pn-nr">${esc(l.nummer)}</span>${esc(l.titel)}<small>${l.stufe ? 'Vertiefung · ' : ''}${r ? pnWann(r.t) : 'nicht reflektiert'}</small>${rueck(r)}</h3>
       ${l.stufe ? '' : wahl}${r ? pnLaReflHTML(r) : ''}${pnZurueckHTML(a.e, 'la', l.id)}</section>`;
@@ -8684,14 +8710,51 @@ async function pnAutoStart(planId = null, laut = false) {
   try { await pnAutoLaeuft; } catch (e) { if (laut) toast('Prozessnote: ' + (e?.message || e)); console.warn('Prozessnote automatisch starten', e); }
   finally { pnAutoLaeuft = null; }
 }
+/* Abgabe ansehen: die Dateien und Links der Teams-Abgabe, Office- und PDF-Dateien in der Vorschau von Microsoft 365.
+   Abgegeben → submittedResources, noch nicht abgegeben → die Arbeitsdateien (resources). */
+async function pnAbgabeZeigen(kt, t, laId) {
+  const ab = pnAbgabe(kt, t.mail, laId, t.b), la = pnLas(kt).find(l => l.id === laId);
+  if (!ab.sub) return toast('Zu dieser Lernaufgabe gibt es keine Teams-Abgabe.');
+  const bg = modal(`${esc(t.name)} · LA ${esc(la?.nummer || '')}`, `<div class="pn-viewer"><nav class="pn-v-dateien"><p class="fe-tipp">Wird geladen …</p></nav><div class="pn-v-bild"><p class="fe-tipp">Wähle links eine Datei.</p></div></div>`, [['Schließen', '']]);
+  $('.modal', bg).classList.add('breit', 'pn-viewer-modal');
+  const nav = $('.pn-v-dateien', bg), bild = $('.pn-v-bild', bg);
+  const basis = `/education/classes/${kt.kursId}/assignments/${ab.aufgabe}/submissions/${ab.sub}`;
+  let res = [];
+  try {
+    res = await graphAlle(`${basis}/${ab.abgegeben ? 'submittedResources' : 'resources'}`, { scopes: T_SCOPES.aufgaben });
+    if (ab.abgegeben && !res.length) res = await graphAlle(`${basis}/resources`, { scopes: T_SCOPES.aufgaben });
+  } catch (e) { nav.innerHTML = `<p class="lp-fehler">Abgabe nicht lesbar: ${esc(e.message)}</p>`; return; }
+  const eintraege = res.map(r => r.resource || {}).map(r => ({ name: r.displayName || r.fileUrl || r.link || 'Datei', datei: r.fileUrl || null, link: r.link || null, art: (r['@odata.type'] || '').replace('#microsoft.graph.education', '').replace('Resource', '') }));
+  if (!eintraege.length) { nav.innerHTML = `<p class="fe-tipp">${ab.abgegeben ? 'Abgegeben, aber ohne Dateien.' : 'Noch nichts abgegeben und keine Arbeitsdateien.'}</p>`; bild.innerHTML = ''; return; }
+  nav.innerHTML = `<p class="pn-v-stand">${ab.abgegeben ? `Abgegeben${ab.t ? ' am ' + pnWann(ab.t) : ''}` : 'Noch nicht abgegeben – Arbeitsstand'}</p>` + eintraege.map((x, i) => `<button class="pn-v-datei" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.art || 'Datei')}</small></button>`).join('');
+  const zeigen = async i => {
+    $$('.pn-v-datei', nav).forEach(b => b.classList.toggle('an', +b.dataset.i === i));
+    const x = eintraege[i];
+    if (x.link && !x.datei) { bild.innerHTML = `<p>Link der Abgabe:</p><p><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></p>`; return; }
+    bild.innerHTML = '<p class="fe-tipp">Vorschau wird geladen …</p>';
+    try {
+      const pfad = x.datei.replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/, '');
+      const [vor, info] = await Promise.all([graph(`${pfad}/preview`, { scopes: T_SCOPES.dateien, json: {} }), graph(`${pfad}?$select=webUrl,name`, { scopes: T_SCOPES.dateien }).catch(() => null)]);
+      bild.innerHTML = `${info?.webUrl ? `<p class="pn-v-oeffnen"><a href="${esc(info.webUrl)}" target="_blank" rel="noopener">In neuem Tab öffnen ↗</a></p>` : ''}<iframe src="${esc(vor.getUrl)}" title="${esc(x.name)}" allowfullscreen></iframe>`;
+    } catch (e) { bild.innerHTML = `<p class="lp-fehler">Vorschau nicht möglich: ${esc(e.message)}</p>`; }
+  };
+  nav.addEventListener('click', e => { const b = e.target.closest('.pn-v-datei'); if (b) zeigen(+b.dataset.i); });
+  zeigen(0);
+}
 async function pnKurslisteAbgleichen(kt) {
   try {
-    const da = new Set(pnTeil(kt).map(t => t.mail)), alle = await pnQ().mitglieder(kt.kursId), neu = alle.filter(m => !da.has(m.mail));
-    if (!neu.length) return toast('Die Kursliste ist aktuell.');
-    if (!confirm(`${neu.length} neue Lernende aufnehmen?\n\n${neu.map(m => m.name).join('\n')}`)) return;
+    const alle = await pnQ().mitglieder(kt.kursId), im = new Set(alle.map(m => m.mail)), da = new Set(pnTeil(kt).map(t => t.mail));
+    const neu = alle.filter(m => !da.has(m.mail)), raus = pnTeil(kt).filter(t => !im.has(t.mail));
+    const kurs = (kt.k.mitglieder || []).map(m => m.mail).sort().join() !== [...im].sort().join();
+    if (!neu.length && !raus.length && !kurs) return toast('Die Kursliste ist aktuell.');
+    if ((neu.length || raus.length) && !confirm([neu.length && `${neu.length} neue Lernende aufnehmen:\n${neu.map(m => m.name).join('\n')}`, raus.length && `${raus.length} herausnehmen (Lehrkraft oder nicht mehr im Kurs):\n${raus.map(t => t.name).join('\n')}`].filter(Boolean).join('\n\n'))) return;
     for (const m of neu) PN.bew.push(await pnQ().neu('bew', { Title: m.name, ProzessnoteId: +kt.id, StudentEmail: m.mail, Bewertung: '{}' }));
-    const k = { ...kt.k, mitglieder: [...pnTeil(kt).map(t => ({ name: t.name, mail: t.mail }))].sort((a, b) => a.name.localeCompare(b.name, 'de')) };
-    await pnSetzen('noten', kt, { Konfiguration: JSON.stringify(k) }, { k }, `${neu.length} Lernende aufgenommen.`);
+    for (const t of raus) { await pnQ().weg('bew', t); PN.bew = PN.bew.filter(x => x !== t); }
+    if (raus.some(t => t.mail === PN.person)) PN.person = null;
+    // die Kursliste in der Konfiguration ist die Auswahl „mit wem“ in der App
+    const k = { ...kt.k, mitglieder: [...alle].sort((a, b) => a.name.localeCompare(b.name, 'de')) };
+    const was = [neu.length && `${neu.length} aufgenommen`, raus.length && `${raus.length} herausgenommen`].filter(Boolean).join(', ');
+    await pnSetzen('noten', kt, { Konfiguration: JSON.stringify(k) }, { k }, was ? was + '.' : 'Kursliste aktualisiert.');
   } catch (e) { toast('Kursliste: ' + (e?.message || e)); }
 }
 function pnCsv(kt) {
@@ -8718,6 +8781,7 @@ function pnEreignisse(v) {
     if (a === 'echt') { PN.quelle = 'sp'; PN.sel = null; PN.person = null; PN.noten = []; return pnNeuLaden(); }
     if (a === 'anmelden') { try { await m365Anmelden(); } catch (err) { toast(err.message); } if (M.konto) { PN.quelle = 'sp'; pnNeuLaden(); } return; }
     if (a === 'abgaben' && kt) return pnAbgabenHolen(kt, false);
+    const ans = e.target.closest('[data-ansehen]'); if (ans && kt && t) return pnAbgabeZeigen(kt, t, ans.dataset.ansehen);
     if (a === 'planOeffnen' && kt) return pnPlanOeffnen(kt.planId, false);
     if (a === 'prompt') return kopieren(PN_KI_PROMPT, 'KI-Prompt kopiert.');
     if (a === 'ausPlan' && kt) {
