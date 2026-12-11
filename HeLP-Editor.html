@@ -1575,6 +1575,11 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pk-person.da small{color:#1F7A3A}
 .pk-person.weg{background:#FDECEC;box-shadow:inset 0 0 0 1.5px #EE9A9A}
 .pk-person.weg small{color:#C0123C}
+.pk-person.ents{background:#EEF2FF;box-shadow:inset 0 0 0 1.5px #A5B4FC}
+.pk-person.ents small{color:#4338CA}
+.pk-u{color:#C0123C;font-weight:700}
+.pk-z-unents{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin:4px 0 8px;background:#FDECEC;border-radius:12px;font-size:12.5px;color:#8A1030}
+.pk-z-unents>span{font-weight:600;margin-right:4px}
 .pk-person:disabled{cursor:default;opacity:.7}
 .pk-regeln{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:0;font-size:13.5px}
 .pk-regeln dt{color:var(--ui-muted);font-weight:600}
@@ -7570,11 +7575,13 @@ function pkNote(summe, tab) {
 function pkStand(kt, t) {
   const eig = PK.punkte.filter(p => p.kontoId === kt.id && p.mail === t.mail);
   const summe = eig.filter(pkZaehlt).reduce((s, p) => s + (+p.ep || 0), 0);
-  const tage = Object.keys(t.anw), anw = tage.filter(d => t.anw[d]).length, quote = tage.length ? anw / tage.length : 1;
+  // Anwesenheit je Tag: true = da, false = entschuldigt gefehlt (ältere Fehltage), 'u' = unentschuldigt – nur Entschuldigte senken die Tabelle
+  const tage = Object.keys(t.anw), anw = tage.filter(d => t.anw[d] === true).length, ents = tage.filter(d => t.anw[d] === false).length;
+  const unents = tage.filter(d => t.anw[d] === 'u'), quote = tage.length ? (tage.length - ents) / tage.length : 1;
   const tab = pkTabelle(kt.k.notentabelle || [], quote).slice().sort((a, b) => a.min - b.min);
   const note = kt.k.skala === 'punkte' || !tab.length ? null : pkNote(summe, tab);
   const naechste = tab.find(g => g.min > summe) || null, aktuell = [...tab].reverse().find(g => summe >= g.min) || tab[0] || null;
-  return { eig, summe, anw, tage: tage.length, quote, note, naechste, aktuell, offen: eig.filter(p => p.status === 'eingereicht').length };
+  return { eig, summe, anw, ents, unents: unents.length, unentsTage: unents.sort(), tage: tage.length, quote, note, naechste, aktuell, offen: eig.filter(p => p.status === 'eingereicht').length };
 }
 function pkNoteFarbe(note, skala) {
   if (note == null) return '';
@@ -7588,7 +7595,7 @@ function pkHinweise(kt, p) {
   if (!t) h.push('Nicht in der Kursliste');
   if (!c) h.push('Challenge gibt es nicht mehr');
   if (p.datum && (p.datum < kt.beginn || p.datum > kt.ende)) h.push('Außerhalb des Zeitraums');
-  if (k.anwesenheitPflicht && t && t.anw[p.datum] !== true) h.push(t.anw[p.datum] === false ? 'An diesem Tag gefehlt' : 'Anwesenheit an diesem Tag nicht erfasst');
+  if (k.anwesenheitPflicht && t && t.anw[p.datum] !== true) h.push(t.anw[p.datum] === false ? 'An diesem Tag entschuldigt gefehlt' : t.anw[p.datum] === 'u' ? 'An diesem Tag unentschuldigt gefehlt' : 'Anwesenheit an diesem Tag nicht erfasst');
   const mit = PK.punkte.filter(x => x.kontoId === kt.id && x.mail === p.mail && x.status !== 'abgelehnt');
   if (k.wochenlimit != null && mit.filter(x => pkWoche(x.datum) === pkWoche(p.datum)).length > k.wochenlimit) h.push(`Mehr als ${k.wochenlimit} in dieser Woche`);
   if (c?.max != null && mit.filter(x => x.challengeId === p.challengeId).length > c.max) h.push(`Höchstens ${c.max}× im Zeitraum`);
@@ -7666,10 +7673,10 @@ function pkDemoErzeugen() {
   const konto = { id: id(), fields: { Title: 'Ausdauer (Demo) · Demo-Kurs 11a', PlanId: 'demo', KursId: 'demo-kurs', KursName: 'Demo-Kurs 11a', LehrkraftEmail: 'demo@schule', Beginn: k.beginn, Ende: k.ende, Status: 'aktiv', Konfiguration: JSON.stringify(cfg) } };
   const zufall = (() => { let s = 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
   const lernende = PK_DEMO_NAMEN.map((name, i) => ({ name, mail: `demo${i + 1}@schule` }));
-  const teil = lernende.map(l => ({ id: id(), fields: { Title: l.name, KontoId: +konto.id, StudentEmail: l.mail, Anwesenheit: JSON.stringify(Object.fromEntries(termine.slice(0, -1).map(d => [d, zufall() > .12]))) } }));
+  const teil = lernende.map(l => ({ id: id(), fields: { Title: l.name, KontoId: +konto.id, StudentEmail: l.mail, Anwesenheit: JSON.stringify(Object.fromEntries(termine.slice(0, -1).map(d => { const r = zufall(); return [d, r < .04 ? 'u' : r < .12 ? false : true]; }))) } }));
   const punkte = [];
   lernende.forEach((l, i) => {
-    const anw = pkJson(teil[i].fields.Anwesenheit, {}), da = Object.keys(anw).filter(d => anw[d]);
+    const anw = pkJson(teil[i].fields.Anwesenheit, {}), da = Object.keys(anw).filter(d => anw[d] === true);
     da.forEach((d, j) => {
       if (zufall() < .45) return;
       const c = cfg.challenges[Math.floor(zufall() * (j % 4 ? 3 : cfg.challenges.length - 1))];
@@ -7868,9 +7875,10 @@ function pkTabKlasse(kt, teil) {
   return `<section class="lp-karte-w pk-klasse"><h3>Klasse<small><span class="lp-seg">${[['punkte', 'nach Punkten'], ['name', 'nach Namen']].map(([k, t]) => `<button data-sort="${k}" class="${PK.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
     ${rows.length ? rows.map(({ t, s }) => {
       const von = s.aktuell?.min ?? 0, bis = s.naechste?.min ?? Math.max(s.summe, 1), anteil = s.naechste ? Math.max(0, Math.min(1, (s.summe - von) / Math.max(1, bis - von))) : 1, f = pkNoteFarbe(s.note, skala);
-      return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.quote < 1 ? ` · Tabelle ${Math.round(s.quote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
+      return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.ents ? ` · ${s.ents} entsch.` : ''}${s.unents ? ` · <span class="pk-u">${s.unents} unentsch.</span>` : ''}${s.quote < 1 ? ` · Tabelle ${Math.round(s.quote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
         <span class="pk-z-spur" title="${s.naechste ? `${s.naechste.min - s.summe} Punkte bis ${pkNoteText(s.naechste.note, skala)}` : 'höchste Stufe erreicht'}"><span class="lp-balken"><span class="spur"><i style="--c:${f || '#FE0176'};width:${anteil * 100}%"></i></span></span><small>${skala === 'punkte' ? '' : s.naechste ? `${s.naechste.min - s.summe} bis ${pkNoteText(s.naechste.note, skala)}` : 'Höchststufe'}</small></span>
         <b class="pk-z-punkte">${s.summe}<small>P</small></b>${skala === 'punkte' ? '' : `<span class="lp-pille" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${pkNoteText(s.note, skala)}</span>`}</summary>
+        ${s.unents ? `<div class="pk-z-unents"><span>Unentschuldigt gefehlt – Entschuldigung liegt vor?</span>${s.unentsTage.map(d => `<button class="btn klein" data-ents-tag="${d}" data-ents-tn="${esc(t.id)}"${kt.status === 'abgeschlossen' ? ' disabled' : ''} title="Als entschuldigt eintragen: senkt die Notentabelle anteilig">✓ ${pkDatum(d)} entschuldigt</button>`).join('')}</div>` : ''}
         <div class="pk-z-eintraege">${s.eig.length ? s.eig.sort((a, b) => b.datum.localeCompare(a.datum)).map(p => { const c = pkChallenge(kt, p.challengeId); return `<span class="pk-z-e ${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? 'ja' : 'nein'}">${esc(c?.icon || '')} ${esc(c?.name || p.titel)} <small>${pkDatum(p.datum)}</small><b>${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? '+' + p.ep : p.status === 'abgelehnt' ? 'abgelehnt' : 'zählt nicht'}</b></span>`; }).join('') : '<span class="lp-hinweis">Noch keine Einreichungen.</span>'}</div></details>`;
     }).join('') : '<p class="lp-hinweis">Noch niemand im Kurs. Unter „Konto“ die Kursliste abgleichen.</p>'}</section>`;
 }
@@ -7878,13 +7886,14 @@ function pkTabAnwesenheit(kt, teil) {
   const h = pkHeute(), termine = pkAlleTermine(kt).filter(d => d <= h).reverse();
   const tag = PK.datum || termine[0] || h, ausfall = (kt.k.ausfall || []).find(a => a.datum === tag);
   const erfasst = d => teil.filter(t => t.anw[d] !== undefined).length;
-  const da = teil.filter(t => t.anw[tag] === true).length, weg = teil.filter(t => t.anw[tag] === false).length;
-  return `<section class="lp-karte-w pk-anw"><h3>Anwesenheit<small>Tippen: anwesend → gefehlt → offen</small></h3>
+  const da = teil.filter(t => t.anw[tag] === true).length, weg = teil.filter(t => t.anw[tag] === 'u').length, ents = teil.filter(t => t.anw[tag] === false).length;
+  const PK_ANW_TEXT = w => w === true ? '✓ anwesend' : w === 'u' ? '✕ fehlt' : w === false ? '✚ entschuldigt' : 'offen';
+  return `<section class="lp-karte-w pk-anw"><h3>Anwesenheit<small>Tippen: anwesend → fehlt → entschuldigt → offen. Nur entschuldigte Fehltage senken die Notentabelle.</small></h3>
     <div class="pk-termine">${[...new Set([tag, ...termine])].sort().reverse().slice(0, 14).map(d => `<button data-tag="${d}" class="${d === tag ? 'an' : ''}${erfasst(d) === teil.length && teil.length ? ' voll' : erfasst(d) ? ' teil' : ''}">${pkDatum(d)}<small>${erfasst(d) ? `${erfasst(d)}/${teil.length}` : d === h ? 'heute' : 'offen'}</small></button>`).join('')}
       <label class="btn klein lp-datum" title="Anderen Tag wählen">📅 Tag …<input type="date" data-tag-wahl value="${tag}" min="${kt.beginn}" max="${kt.ende}"></label></div>
     ${ausfall ? `<div class="lp-fehler">An diesem Tag fällt Unterricht aus (${esc(ausfall.grund)}).</div>` : ''}
-    <div class="pk-anw-kopf"><b>${pkDatumLang(tag)}</b><span>${da} anwesend · ${weg} gefehlt · ${teil.length - da - weg} offen</span>${kt.status !== 'abgeschlossen' && da + weg < teil.length ? '<button class="btn" data-pk="alleDa">Alle übrigen anwesend</button>' : ''}</div>
-    <div class="pk-kacheln-anw">${teil.map(t => { const w = t.anw[tag]; return `<button class="pk-person ${w === true ? 'da' : w === false ? 'weg' : ''}" data-anw="${esc(t.id)}"${kt.status === 'abgeschlossen' ? ' disabled' : ''}>${pkFotoP(t)}<b>${esc(t.name)}</b><small>${w === true ? '✓ anwesend' : w === false ? '✕ gefehlt' : 'offen'}</small></button>`; }).join('')}</div></section>`;
+    <div class="pk-anw-kopf"><b>${pkDatumLang(tag)}</b><span>${da} anwesend · ${weg} fehlt · ${ents} entschuldigt · ${teil.length - da - weg - ents} offen</span>${kt.status !== 'abgeschlossen' && da + weg + ents < teil.length ? '<button class="btn" data-pk="alleDa">Alle übrigen anwesend</button>' : ''}</div>
+    <div class="pk-kacheln-anw">${teil.map(t => { const w = t.anw[tag]; return `<button class="pk-person ${w === true ? 'da' : w === 'u' ? 'weg' : w === false ? 'ents' : ''}" data-anw="${esc(t.id)}"${kt.status === 'abgeschlossen' ? ' disabled' : ''}>${pkFotoP(t)}<b>${esc(t.name)}</b><small>${PK_ANW_TEXT(w)}</small></button>`; }).join('')}</div></section>`;
 }
 function pkTabKonto(kt, plan) {
   const k = kt.k, kats = Object.keys(PK_KAT);
@@ -7947,8 +7956,8 @@ async function pkKurslisteAbgleichen(kt) {
 }
 function pkCsv(kt) {
   const z = v => `"${String(v ?? '').replace(/"/g, '""')}"`, skala = kt.k.skala;
-  const zeilen = [['Name', 'E-Mail', 'Punkte', skala === 'punkte' ? '' : PK_SKALEN[skala].name, 'anwesend', 'erfasst', 'offen'].filter(Boolean)]
-    .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.note]), s.anw, s.tage, s.offen]; }));
+  const zeilen = [['Name', 'E-Mail', 'Punkte', skala === 'punkte' ? '' : PK_SKALEN[skala].name, 'anwesend', 'entschuldigt', 'unentschuldigt', 'erfasst', 'offen'].filter(Boolean)]
+    .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.note]), s.anw, s.ents, s.unents, s.tage, s.offen]; }));
   dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Punktekonto ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
 }
 async function pkPlanOeffnen(planId, einstellungen) {
@@ -8016,8 +8025,15 @@ function pkEreignisse(v) {
     const an = e.target.closest('[data-anw]');
     if (an) {
       const tn = PK.teil.find(x => x.id === an.dataset.anw), tag = $('[data-tag].an', v)?.dataset.tag || PK.datum || pkHeute(), w = tn.anw[tag];
-      const anw = { ...tn.anw }; if (w === true) anw[tag] = false; else if (w === false) delete anw[tag]; else anw[tag] = true;
+      // offen → anwesend → fehlt (unentschuldigt) → entschuldigt → offen
+      const anw = { ...tn.anw }; if (w === true) anw[tag] = 'u'; else if (w === 'u') anw[tag] = false; else if (w === false) delete anw[tag]; else anw[tag] = true;
       return pkSetzen('teil', tn, { Anwesenheit: JSON.stringify(anw) }, { anw });
+    }
+    const en = e.target.closest('[data-ents-tag]');
+    if (en) {
+      const tn = PK.teil.find(x => x.id === en.dataset.entsTn); if (!tn) return;
+      const anw = { ...tn.anw, [en.dataset.entsTag]: false };
+      return pkSetzen('teil', tn, { Anwesenheit: JSON.stringify(anw) }, { anw }, `${pkDatum(en.dataset.entsTag)} als entschuldigt eingetragen.`);
     }
   });
   v.addEventListener('change', e => { if (e.target.matches('[data-tag-wahl]') && e.target.value) { PK.datum = e.target.value; pkDetail(); } });
@@ -8096,7 +8112,7 @@ function pkEinstellungen() {
       ${e.skala === 'punkte' ? '' : `<section class="pk-abschnitt"><h4>Notentabelle<small>ab wie vielen Punkten welche ${e.skala === 'mss' ? 'Notenpunkte' : 'Note'}</small></h4>
         <div class="pk-nt">${e.notentabelle.map((g, i) => { const f = pkNoteFarbe(g.note, e.skala); return `<div class="pk-nt-z" data-i="${i}"><span class="pk-nt-note" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${g.note}</span><span>ab</span><input type="number" min="0" data-g="min" value="${g.min}"><span>Punkte</span><button class="btn ghost icon" data-c="ntWeg" title="Zeile entfernen">✕</button></div>`; }).join('')}</div>
         <div class="pk-nt-knoepfe"><button class="btn klein" data-c="ntNeu">+ Zeile</button><button class="btn klein ghost" data-c="ntVorlage">Vorlage ${e.skala === 'mss' ? 'Notenpunkte' : 'Noten 1–6'} einsetzen</button></div>
-        <p class="fe-tipp">Wer gefehlt hat, braucht anteilig weniger Punkte: Bei 80 % Anwesenheit gelten 80 % der Grenzen.</p></section>`}
+        <p class="fe-tipp">Wer entschuldigt gefehlt hat, braucht anteilig weniger Punkte: Bei 2 von 10 Terminen entschuldigt gelten 80 % der Grenzen. Unentschuldigte Fehltage gleichen nichts aus.</p></section>`}
       <p class="pk-dank">In Kooperation mit Björn Busch entstanden 👊</p>`;
   };
   // Obergrenzen der Notentabelle ergeben sich aus der nächsthöheren Zeile
