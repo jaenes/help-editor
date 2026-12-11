@@ -6883,6 +6883,64 @@ async function abgabeVerschieben(planId, klasseId, laId, d) {
 const wocheStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 const kalWoche = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), t = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - t); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
 const WO_TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+/* Wochen-JSON für das Klassenbuch in WebUntis: je Tag und Kurs, woran gearbeitet, was abgegeben und was
+   konsolidiert wurde – mit fertigem Lehrstoff-Text. Gedacht für Claude in Chrome, das die Einträge damit
+   in WebUntis vornimmt; die Anleitung dafür steht mit in der Datei. */
+function wochenJson(ab) {
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const uhr = d => d.getHours() === 23 && d.getMinutes() === 59 ? null : d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const bis = new Date(ab); bis.setDate(bis.getDate() + 7);
+  const letzter = new Date(bis); letzter.setDate(letzter.getDate() - 1);
+  const liste = wochenEintraege(), tage = [];
+  for (let t = 0; t < 7; t++) {
+    const tag = new Date(ab); tag.setDate(tag.getDate() + t);
+    const ende = new Date(tag); ende.setDate(ende.getDate() + 1);
+    const kurse = new Map();
+    const kurs = e => {
+      const k = e.z.klasse.id + '|' + e.planId;
+      if (!kurse.has(k)) kurse.set(k, { klasse: e.z.klasse.name, fach: e.doc.plan.fach || '', kurs: e.doc.plan.kurs || '', plan: e.doc.plan.planname || 'HeLP-Plan', termine: [], inArbeit: [] });
+      return kurse.get(k);
+    };
+    const la = e => ({ nummer: laKurz(e.la), titel: e.la.titel || 'Ohne Titel' });
+    const termin = (e, art, zeit) => {
+      const d = new Date(zeit), st = stundeZu(d);
+      return { art, ...la(e), stunde: st ? st[0] : null, uhrzeit: uhr(d), ...(art !== 'Abgabe' && e.la.konsolidierungsfrage ? { konsolidierungsfrage: richText(e.la.konsolidierungsfrage) } : {}), konsolidiert: !!e.kons };
+    };
+    for (const e of liste) {
+      const imTag = x => x >= tag.getTime() && x < ende.getTime();
+      if (e.eigen) {
+        if (imTag(e.a.faellig)) kurs(e).termine.push(termin(e, 'Abgabe', e.a.faellig));
+        if (imTag(e.konsZeit)) kurs(e).termine.push(termin(e, 'Konsolidierung', e.konsZeit));
+      } else if (imTag(e.a.faellig)) kurs(e).termine.push(termin(e, 'Abgabe und Konsolidierung', e.a.faellig));
+      // In Arbeit: veröffentlicht oder geplant, angelegt vor Tagesende, fällig erst nach diesem Tag
+      if (e.a.status !== 'Entwurf' && (e.a.datum || 0) < ende.getTime() && e.a.faellig >= ende.getTime())
+        kurs(e).inArbeit.push({ ...la(e), arbeitsauftraege: e.la.auftraege.map(x => `${x.operator} ${richText(x.text || '')}`.trim()).filter(Boolean) });
+    }
+    if (!kurse.size) continue;
+    tage.push({
+      datum: ymd(tag), wochentag: WO_TAGE[(tag.getDay() + 6) % 7],
+      kurse: [...kurse.values()].map(k => {
+        const teile = [];
+        if (k.inArbeit.length) teile.push('HeLP-Lernphase: ' + k.inArbeit.map(x => `LA ${x.nummer} „${x.titel}“`).join(', '));
+        for (const [art, text] of [['Abgabe', 'Abgabe'], ['Konsolidierung', 'Konsolidierung (Präsentation und Ergebnissicherung)'], ['Abgabe und Konsolidierung', 'Abgabe und Konsolidierung (Präsentation und Ergebnissicherung)']]) {
+          const l = k.termine.filter(x => x.art === art);
+          if (l.length) teile.push(text + ' ' + l.map(x => `LA ${x.nummer} „${x.titel}“`).join(', '));
+        }
+        return { ...k, lehrstoff: teile.join('; ') };
+      }),
+    });
+  }
+  return {
+    format: 'helpweek-webuntis', version: 1, erzeugt: new Date().toISOString(),
+    kalenderwoche: kalWoche(ab), von: ymd(ab), bis: ymd(letzter),
+    schulstunden: SCHULSTUNDEN.map(([nr, von, b]) => ({ stunde: nr, von, bis: b })),
+    anleitung: 'Trage in WebUntis (Klassenbuch) für jeden Tag und jede Klasse den Text aus „lehrstoff“ als Lehrstoff in die Unterrichtsstunden dieser Klasse an diesem Tag ein. '
+      + 'Ist „fach“ angegeben, nur in Stunden dieses Fachs. Bereits vorhandenen Lehrstoff nicht überschreiben, sondern nachfragen. '
+      + '„termine“ (Abgaben, Konsolidierungen mit Stunde) und „inArbeit“ (Lernaufgaben samt Arbeitsaufträgen) sind Zusatzinformationen. '
+      + 'Vor dem Speichern jeder Stunde den Eintrag kurz zeigen; nichts löschen.',
+    tage,
+  };
+}
 function wochenDialog() {
   let ab = wocheStart(new Date()), liste = [], abgleich = '';
   const bg = modal('HeLP-Week', '<div id="woInhalt"></div>', [['Schließen', '', null]]);
@@ -6912,7 +6970,7 @@ function wochenDialog() {
     const heute = new Date().toDateString(), letzter = new Date(bis); letzter.setDate(letzter.getDate() - 1);
     const offen = liste.map((e, i) => [e, i]).filter(([e]) => !e.kons && e.konsZeit < Date.now()).sort((x, y) => x[0].konsZeit - y[0].konsZeit);
     $('#woInhalt', bg).innerHTML = `
-      <div class="wo-kopf"><button class="btn klein" data-wo="-1" title="Vorige Woche">‹</button><b>KW ${kalWoche(ab)}</b><span>${ab.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} – ${letzter.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</span><button class="btn klein" data-wo="1" title="Nächste Woche">›</button><button class="btn klein ghost" data-wo="0">Heute</button><span style="flex:1"></span><span class="wo-abgleich">${abgleich}</span></div>
+      <div class="wo-kopf"><button class="btn klein" data-wo="-1" title="Vorige Woche">‹</button><b>KW ${kalWoche(ab)}</b><span>${ab.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} – ${letzter.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</span><button class="btn klein" data-wo="1" title="Nächste Woche">›</button><button class="btn klein ghost" data-wo="0">Heute</button><span style="flex:1"></span><button class="btn klein ghost" data-wojson title="Lernstoff dieser Woche als JSON – zum Eintragen ins WebUntis-Klassenbuch, z. B. mit Claude in Chrome">⬇ JSON für WebUntis</button><span class="wo-abgleich">${abgleich}</span></div>
       <div class="wo-haupt">
         <div class="wo-gitter" style="grid-template-columns:repeat(${tage.length},minmax(0,1fr))">${tage.map(d => {
           const k = termine.filter(x => new Date(x[3]).toDateString() === d.toDateString());
@@ -6931,6 +6989,13 @@ function wochenDialog() {
     if (w) { const n = +w.dataset.wo; if (n) ab.setDate(ab.getDate() + 7 * n); else ab = wocheStart(new Date()); return zeigen(); }
     const o = e.target.closest('[data-oeffnen]');
     if (o) { const x = liste[+o.dataset.oeffnen]; bg.remove(); return planOeffnen(x.rec); }
+    if (e.target.closest('[data-wojson]')) {
+      const j = wochenJson(ab);
+      if (!j.tage.length) return toast('In dieser Woche gibt es keine Lernaufgaben in Arbeit, Abgaben oder Konsolidierungen.');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' }));
+      a.download = `HeLP-Week_KW${String(j.kalenderwoche).padStart(2, '0')}_${ab.getFullYear()}_WebUntis.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      return toast(`JSON für KW ${j.kalenderwoche} gespeichert – ${j.tage.length} Tag${j.tage.length === 1 ? '' : 'e'} mit Einträgen.`);
+    }
     const ag = e.target.closest('[data-abgabe]');
     if (ag) {
       const x = liste[+ag.dataset.abgabe];
