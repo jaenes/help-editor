@@ -84,6 +84,14 @@ shutil.copyfile(os.path.join(web, 'anmelden.html'), os.path.join(ziel, 'anmelden
 
 # Neuigkeiten aus den Commit-Nachrichten (nur Änderungen am Editor, ohne Merges und „intern:“)
 def neuigkeiten_lesen(anzahl=60):
+    # GitHub holt oft nur den letzten Commit (flache Kopie) – dann stünde dort jede beliebige letzte Änderung
+    # als „neu“ in HeLP Desk. Deshalb vorher die ganze Geschichte nachladen.
+    try:
+        flach = subprocess.run(['git', '-C', basis, 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True).stdout.strip()
+        if flach == 'true':
+            subprocess.run(['git', '-C', basis, 'fetch', '--unshallow', '--quiet'], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        pass
     try:
         aus = subprocess.run(['git', '-C', basis, 'log', '--no-merges', f'-n{anzahl * 2}', '--format=%H%x1f%cs%x1f%s', '--', 'HeLP-Editor.html'],
                              capture_output=True, text=True, check=True).stdout
