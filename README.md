@@ -26,7 +26,6 @@ Ausführliche Bedienung: [LIESMICH.md](LIESMICH.md)
 | Ordner / Datei | Inhalt |
 |---|---|
 | `HeLP-Editor.html` | der Editor (eine Datei, funktioniert auch per Doppelklick) |
-| `HeLP-Manager.html` | HeLP Manager: Lernprofis erfassen, Ausweise drucken und ausgeben, Blacklist – siehe [MANAGER.md](MANAGER.md) |
 | `help-arbeitsblatt/`, `help-arbeitsblatt.zip` | Claude-Skill für Arbeitsblätter |
 | `help-plan-json/`, `help-plan-json.zip` | Claude-Skill für HeLP-Pläne (Format `help-plan/1`) |
 | `werkzeuge/` | Bauskripte, Logo, App-Symbole, KaTeX |

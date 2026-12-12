@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeLP Manager ist umgezogen</title>
+<!-- Der HeLP Manager hat eine eigene Adresse (https://jaenes.github.io/help-manager/), damit er nicht im Fenster von HeLP Desk aufgeht.
+     Diese Seite meldet den alten Offline-Speicher ab und leitet weiter. -->
+<style>html,body{margin:0;height:100%;background:#F4F3F7;color:#1F1D26;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}body{display:grid;place-items:center;text-align:center;padding:20px;box-sizing:border-box}a{color:#FE0176;font-weight:700}</style>
+</head>
+<body>
+<p>Der HeLP Manager ist umgezogen:<br><a id="ziel" href="https://jaenes.github.io/help-manager/">jaenes.github.io/help-manager</a></p>
+<script>
+  var beta = /\/beta\/manager\//.test(location.pathname);
+  var ziel = 'https://jaenes.github.io/help-manager/' + (beta ? 'beta/' : '');
+  document.getElementById('ziel').href = ziel; document.getElementById('ziel').textContent = ziel.replace('https://', '');
+  var weiter = function () { location.replace(ziel); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) {
+    return Promise.all(rs.filter(function (r) { return /\/manager\/$/.test(new URL(r.scope).pathname); }).map(function (r) { return r.unregister(); }));
+  }).then(weiter, weiter); else weiter();
+</script>
+</body>
+</html>
