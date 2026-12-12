@@ -175,21 +175,21 @@ textarea.feld{min-height:90px;resize:vertical}
 .seg button.an{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 
 /* Ausweiskarte (85,6 × 54 mm) */
-.karte{width:85.6mm;height:54mm;position:relative;overflow:hidden;background:#fff;font-family:"Lato","Segoe UI",Helvetica,Arial,sans-serif;color:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.karte{width:85.6mm;height:54mm;position:relative;overflow:hidden;background:#fff;font-family:"Lato","Carlito","Segoe UI",Helvetica,Arial,sans-serif;color:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .karte .k-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .karte .k-deko{position:absolute;inset:0}
-.karte .k-logo{position:absolute;left:3.2mm;top:3.4mm;width:31mm}
-.karte .k-foto{position:absolute;left:6mm;top:15mm;width:23.5mm;height:31.5mm;border:.85mm solid var(--kf,#FE0176);background:#EEE9F5;overflow:hidden;display:grid;place-items:center;color:#9A93A8;font-weight:800;font-size:7mm}
+.karte .k-logo{position:absolute;left:3.1mm;top:7.2mm;width:35.5mm}
+.karte .k-foto{position:absolute;left:9.4mm;top:16.4mm;width:24.8mm;height:31.6mm;border:.65mm solid var(--kf,#FE0176);background:#EEE9F5;overflow:hidden;display:grid;place-items:center;color:#9A93A8;font-weight:800;font-size:7mm}
 .karte .k-foto img{width:100%;height:100%;object-fit:cover;display:block}
-.karte .k-titel{position:absolute;left:37mm;top:5.2mm;right:2mm;font-family:"Lato Black","Arial Black","Segoe UI Black",Helvetica,Arial,sans-serif;font-weight:900;font-size:3.55mm;letter-spacing:.05mm;color:#000;white-space:nowrap;overflow:hidden}
-.karte .k-z{position:absolute;left:37mm;right:2.5mm;display:flex;gap:1.6mm;align-items:baseline;white-space:nowrap}
-.karte .k-z span{color:#747474;font-weight:800;font-size:2.55mm;flex:none}
-.karte .k-z b{font-family:"Lato Black","Arial Black","Segoe UI Black",Helvetica,Arial,sans-serif;font-weight:900;font-size:3.1mm;color:#333;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.karte .k-z.k-lk b{font-size:2.6mm}
-.karte .k-ust{position:absolute;left:37mm;top:27.2mm;width:46mm;height:10.5mm;display:flex;align-items:flex-end}
+.karte .k-titel{position:absolute;left:41mm;top:10.6mm;right:1mm;font-weight:900;font-size:3.65mm;line-height:1;letter-spacing:-.02mm;color:#000;white-space:nowrap;overflow:hidden}
+.karte .k-z{position:absolute;left:41mm;right:1.5mm;display:flex;gap:1.2mm;align-items:baseline;white-space:nowrap;line-height:1}
+.karte .k-z span{color:#747474;font-weight:800;font-size:2.8mm;flex:none}
+.karte .k-z b{font-weight:800;font-size:2.8mm;color:#333;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.karte .k-z.k-lk span,.karte .k-z.k-lk b{font-size:2.2mm}
+.karte .k-z.k-lk{gap:.4mm}
+.karte .k-ust{position:absolute;left:45mm;top:30mm;width:28mm;height:5.6mm;display:flex;align-items:center;justify-content:center}
 .karte .k-ust img{max-width:100%;max-height:100%;display:block}
-.karte .k-ust:before{content:"";position:absolute;left:0;right:0;bottom:-.3mm;border-bottom:.2mm solid #BDBDBD}
-.karte .k-schule{position:absolute;left:37mm;right:2.5mm;bottom:2.8mm;height:6.4mm;display:flex;align-items:center;justify-content:flex-start}
+.karte .k-schule{position:absolute;left:38.8mm;right:3.5mm;top:41.6mm;height:6.4mm;display:flex;align-items:center;justify-content:flex-start}
 .karte .k-schule img{max-height:100%;max-width:100%}
 .karte .k-band{position:absolute;left:0;right:0;bottom:0;height:1.6mm;background:var(--kf,#FE0176)}
 
@@ -578,9 +578,10 @@ const api = {
     const cfgLp = (() => { try { return JSON.parse(localStorage.getItem(LS('help-lernprofis')) || '{}'); } catch { return {}; } })();
     let url; try { url = new URL(lsLesen('mgr-site', null) || cfgLp.site || SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
     const site = await graph(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,webUrl,displayName`);
-    const listen = await graphAlle(`/sites/${site.id}/lists?$select=id,displayName,webUrl&$top=200`);
+    const listen = await graphAlle(`/sites/${site.id}/lists?$select=id,displayName,webUrl,system&$top=200`);
     const lp = listen.find(l => l.displayName === 'HeLP Lernprofis'), bl = listen.find(l => /^blacklist$/i.test(l.displayName));
-    const nu = listen.find(l => /\/_catalogs\/users\/?$/i.test(l.webUrl || '')) || listen.find(l => /^(User Information List|Benutzerinformationsliste)$/i.test(l.displayName));
+    let nu = listen.find(l => /\/_catalogs\/users\/?$/i.test(l.webUrl || '')) || listen.find(l => /^(User Information List|Benutzerinformationsliste)$/i.test(l.displayName));
+    if (!nu) nu = await graph(`/sites/${site.id}/lists/${encodeURIComponent('User Information List')}?$select=id`).catch(() => null);
     if (!lp) throw new Error(`Auf der SharePoint-Seite „${site.displayName || url.href}“ gibt es die Liste „HeLP Lernprofis“ nicht.`);
     D.site = site; D.listen = { lp: lp.id, bl: bl?.id || '', nutzer: nu?.id || '' };
     const b = `/sites/${site.id}/lists/`;
@@ -600,6 +601,10 @@ const api = {
       graphAlle(`${b}${lp.id}/items?$top=999&$select=id,createdDateTime,createdBy&$expand=fields($select=${sel})`),
       bl ? graphAlle(`${b}${bl.id}/items?$top=999&$select=id,createdDateTime,createdBy&$expand=fields($select=${selB})`) : [],
     ]);
+    const fehlend = [...new Set(items.flatMap(it => [it.fields?.[lesefeld(D.F.lk || { name: '' })], it.fields?.[lesefeld(D.F.name || { name: '' })]]).filter(id => id != null && !D.nutzer.has(String(id))).map(String))];
+    if (fehlend.length && nu) await Promise.all(fehlend.slice(0, 300).map(id => eingereiht(() => graph(`${b}${nu.id}/items/${id}?$expand=fields($select=Title,EMail)`)
+      .then(n => D.nutzer.set(id, { name: n.fields?.Title || '', mail: String(n.fields?.EMail || '').toLowerCase() })))));
+    if (fehlend.length) D.nachMail = new Map([...D.nutzer].filter(([, n]) => n.mail).map(([id, n]) => [n.mail, id]));
     D.profis = items.map(profiAus).sort((a, c) => sortDe(a.name, c.name));
     D.bl = blItems.map(blAus).sort((a, c) => sortDe(a.name, c.name));
   },
@@ -733,9 +738,9 @@ function karteHtml(k) {
     <img class="k-logo" src="logo.png" alt="">
     <div class="k-foto">${k.foto ? `<img src="${k.foto}" alt="">` : esc(initialen(k.name))}</div>
     <div class="k-titel">${esc(VORLAGE.titel)}</div>
-    <div class="k-z" style="top:12.4mm"><span>Name:</span><b>${esc(k.name)}</b></div>
-    <div class="k-z" style="top:17.8mm"><span>Klasse:</span><b>${esc(p.klasse || '')}</b></div>
-    ${VORLAGE.lkZeigen && k.lk ? `<div class="k-z k-lk" style="top:23.2mm"><span>HeLP-Lehrkraft:</span><b>${esc(k.lk)}</b></div>` : ''}
+    <div class="k-z" style="top:16.4mm"><span>Name:</span><b>${esc(k.name)}</b></div>
+    <div class="k-z" style="top:26.2mm"><span>Klasse:</span><b>${esc(p.klasse || '')}</b></div>
+    ${VORLAGE.lkZeigen && k.lk ? `<div class="k-z k-lk" style="top:36.6mm"><span>HeLP Lehrkraft:</span><b>${esc(k.lk)}</b></div>` : ''}
     <div class="k-ust">${k.ust ? `<img src="${k.ust}" alt="">` : ''}</div>
     <div class="k-schule">${k.schule ? `<img src="${k.schule}" alt="">` : ''}</div>
   </div>`;
@@ -918,7 +923,7 @@ async function detailBilder(p) {
 }
 function lehrkraefte(dazu) {
   const ids = new Set(D.profis.map(p => p.lk).filter(Boolean)); if (D.ich) ids.add(D.ich); if (dazu) ids.add(dazu);
-  return [...ids].map(id => [id, D.nutzer.get(id)?.name || `#${id}`]).sort((a, b) => sortDe(a[1], b[1]));
+  return [...ids].map(id => [id, D.nutzer.get(id)?.name || 'unbekannt (Nr. ' + id + ')']).sort((a, b) => sortDe(a[1], b[1]));
 }
 function uidVergeben(uid, p) { return uid ? D.profis.find(x => x !== p && x.uid && x.uid.toLowerCase() === uid.toLowerCase()) : null; }
 async function speichern() {
