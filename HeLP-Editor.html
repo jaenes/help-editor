@@ -724,6 +724,10 @@ html.beta .beta-banner{display:flex}
 .beta-banner>div:first-child,.sicherung-hinweis>div:first-child{flex:1 1 360px}
 .sicherung-hinweis{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF8E5;border:1px solid #F3DFA4;border-left:5px solid #F08C00;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:13px;line-height:1.45}
 .sicherung-hinweis.hidden{display:none}
+.sch-version{margin-top:14px;font-size:11.5px;color:var(--ui-muted);line-height:1.45}
+.sch-version b{color:var(--ui-text);font-weight:600}
+.sch-version button{display:block;margin-top:4px;background:none;border:0;padding:0;font:inherit;color:var(--ui-pink);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.sch-version button:disabled{color:var(--ui-muted);cursor:default;text-decoration:none}
 .sch-sicherung{display:block;width:100%;margin-top:14px;text-align:left;border:1px solid var(--ui-line);background:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;color:#1B7F4B;cursor:pointer}
 .sch-sicherung.warn{color:#9A5B00;background:#FFF8E5;border-color:#F3DFA4}
 .si-zeilen{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
@@ -1869,6 +1873,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
       <button class="btn klein" id="stapelNeu" style="width:100%;justify-content:center;margin-top:8px">+ Neuer Stapel</button>
       <button class="sch-sicherung" id="schSicherung" title="Sicherung des Schreibtischs"></button>
       <div class="sch-tipp">Ein <b>Stapel</b> ist z. B. ein Fach oder eine Schulform. Darin liegen deine <b>Pläne</b>, darin die <b>Arbeitsblätter</b>. Blätter einfach auf einen Stapel ziehen.</div>
+      <div class="sch-version" id="schVersion"></div>
     </aside>
     <main class="start-in">
       <div class="beta-banner" id="betaBanner"><div><b>🧪 Beta-Version</b> – hier probierst du neue Funktionen aus, bevor sie für alle freigegeben werden. Deine Blätter in der Beta liegen getrennt von der normalen Version.</div>
@@ -4765,6 +4770,7 @@ function fbGithubUrl(t) {
 }
 function hilfeDialog() {
   modal('Hilfe & KI-Schnittstelle', `
+    <div class="sch-version" style="margin:0 0 12px;padding:8px 10px;background:#F7F6FA;border-radius:10px">${versionHTML()}</div>
     <h3 style="margin:4px 0 6px;font-size:14px">So arbeitest du mit Claude</h3>
     <ol style="margin:0 0 10px;padding-left:18px">
       <li>In Claude den Skill <b>help-arbeitsblatt</b> installieren (einmalig; die ZIP-Datei gibt es auf der Startseite der Web-App unter „Claude-Skill herunterladen“, hochladen in Claude unter Einstellungen → Fähigkeiten → Skills) – oder unten das Format kopieren und in den Chat einfügen.</li>
@@ -4843,6 +4849,35 @@ async function updateMelden() {
   });
   document.body.appendChild(k);
 }
+/* Version anzeigen und nach Updates suchen
+   Stand = Datum der neuesten Neuerung (aus den Commit-Nachrichten beim Bauen), dazu die technische Version für Fehlermeldungen. */
+const WEB_APP = !!document.querySelector('meta[name=help-webapp]') && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+function versionText() {
+  const n = EIGENE_NEUIGKEITEN?.[0];
+  const stand = n ? new Date(n.datum + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+  return { stand, technisch: metaWert('help-version') || 'Einzeldatei', beta: BETA };
+}
+function versionHTML() {
+  const v = versionText();
+  return `<b>HeLP Desk${v.beta ? ' Beta' : ''}</b><br>${v.stand ? `Stand ${esc(v.stand)}` : 'Einzeldatei'} <span title="Technische Version – bei Fehlermeldungen hilfreich">· ${esc(v.technisch)}</span>${WEB_APP ? '<button data-update-suchen>Nach Updates suchen</button>' : ''}`;
+}
+function versionZeigen() { const b = $('#schVersion'); if (b) b.innerHTML = versionHTML(); }
+async function updateSuchen(knopf) {
+  if (!WEB_APP) return toast('Updates gibt es in der Web-App. Diese Einzeldatei aktualisierst du, indem du sie neu herunterlädst.');
+  if (knopf) { knopf.disabled = true; knopf.textContent = 'Suche …'; }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) { await reg.update(); for (let i = 0; i < 40 && (reg.installing || reg.waiting); i++) await new Promise(r => setTimeout(r, 250)); }
+    // Liegt schon eine neuere Fassung im Offline-Speicher (z. B. nach „Später“) oder im Netz?
+    const html = await fetch('./index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+    const neu = (html.match(/<meta name="help-version" content="([^"]+)"/) || [])[1];
+    if (neu && neu !== metaWert('help-version')) updateMelden();
+    else toast('Du hast die neueste Version von HeLP Desk.');
+  } catch (e) { toast('Nach Updates suchen hat nicht geklappt – bist du online? ' + (e.message || '')); }
+  finally { if (knopf) { knopf.disabled = false; knopf.textContent = 'Nach Updates suchen'; } }
+}
+document.addEventListener('click', e => { const k = e.target.closest('[data-update-suchen]'); if (k) updateSuchen(k); });
+versionZeigen();
 let installHinweis = null;
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('meta[name=help-webapp]')) {
   const warSchonAktiv = !!navigator.serviceWorker.controller;
@@ -5010,6 +5045,7 @@ function planZeigen() {
   $('#start').classList.add('hidden');
   $('#planAnsicht').classList.remove('hidden');
   planRender();
+  if (P.plan?.geteilt) geBald(300);
 }
 function planOeffnenDoc(doc, stapel, sel = null) {
   P.plan = doc; P.stapel = stapel; P.sel = sel; P.undo = []; P.redo = [];
@@ -5075,6 +5111,7 @@ function planPanel() {
   const sel = (k, label, wert, opts) => `<label class="f"><span>${label}</span><select data-f="${k}">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(wert ?? '') === String(v) ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select></label>`;
   if (!la) {
     const p = P.plan.plan, bl = planBlaetter();
+    setTimeout(() => bl.forEach(r => geMatGesehen(r.id)));
     box.innerHTML = `<div class="pp-kopf"><b>Plankopf</b><span>Klicke in der Tabelle auf eine Lernaufgabe, um sie zu bearbeiten.</span></div>${geAbschnitt(GE_KOPF)}
       ${f('p.planname', 'Planname', p.planname, { ph: 'z. B. Produktionstheorie 1' })}
       <div class="row2">${f('p.fach', 'Fach', p.fach, { liste: 'plFaecher' })}${f('p.kurs', 'Kurs', p.kurs, { ph: 'z. B. HBF, BG 12' })}</div>
@@ -5090,7 +5127,7 @@ function planPanel() {
       <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
       <p class="fe-tipp">Die Codes setzt immer die Lehrkraft – eine KI vergibt sie nie.</p>
       <div class="h3">Arbeitsblätter und PDFs zu diesem Plan</div>
-      ${bl.length ? `<div class="pp-blaetter">${bl.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => `<button class="pp-blatt" data-blatt="${r.id}"><b>${r.typ === 'pdf' ? '📄 PDF' : esc(r.meta.la || '')}</b> ${esc(r.meta.titel || 'Ohne Titel')}</button>`).join('')}</div>` : '<p class="pp-leer">Noch keine. Bei jeder Lernaufgabe kannst du unter „Ressourcen“ ein Arbeitsblatt erstellen.</p>'}`;
+      ${bl.length ? `<div class="pp-blaetter">${bl.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => `<button class="pp-blatt" data-blatt="${r.id}"><b>${r.typ === 'pdf' ? '📄 PDF' : esc(r.meta.la || '')}</b> ${esc(r.meta.titel || 'Ohne Titel')}${geMatChip(r.id)}</button>`).join('')}</div>` : '<p class="pp-leer">Noch keine. Bei jeder Lernaufgabe kannst du unter „Ressourcen“ ein Arbeitsblatt erstellen.</p>'}`;
     return;
   }
   const st = PLAN_STUFE[la.vertiefungsstufe], basis = !la.vertiefungsstufe;
@@ -5113,8 +5150,8 @@ function planPanel() {
       <input data-f="l.ressourcen.${i}.titel" value="${esc(r.titel || '')}" placeholder="Titel (optional)">
       <input data-f="l.ressourcen.${i}.link" value="${esc(r.link || '')}" placeholder="Link (optional, z. B. Video oder GeoGebra)">
       ${r.link ? `<label class="pp-check"><input type="checkbox" data-f="l.ressourcen.${i}.qr"${r.qr ? ' checked' : ''}> Link als QR-Code im Plan zeigen${istVideoLink(r.link) ? ' (mit Video-Symbol)' : ''}</label>` : ''}
-      ${(() => { const pf = r.pdf && S.pdfs.find(x => x.id === r.pdf); return pf ? `<div class="pp-zeile"><button class="btn klein" data-pp="pdfAuf" data-i="${i}">📄 PDF öffnen</button><span class="pp-info">${esc(pf.meta.titel)}</span><button class="btn klein ghost" data-pp="pdfWeg" data-i="${i}" title="Verknüpfung lösen (die PDF bleibt auf dem Schreibtisch)">✕</button></div>` : `<div class="pp-zeile"><button class="btn klein" data-pp="pdfNeu" data-i="${i}" title="Vorhandene PDF auswählen oder neue hochladen">📎 PDF verknüpfen …</button></div>`; })()}
-      ${r.typ === 'Arbeitsblatt' ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 Blatt öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}</span>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues Arbeitsblatt anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ Arbeitsblatt erstellen</button><button class="btn klein" data-pp="blattWahl" data-i="${i}" title="Ein Blatt, das schon auf dem Schreibtisch liegt, hier verknüpfen">Vorhandenes Blatt …</button>`}</div>` : ''}</div>`;
+      ${(() => { const pf = r.pdf && S.pdfs.find(x => x.id === r.pdf); return pf ? `<div class="pp-zeile"><button class="btn klein" data-pp="pdfAuf" data-i="${i}">📄 PDF öffnen</button><span class="pp-info">${esc(pf.meta.titel)}${geMatChip(pf.id)}</span><button class="btn klein ghost" data-pp="pdfWeg" data-i="${i}" title="Verknüpfung lösen (die PDF bleibt auf dem Schreibtisch)">✕</button></div>` : `<div class="pp-zeile"><button class="btn klein" data-pp="pdfNeu" data-i="${i}" title="Vorhandene PDF auswählen oder neue hochladen">📎 PDF verknüpfen …</button></div>`; })()}
+      ${r.typ === 'Arbeitsblatt' ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 Blatt öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}${geMatChip(blatt.id)}</span>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues Arbeitsblatt anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ Arbeitsblatt erstellen</button><button class="btn klein" data-pp="blattWahl" data-i="${i}" title="Ein Blatt, das schon auf dem Schreibtisch liegt, hier verknüpfen">Vorhandenes Blatt …</button>`}</div>` : ''}</div>`;
     }).join('')}
     <button class="btn klein" data-pp="resNeu">+ Ressource</button>
     <div class="h3">Arbeitszeit (Minuten)</div>
@@ -9284,6 +9321,7 @@ $('#btnM365').onclick = m365Dialog;
    – HeLP Planzeilen: ein Eintrag je Lernaufgabe (ZeileId = Id der LA) und einer für den Plankopf (ZeileId „kopf“),
      Inhalt als JSON. Wer zuletzt geändert hat und frühere Fassungen liefert SharePoint selbst (lastModifiedBy, Versionen).
    – HeLP Plankommentare: Kommentare je Zeile, Antworten über AntwortAuf, „erledigt“
+   – HeLP Planmaterial (Dokumentbibliothek): Blätter (.helpblatt) und PDFs des Plans, ein Ordner je Plan
    Im Plan steht dazu geteilt: { entwurf, besitzer, mitglieder, stand: { zeile: { item, etag, json, von, vonMail, zeit } }, gesehen: { zeile: etag } }.
    Das bleibt im Browser und kommt nicht in Dateien, die man weitergibt.
    Abgleich: nach jeder Änderung (kurz verzögert) und alle 30 Sekunden, solange der Plan offen ist. Hochgeladen werden nur
@@ -9297,7 +9335,9 @@ const GE_SPALTEN = {
 };
 const GE_FELDER = { entwuerfe: 'Title,EntwurfId,BesitzerEmail,Mitglieder', zeilen: 'Title,EntwurfId,ZeileId,Daten', kommentare: 'Title,EntwurfId,ZeileId,Text,AntwortAuf,Erledigt' };
 const GE_ANLEGEN_SCOPES = ['Sites.Manage.All'], GE_KOPF = 'kopf', GE_AUS_LS = LS('help-entwuerfe-aus');
-const GE = { site: null, liste: {}, entwuerfe: [], entwuerfeT: 0, kommentare: [], laeuft: false, nochmal: false, bald: null, status: '', fehler: '', intern: false, antwort: null };
+// Blätter und PDFs der gemeinsamen Entwürfe: Dokumentbibliothek, ein Ordner je Plan (Name = Id des Plans)
+const GE_BIBLIOTHEK = 'HeLP Planmaterial';
+const GE = { site: null, liste: {}, bibId: null, drive: null, entwuerfe: [], entwuerfeT: 0, kommentare: [], laeuft: false, nochmal: false, bald: null, status: '', fehler: '', intern: false, antwort: null };
 const geIch = () => pkMail(M.konto?.username);
 const geIchName = () => M.konto?.name || M.konto?.username || '';
 const geOpt = (extra = {}) => ({ scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' }, ...extra });
@@ -9314,12 +9354,15 @@ const geIni = (name, mail, extra = '') => `<span class="ge-ini${extra}" style="-
 
 /* ---------------------------------------------------------------- SharePoint */
 async function geSite() {
-  if (GE.site && Object.keys(GE_LISTEN).every(l => GE.liste[l])) return;
+  if (GE.site && Object.keys(GE_LISTEN).every(l => GE.liste[l]) && GE.drive) return;
   let url; try { url = new URL(LP.cfg.site || LP_SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
   const site = await graph(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,displayName,webUrl`, geOpt());
   const listen = await graphAlle(`/sites/${site.id}/lists?$select=id,displayName&$top=200`, geOpt());
   GE.site = site; GE.liste = Object.fromEntries(Object.entries(GE_LISTEN).map(([k, n]) => [k, listen.find(l => l.displayName === n)?.id]));
+  GE.bibId = listen.find(l => l.displayName === GE_BIBLIOTHEK)?.id || null;
   const fehlen = Object.entries(GE_LISTEN).filter(([k]) => !GE.liste[k]).map(([, n]) => n);
+  if (!GE.bibId) fehlen.push(GE_BIBLIOTHEK);
+  else GE.drive = (await graph(`/sites/${site.id}/lists/${GE.bibId}/drive?$select=id`, geOpt())).id;
   if (fehlen.length) throw Object.assign(new Error(`Auf der SharePoint-Seite „${site.displayName}“ fehlen die Listen ${fehlen.map(n => `„${n}“`).join(', ')}.`), { fehlen });
 }
 async function geListenAnlegen() {
@@ -9328,6 +9371,8 @@ async function geListenAnlegen() {
     const l = await graph(`/sites/${GE.site.id}/lists`, { scopes: GE_ANLEGEN_SCOPES, json: { displayName: n, columns: GE_SPALTEN[k].map(spalte), list: { template: 'genericList' } } });
     GE.liste[k] = l.id;
   }
+  if (!GE.bibId) GE.bibId = (await graph(`/sites/${GE.site.id}/lists`, { scopes: GE_ANLEGEN_SCOPES, json: { displayName: GE_BIBLIOTHEK, list: { template: 'documentLibrary' } } })).id;
+  GE.drive = (await graph(`/sites/${GE.site.id}/lists/${GE.bibId}/drive?$select=id`, geOpt())).id;
 }
 // Seite und Listen bereitstellen. Fehlen Listen, auf Nachfrage anlegen (geht nur mit dem Recht, die Seite zu verwalten)
 async function geBereit() {
@@ -9379,6 +9424,97 @@ function geFokusZeile() {
   return P.sel && P.sel !== 'kopf' ? P.sel : GE_KOPF;
 }
 
+/* ---------------------------------------------------------------- Material: Blätter und PDFs des Plans */
+const geHash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return s.length + '-' + h.toString(36); };
+// Inhalt, nicht Schreibweise: eingerückt (Editor) oder kompakt gespeichert ergibt denselben Fingerabdruck
+const geRecHash = r => { if (r.typ === 'pdf') return 'pdf-' + (r.daten?.size || 0); try { return geHash(JSON.stringify(JSON.parse(r.json))); } catch { return geHash(r.json || ''); } };
+const geMatName = r => r.typ === 'pdf' ? `${r.id}__${dateiName(r.meta?.titel || 'PDF')}.pdf` : `${r.id}.helpblatt`;
+const geMatId = name => String(name).split('__')[0].replace(/\.(helpblatt|pdf)$/i, '');
+const geMatTitel = r => `${r?.typ === 'pdf' ? 'die PDF' : 'das Blatt'} „${r?.meta?.titel || 'Ohne Titel'}“`;
+// Datei aus der Bibliothek auf den Schreibtisch legen; gibt den Fingerabdruck des gespeicherten Inhalts zurück
+async function geMaterialHolen(plan, x, alt) {
+  const it = await graph(`/drives/${GE.drive}/items/${x.id}`, geOpt());
+  const res = await fetch(it['@microsoft.graph.downloadUrl']);
+  if (!res.ok) throw new Error(`„${x.name}“ ließ sich nicht laden (${res.status}).`);
+  const id = geMatId(x.name), planMeta = { plan: plan.plan.planname || '', planId: plan.id };
+  const zeit = Date.parse(x.lastModifiedDateTime) || Date.now(), stapel = alt ? alt.stapel : P.stapel;
+  if (S.doc?.id === id) { clearTimeout(saveT); S.doc = null; }
+  if (/\.pdf$/i.test(x.name)) {
+    const daten = new Blob([await res.blob()], { type: 'application/pdf' }), titel = x.name.split('__').slice(1).join('__').replace(/\.pdf$/i, '') || 'PDF';
+    const rec = { id, typ: 'pdf', meta: { ...(alt?.meta || {}), titel, ...planMeta, groesse: daten.size, dateiname: titel + '.pdf' }, geaendert: zeit, daten, stapel };
+    await DB.put(rec); return geRecHash(rec);
+  }
+  const d = normDoc({ ...JSON.parse(await res.text()), id }); Object.assign(d.meta, planMeta);
+  // wie beim Öffnen und Speichern im Editor: Layout berechnen, nur benutzte Bilder –
+  // sonst ändert schon das erste Öffnen den Inhalt und das Blatt würde ohne Änderung neu hochgeladen
+  await layoutFlow(d);
+  const benutzt = new Set(d.seiten.flatMap(sx => sx.elemente.map(e => e.asset)).concat(d.meta.kopfbild).filter(Boolean));
+  const assets = Object.fromEntries(Object.entries(d.assets).filter(([k]) => benutzt.has(k)));
+  const json = JSON.stringify({ format: 'helpblatt', version: 1, id, meta: d.meta, assets, seiten: d.seiten });
+  const rec = { id, meta: clone(d.meta), geaendert: zeit, json, original: alt?.original || json, stapel, ...(alt?.ord != null ? { ord: alt.ord } : {}) };
+  await DB.put(rec); return geRecHash(rec);
+}
+// Abgleich wie bei den Zeilen: Fingerabdruck des Inhalts statt Text, eTag der Datei statt des Listeneintrags
+async function geMaterialAbgleich(plan) {
+  if (!DB.db || !GE.drive) return false;
+  const g = plan.geteilt, stand = g.material ||= {}; g.gesehenM ||= {};
+  let server = [];
+  try { server = (await graphAlle(`/drives/${GE.drive}/root:/${encodeURIComponent(plan.id)}:/children?$select=id,name,eTag,size,file,lastModifiedBy,lastModifiedDateTime&$top=200`, geOpt({ still: true }))).filter(x => x.file); }
+  catch (e) { if (e.status !== 404) throw e; }
+  const remote = new Map(server.map(x => [geMatId(x.name), x]));
+  const lokalListe = async () => { const m = await planMaterialSammeln(plan); return new Map([...m.blaetter, ...m.pdfs].map(r => [r.id, r])); };
+  let lokal = await lokalListe(), geaendert = false;
+  const meldungen = [];
+  // 1. Was andere hochgeladen oder geändert haben
+  for (const [id, x] of remote) {
+    const s = stand[id], r = lokal.get(id) || await DB.get(id), neu = { item: x.id, etag: x.eTag, name: x.name, ...geVon(x) };
+    if (s && s.etag === x.eTag) continue;
+    if (r && !s) { if ((r.geaendert || 0) >= (Date.parse(x.lastModifiedDateTime) || 0)) { stand[id] = { ...neu, hash: null }; continue; } }
+    else if (r && geRecHash(r) !== s.hash) {
+      const ihre = await geKonfliktFragen(geMatTitel(r), neu.von);
+      if (P.plan !== plan) return false;
+      if (!ihre) { stand[id] = { ...neu, hash: null }; continue; }
+    }
+    stand[id] = { ...neu, hash: await geMaterialHolen(plan, x, r) }; geaendert = true;
+  }
+  // 2. Was andere aus dem Plan genommen haben (selbst Geändertes bleibt und wird neu hochgeladen)
+  for (const id of Object.keys(stand)) if (!remote.has(id)) {
+    const r = lokal.get(id);
+    if (r && stand[id].hash && geRecHash(r) === stand[id].hash) {
+      if (S.doc?.id === id) { clearTimeout(saveT); S.doc = null; }
+      await DB.del(id); geaendert = true; meldungen.push(`${geMatTitel(r)} wurde von jemand anderem aus dem Plan genommen.`);
+    }
+    delete stand[id];
+  }
+  if (geaendert) { await ladeLib(); lokal = await lokalListe(); }
+  // 3. Eigenes hochladen (neu, geändert, umbenannt)
+  for (const [id, r] of lokal) {
+    const s = stand[id], h = geRecHash(r), name = geMatName(r);
+    if (s?.item && s.name !== name) { await graph(`/drives/${GE.drive}/items/${s.item}`, geOpt({ method: 'PATCH', json: { name } })); s.name = name; }
+    if (s && s.hash === h) continue;
+    const blob = r.typ === 'pdf' ? r.daten : new Blob([r.json], { type: 'application/json' });
+    const it = await graphHochladen(`/drives/${GE.drive}/root:/${encodeURIComponent(plan.id)}/${encodeURIComponent(name)}`, blob, geOpt());
+    stand[id] = { item: it.id, etag: it.eTag, name, hash: h, von: geIchName(), vonMail: geIch(), zeit: it.lastModifiedDateTime || new Date().toISOString() };
+  }
+  // 4. Selbst aus dem Plan Genommenes entfernen – nur, wenn es wirklich nicht mehr zum Plan gehört
+  for (const id of Object.keys(stand)) if (!lokal.has(id)) {
+    const r = await DB.get(id);
+    if (r && (r.meta?.planId === plan.id || (!r.meta?.planId && r.meta?.plan === plan.plan.planname))) continue;
+    await graph(`/drives/${GE.drive}/items/${stand[id].item}`, geOpt({ method: 'DELETE' })).catch(e => { if (e.status !== 404) throw e; });
+    delete stand[id];
+  }
+  meldungen.forEach((m, i) => setTimeout(() => toast(m), 400 + i * 2500));
+  return geaendert;
+}
+// „neu“: von anderen geändert und hier noch nicht angesehen
+function geMatNeu(id) { const g = P.plan?.geteilt, s = g?.material?.[id]; return !!(s?.etag && s.vonMail && s.vonMail !== geIch() && g.gesehenM?.[id] !== s.etag); }
+function geMatGesehen(id) { const g = P.plan?.geteilt, s = g?.material?.[id]; if (s?.etag) (g.gesehenM ||= {})[id] = s.etag; }
+function geMatChip(id) {
+  const s = P.plan?.geteilt?.material?.[id]; if (!s?.von) return '';
+  const neu = geMatNeu(id), wer = s.vonMail === geIch() ? 'dir' : s.von;
+  return `<span class="ge-chip" title="${neu ? 'Neu geändert' : 'Zuletzt geändert'} von ${esc(wer)} · ${geWann(s.zeit)}">${geIni(s.von, s.vonMail, neu ? ' neu' : '')}${neu ? '<b class="ge-neu">neu</b>' : ''}</span>`;
+}
+
 /* ---------------------------------------------------------------- Abgleich */
 const geBald = (ms = 2500) => { clearTimeout(GE.bald); GE.bald = setTimeout(geAbgleich, ms); };
 async function geZeileSchreiben(plan, zid, lj) {
@@ -9407,7 +9543,7 @@ async function geAbgleich() {
   if (!plan?.geteilt || !M.cfg || !M.konto) return;
   if (GE.laeuft) { GE.nochmal = true; return; }
   GE.laeuft = true; GE.nochmal = false; GE.status = 'laeuft'; geKnopf();
-  const vorher = JSON.stringify([GE.kommentare, plan.geteilt.stand]);
+  const vorher = JSON.stringify([GE.kommentare, plan.geteilt.stand, plan.geteilt.material]);
   let geaendert = false;
   try {
     await geSite();
@@ -9456,6 +9592,8 @@ async function geAbgleich() {
       await graph(`${geB('zeilen')}/items/${stand[zid].item}`, geOpt({ method: 'DELETE' })).catch(e => { if (e.status !== 404) throw e; });
       delete stand[zid];
     }
+    if (await geMaterialAbgleich(plan)) geaendert = true;
+    if (P.plan !== plan) return;
     g.zuletzt = Date.now(); GE.status = 'ok'; GE.fehler = '';
   } catch (e) {
     console.warn('Gemeinsamer Entwurf', e);
@@ -9464,7 +9602,7 @@ async function geAbgleich() {
     GE.laeuft = false;
     if (P.plan === plan) {
       GE.intern = true; try { await planSpeichernJetzt(); } finally { GE.intern = false; }
-      if (geaendert || JSON.stringify([GE.kommentare, plan.geteilt?.stand]) !== vorher) planRender({ panel: !$('#plPanel').contains(document.activeElement) });
+      if (geaendert || JSON.stringify([GE.kommentare, plan.geteilt?.stand, plan.geteilt?.material]) !== vorher) planRender({ panel: !$('#plPanel').contains(document.activeElement) });
     }
     geKnopf();
     if (GE.nochmal) geBald(400);
@@ -9522,7 +9660,7 @@ async function geTeilenDialog() {
   const person = (m, knopf = '') => `<div class="ge-person">${geIni(m.name, m.mail)}<span>${esc(m.name)}${m.mail === g?.besitzer ? ' <small>hat eingeladen</small>' : ''}${m.mail === ich ? ' <small>(du)</small>' : ''}<small class="ge-mail">${esc(m.mail)}</small></span>${knopf}</div>`;
   const bg = modal(g ? 'Gemeinsamer Entwurf' : 'Kolleg:innen einladen', `
     ${g ? `<div class="ge-mitglieder">${mitglieder.map(m => person(m, istBesitzer && m.mail !== ich ? `<button class="btn klein ghost" data-ge-weg="${esc(m.mail)}" title="Ausladen">✕</button>` : '')).join('')}</div>`
-      : '<p style="margin-top:0">Eingeladene finden den Plan in HeLP Desk unter <b>„Mit mir geteilt“</b> und können ihn mitbearbeiten. Bei jeder Lernaufgabe seht ihr, wer sie zuletzt geändert hat, und ihr könnt kommentieren.</p>'}
+      : '<p style="margin-top:0">Eingeladene finden den Plan in HeLP Desk unter <b>„Mit mir geteilt“</b> und können ihn mitbearbeiten. Arbeitsblätter und PDFs des Plans werden mitgeteilt. Bei jeder Lernaufgabe und jedem Blatt seht ihr, wer zuletzt geändert hat, und ihr könnt kommentieren.</p>'}
     <label class="f"><span>${g ? 'Weitere einladen' : 'Wen möchtest du einladen?'}</span><input id="geSuche" placeholder="Namen eingeben …" autocomplete="off"></label>
     <div id="geTreffer" class="ge-treffer"></div><div id="geWahl"></div>
     ${g ? `<div class="ge-unten"><small>${GE.status === 'fehler' ? '⚠ ' + esc(GE.fehler) : g.zuletzt ? 'Zuletzt abgeglichen ' + geWann(new Date(g.zuletzt).toISOString()) : ''}</small><button class="btn klein" data-ge-d="jetzt">⟳ Jetzt abgleichen</button>${istBesitzer ? '<button class="btn klein gefahr" data-ge-d="beenden">Teilen beenden</button>' : '<button class="btn klein gefahr" data-ge-d="verlassen">Entwurf verlassen</button>'}</div>` : ''}`,
@@ -9620,10 +9758,12 @@ function geChip(zid, ausgewaehlt) {
   const g = P.plan?.geteilt; if (!g) return '';
   const s = g.stand?.[zid], ich = geIch(), n = GE.kommentare.filter(c => c.zid === zid && !c.antwortAuf && !c.erledigt).length;
   g.gesehen ||= {};
+  const mat = zid === GE_KOPF ? [] : (planLA(zid)?.ressourcen || []).flatMap(r => [r.blatt, r.pdf]).filter(Boolean);
   if (ausgewaehlt && s?.etag) g.gesehen[zid] = s.etag;
-  const neu = !!(s?.etag && s.vonMail && s.vonMail !== ich && g.gesehen[zid] !== s.etag);
+  if (ausgewaehlt) mat.forEach(geMatGesehen);
+  const neu = !!(s?.etag && s.vonMail && s.vonMail !== ich && g.gesehen[zid] !== s.etag), matNeu = mat.filter(geMatNeu).length;
   const wer = s?.vonMail === ich ? 'dir' : s?.von;
-  return `<span class="ge-chip nodruck">${s?.von ? `<span title="${neu ? 'Neu geändert' : 'Zuletzt geändert'} von ${esc(wer)} · ${geWann(s.zeit)}">${geIni(s.von, s.vonMail, neu ? ' neu' : '')}</span>${neu ? '<b class="ge-neu">neu</b>' : ''}` : ''}${n ? `<span class="ge-blase" title="${n} offene${n === 1 ? 'r' : ''} Kommentar${n === 1 ? '' : 'e'}">💬 ${n}</span>` : ''}</span>`;
+  return `<span class="ge-chip nodruck">${s?.von ? `<span title="${neu ? 'Neu geändert' : 'Zuletzt geändert'} von ${esc(wer)} · ${geWann(s.zeit)}">${geIni(s.von, s.vonMail, neu ? ' neu' : '')}</span>${neu ? '<b class="ge-neu">neu</b>' : ''}` : ''}${matNeu ? `<b class="ge-neu" title="Material von anderen geändert">📝 neu</b>` : ''}${n ? `<span class="ge-blase" title="${n} offene${n === 1 ? 'r' : ''} Kommentar${n === 1 ? '' : 'e'}">💬 ${n}</span>` : ''}</span>`;
 }
 // In der Seitenleiste: zuletzt geändert, Verlauf, Kommentare
 function geAbschnitt(zid) {
