@@ -14,7 +14,12 @@
   var beta = /\/beta\/manager\//.test(location.pathname);
   var ziel = 'https://jaenes.github.io/help-manager/' + (beta ? 'beta/' : '');
   document.getElementById('ziel').href = ziel; document.getElementById('ziel').textContent = ziel.replace('https://', '');
-  var weiter = function () { location.replace(ziel); };
+  // Im App-Fenster von HeLP Desk: den Manager in einem normalen Browser-Tab öffnen und HeLP Desk wieder zeigen
+  var imAppFenster = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches;
+  var weiter = function () {
+    if (imAppFenster) { window.open(ziel, '_blank', 'noopener'); location.replace('../'); }
+    else location.replace(ziel);
+  };
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) {
     return Promise.all(rs.filter(function (r) { return /\/manager\/$/.test(new URL(r.scope).pathname); }).map(function (r) { return r.unregister(); }));
   }).then(weiter, weiter); else weiter();
