@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Die Live-Version mischt sich nicht in die Beta ein (die liegt in einem Unterordner)
   if (KANAL === 'live' && url.pathname.startsWith(BASIS + 'beta/')) return;
+  // HeLP Manager (Unterordner manager/) hat einen eigenen Offline-Speicher
+  if (url.pathname.startsWith(BASIS + 'manager/')) return;
   // Die Microsoft-Anmeldung (msal/) lädt nur, wer die Teams-Anbindung aktiviert hat – sie kommt erst beim ersten Abruf in den Speicher.
   const merken = url.pathname.startsWith(BASIS + 'msal/');
   e.respondWith(

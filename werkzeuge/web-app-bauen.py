@@ -121,4 +121,35 @@ with open(os.path.join(basis, 'werkzeuge', 'sw.vorlage.js'), encoding='utf-8') a
     sw = f.read().replace('__VERSION__', version).replace('__KANAL__', kanal)
 with open(os.path.join(ziel, 'sw.js'), 'w', encoding='utf-8') as f:
     f.write(sw)
+# HeLP Manager (eigene App im Unterordner manager/, gleiche Anmeldung wie HeLP Desk: ../msal, ../anmelden.html)
+mziel = os.path.join(ziel, 'manager')
+os.makedirs(os.path.join(mziel, 'icons'), exist_ok=True)
+mquelle = os.path.join(basis, 'werkzeuge', 'manager')
+with open(os.path.join(basis, 'HeLP-Manager.html'), encoding='utf-8') as f:
+    mseite = f.read()
+mtitel = '<title>HeLP Manager</title>'
+assert mtitel in mseite
+with open(os.path.join(mquelle, 'manifest.webmanifest'), encoding='utf-8') as f:
+    mmanifest = json.load(f)
+if arg.beta:
+    mmanifest['name'] = 'HeLP Manager Beta'
+    mmanifest['short_name'] = 'Manager Beta'
+mmanifest_txt = json.dumps(mmanifest, ensure_ascii=False, indent=2) + '\n'
+with open(os.path.join(mziel, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
+    f.write(mmanifest_txt)
+for n in icons:
+    shutil.copyfile(os.path.join(icon_quelle, n), os.path.join(mziel, 'icons', n))
+shutil.copyfile(os.path.join(basis, 'werkzeuge', 'assets', 'logo.png'), os.path.join(mziel, 'logo.png'))
+for n in ('karte-hintergrund.jpg', 'schullogo.png'):
+    shutil.copyfile(os.path.join(mquelle, n), os.path.join(mziel, n))
+mmetas = ['<meta name="help-webapp" content="1">', f'<meta name="help-kanal" content="{kanal}">']
+mversion = hashlib.sha256((mseite + mmanifest_txt).encode('utf-8')).hexdigest()[:12]
+mmetas.append(f'<meta name="help-version" content="{mversion}">')
+with open(os.path.join(mziel, 'index.html'), 'w', encoding='utf-8') as f:
+    f.write(mseite.replace(mtitel, mtitel + '\n' + '\n'.join(mmetas), 1))
+with open(os.path.join(mquelle, 'sw.js'), encoding='utf-8') as f:
+    msw = f.read().replace('__VERSION__', mversion).replace('__KANAL__', kanal)
+with open(os.path.join(mziel, 'sw.js'), 'w', encoding='utf-8') as f:
+    f.write(msw)
+
 print(f'web-app ({kanal}) gebaut nach {os.path.relpath(ziel, basis)}, Version {version}, {len(neuigkeiten)} Neuigkeiten | E-Mail-Knopf:', 'an' if feedback.get('mail') else 'aus')
