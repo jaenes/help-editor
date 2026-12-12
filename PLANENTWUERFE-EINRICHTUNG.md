@@ -7,7 +7,8 @@ Mit **👥 Einladen** arbeiten Lehrkräfte gemeinsam an einem HeLP-Plan, samt se
 | **HeLP Planentwürfe** | ein Eintrag je geteiltem Plan: wer eingeladen ist |
 | **HeLP Planzeilen** | ein Eintrag je Lernaufgabe und einer für den Plankopf, Inhalt als JSON |
 | **HeLP Plankommentare** | Kommentare und Antworten je Lernaufgabe |
-| **HeLP Planmaterial** (Dokumentbibliothek) | Arbeitsblätter (`.helpblatt`) und PDFs der Pläne, ein Ordner je Plan |
+| **HeLP Planmaterial** (Dokumentbibliothek) | Arbeitsblätter (`.helpblatt`) und PDFs der Pläne, ein Ordner je Plan; im Ordner `Plandatenbank` die veröffentlichten Planpakete |
+| **HeLP Plandatenbank** | ein Eintrag je veröffentlichtem Plan (Erläuterung, Fach, Bildungsgang, Autor:innen, Fassung) |
 
 Nur Lehrkräfte brauchen Zugriff. Schüler:innen dürfen diese Listen **nicht** sehen.
 
@@ -54,9 +55,11 @@ Auf der HeLP-Seite **Neu → Liste → Leere Liste**. Spaltennamen **genau so** 
 
 **HeLP Planmaterial**: **Neu → Dokumentbibliothek**, Name `HeLP Planmaterial`. Keine eigenen Spalten nötig. **Versionsverwaltung** eingeschaltet lassen. HeLP Desk legt darin je Plan einen Ordner an.
 
+**HeLP Plandatenbank**: Liste mit den Spalten `PlanId` (Text, indiziert), `Fach`, `Kurs`, `Fassung`, `Umfang`, `DateiId` (je Text) und `Beschreibung`, `Autoren`, `Neu` (je mehrere Textzeilen, nur Text). Kommentare zu veröffentlichten Plänen landen in „HeLP Plankommentare“ (EntwurfId `pdb:<PlanId>`).
+
 ## Rechte
 
-Für alle drei Listen und die Bibliothek: **Einstellungen → Berechtigungen für diese Liste → Vererbung beenden** → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Bearbeiten**. Keine Schülergruppe. E-Mail-Einladung abwählen.
+Für alle Listen und die Bibliothek: **Einstellungen → Berechtigungen für diese Liste → Vererbung beenden** → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Bearbeiten**. Keine Schülergruppe. E-Mail-Einladung abwählen.
 
 ## Was HeLP Desk braucht
 

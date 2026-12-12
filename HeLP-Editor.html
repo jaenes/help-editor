@@ -1683,6 +1683,46 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 }
 /* Gemeinsame Entwürfe */
 #plTeilen.an{border-color:#B9D3FF;background:#F2F7FF}
+#plVeroeff.an{border-color:#E9C9A0;background:#FFF8EE}
+/* Plandatenbank */
+.pdb-bg .modal{width:min(880px,94vw)}
+.pdb-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pdb-filter input[type=search]{flex:1 1 240px}
+.pdb-filter input,.pdb-filter select{border:1px solid var(--ui-line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;background:#fff}
+.pdb-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pdb-karte{border:1px solid var(--ui-line);border-radius:12px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.pdb-karte:hover{border-color:#C9C3D6;box-shadow:0 4px 14px rgba(40,30,60,.08)}
+.pdb-k-kopf{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.pdb-k-kopf b{flex:1 1 100%;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.pdb-tag{font-size:11px;background:#F1EEF6;color:#5A4E70;border-radius:20px;padding:2px 8px}
+.pdb-autoren{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--ui-muted);min-width:0}
+.pdb-autoren span:last-child{margin-left:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdb-beschr{margin:0;font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-line}
+.pdb-beschr.voll{display:block;-webkit-line-clamp:none;font-size:13.5px;margin:10px 0}
+.pdb-meta{font-size:11.5px;color:var(--ui-muted)}
+.pdb-akt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.pdb-neu{font-size:11.5px;font-weight:700;color:#B4571A}
+.pdb-hast{font-size:11.5px;color:#1B7F4B}
+.pdb-d-kopf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.pdb-d-kopf .pdb-autoren{margin-left:6px}
+.pdb-neu-box{background:#FFF6E8;border:1px solid #F0D3A8;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.pdb-h{font-size:14px;margin:16px 0 6px}
+.pdb-ls{font-size:13px;background:#F7F6FA;border-radius:10px;padding:8px 12px}
+.pdb-ls b{display:block;font-size:12px;color:var(--ui-muted);margin-bottom:2px}
+.pdb-las{margin:0;padding-left:0;list-style:none;font-size:13px}
+.pdb-las li{padding:3px 0;border-bottom:1px solid #F0EEF3}
+.pdb-las li.vt{padding-left:18px;color:#555}
+.pdb-mat{display:flex;flex-wrap:wrap;gap:6px}
+.pdb-mat span{font-size:12px;background:#F4F8F4;border:1px solid #DCEBDC;border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
+.pdb-vorschau{background:#F7F6FA;border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.pdb-vorschau b{display:block}.pdb-vorschau span{font-size:12px;color:var(--ui-muted)}
+#pdbBeschr,#pdbNeu,#pdbKText{font:inherit;font-size:13.5px}
+.pdb-zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pdb-autorwahl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}
+.pdb-autorwahl .pp-check{display:flex;align-items:center;gap:5px}
+.pdb-herkunft{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;background:#F7F6FA;border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.pdb-herkunft span{flex:1}
+.pdb-herkunft.neu{background:#FFF6E8;border:1px solid #F0D3A8}
 .ge-ini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--c,#888);color:#fff;font-size:10px;font-weight:700;flex:none;letter-spacing:.02em}
 .ge-ini.neu{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ui-pink)}
 .ge-chip{display:inline-flex;align-items:center;gap:5px;margin-left:6px;vertical-align:middle;font-weight:400}
@@ -1890,6 +1930,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <symbol id="i-blatt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></g></symbol>
         <symbol id="i-oeffnen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></g></symbol>
         <symbol id="i-beispiel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></g></symbol>
+        <symbol id="i-pdb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h4v15H4zM9.5 4.5h4v15h-4z"/><path d="M15 6.2l3.8-1 3.4 13.6-3.8 1z"/><path d="M4 8h4M9.5 8h4M4 16h4M9.5 16h4"/></g></symbol>
         <symbol id="i-woche" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2.2L15.5 12"/></g></symbol>
         <symbol id="i-lernprofis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.8" cy="9" r="2.5"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5.5 4.6"/></g></symbol>
         <symbol id="i-stethoskop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5H4v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M8.5 13v2.5a4.5 4.5 0 0 0 9 0V13"/><circle cx="17.5" cy="10.5" r="2.5"/></g></symbol>
@@ -1905,6 +1946,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
       <button class="sa-werkzeug hidden" id="saLernprofis" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><svg><use href="#i-lernprofis"/></svg><b>Lernprofis</b></button>
       <button class="sa-werkzeug hidden" id="saPunkte" title="Punktekonto: Einreichungen bestätigen, Anwesenheit, Kontostände"><svg><use href="#i-punkte"/></svg><b>Punktekonto</b></button>
       <button class="sa-werkzeug hidden" id="saProzess" title="Prozessnote: Zielvereinbarungen, Reflexionen und Abschluss der Lernenden bewerten"><svg><use href="#i-prozess"/></svg><b>Prozessnote</b></button>
+      <button class="sa-werkzeug hidden" id="saPdb" title="Plandatenbank: fertige Pläne von Kolleg:innen finden, übernehmen und kommentieren"><svg><use href="#i-pdb"/></svg><b>Plandatenbank</b></button>
       <span class="sa-luecke"></span>
       <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
         <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
@@ -1929,6 +1971,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
     <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn" id="plProzess" title="Prozessnote: Zielvereinbarung, Reflexion je Lernaufgabe und Abschlussreflexion in der HeLP-App"><svg><use href="#i-prozess"/></svg><span>Prozessnote</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
+    <button class="btn hidden" id="plVeroeff" title="Diesen Plan in der Plandatenbank veröffentlichen">📚 <span>Veröffentlichen</span></button>
     <button class="btn hidden" id="plTeilen" title="Kolleg:innen zu diesem Plan einladen und gemeinsam daran arbeiten">👥 <span>Einladen</span></button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
@@ -4408,7 +4451,7 @@ function renderStart() {
     return `<div class="karte blatt plan-karte" data-id="${r.id}" draggable="true" title="Plan öffnen · ziehen, um ihn auf einen Stapel zu legen">
       <div class="blatt-papier plan-papier"><div class="pmini"><div class="pm-kopf"><div class="pm-meta"><b>${esc(o.plan.planname || 'Neuer HeLP-Plan')}</b><i></i><i></i></div>${LOGO ? `<img src="${LOGO}" alt="">` : ''}</div><div class="pm-ls"></div>
         ${las.slice(0, 8).map(l => `<div class="pm-z" style="--c:${PLAN_STUFE[l.vertiefungsstufe]?.farbe || '#ccc'};--e:${l.vertiefungsstufe * 6}%"><span></span><b>${esc(laNummer(l) + ' ' + (l.titel || ''))}</b></div>`).join('')}</div>${o.status !== 'Fertig' ? '<span class="pm-status">Entwurf</span>' : ''}</div>
-      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}${o.geteilt ? ' <span title="Gemeinsamer Entwurf">👥</span>' : ''}</b><span>${o.geteilt ? 'Gemeinsamer Entwurf' : 'HeLP-Plan'} · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}${o.veroeffentlicht ? ' <span title="In der Plandatenbank veröffentlicht">📚</span>' : ''}${o.geteilt ? ' <span title="Gemeinsamer Entwurf">👥</span>' : ''}</b><span>${o.geteilt ? 'Gemeinsamer Entwurf' : 'HeLP-Plan'} · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
       <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpplan-Datei speichern">Datei</button><button class="btn klein gefahr" data-k="loeschen" title="Plan vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}</div></div>`;
   };
 
@@ -4983,6 +5026,8 @@ function normPlan(raw = {}) {
     punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
     prozessnote: raw.format === 'helpplan' ? pnNorm(raw.prozessnote) : null,
     geteilt: raw.format === 'helpplan' && raw.geteilt?.entwurf ? raw.geteilt : null,
+    veroeffentlicht: raw.format === 'helpplan' && raw.veroeffentlicht?.id ? raw.veroeffentlicht : null,
+    herkunft: raw.format === 'helpplan' && raw.herkunft?.id ? raw.herkunft : null,
   };
   planSortieren(doc);
   return doc;
@@ -5054,6 +5099,7 @@ function planOeffnenDoc(doc, stapel, sel = null) {
   planZeigen(); $('.pl-canvas').scrollTop = 0;
   planSpeichern(true);
   if (doc.geteilt) geBald(100);
+  if (doc.herkunft) setTimeout(pdbHerkunftPruefen, 400);
 }
 function planOeffnen(rec) { planOeffnenDoc(normPlan(JSON.parse(rec.json)), rec.stapel); }
 function planNeu(vor = {}) {
@@ -5083,7 +5129,7 @@ function planMutate(fn, { panel = true } = {}) {
 function planUndo(zurueck = true) {
   const von = zurueck ? P.undo : P.redo, nach = zurueck ? P.redo : P.undo;
   if (!von.length) return;
-  nach.push(JSON.stringify(P.plan)); const geteilt = P.plan.geteilt; P.plan = JSON.parse(von.pop()); P.plan.geteilt = geteilt; planFeldAktiv = null;
+  nach.push(JSON.stringify(P.plan)); const { geteilt, veroeffentlicht } = P.plan; P.plan = JSON.parse(von.pop()); P.plan.geteilt = geteilt; P.plan.veroeffentlicht = veroeffentlicht; planFeldAktiv = null;
   if (P.sel && P.sel !== 'kopf' && !P.plan.lernaufgaben.some(l => l.id === P.sel)) P.sel = null;
   planRender(); planSpeichern();
 }
@@ -5097,7 +5143,7 @@ function planRender({ panel = true } = {}) {
   $('#plName').textContent = p.planname || 'Neuer HeLP-Plan';
   $('#plStatus').textContent = P.plan.status; $('#plStatus').className = 'pl-status ' + (P.plan.status === 'Fertig' ? 'ok' : '');
   $('#plUndo').disabled = !P.undo.length; $('#plRedo').disabled = !P.redo.length;
-  pkPlanKnopf(); pnPlanKnopf(); geKnopf();
+  pkPlanKnopf(); pnPlanKnopf(); geKnopf(); pdbKnopf();
   document.title = (p.planname || 'HeLP-Plan') + ' · HeLP Desk';
   if (panel) planPanel();
 }
@@ -5113,7 +5159,7 @@ function planPanel() {
   if (!la) {
     const p = P.plan.plan, bl = planBlaetter();
     setTimeout(() => bl.forEach(r => geMatGesehen(r.id)));
-    box.innerHTML = `<div class="pp-kopf"><b>Plankopf</b><span>Klicke in der Tabelle auf eine Lernaufgabe, um sie zu bearbeiten.</span></div>${geAbschnitt(GE_KOPF)}
+    box.innerHTML = `<div class="pp-kopf"><b>Plankopf</b><span>Klicke in der Tabelle auf eine Lernaufgabe, um sie zu bearbeiten.</span></div>${pdbHerkunftHTML()}${geAbschnitt(GE_KOPF)}
       ${f('p.planname', 'Planname', p.planname, { ph: 'z. B. Produktionstheorie 1' })}
       <div class="row2">${f('p.fach', 'Fach', p.fach, { liste: 'plFaecher' })}${f('p.kurs', 'Kurs', p.kurs, { ph: 'z. B. HBF, BG 12' })}</div>
       <div class="row2">${f('p.zeitraum', 'Zeitraum', p.zeitraum, { ph: '11.1' })}${f('p.schuljahr', 'Schuljahr', p.schuljahr, { ph: '2026/27' })}</div>
@@ -5768,7 +5814,7 @@ async function planPaketText(plan, m) {
 const mbText = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
 const anzahlText = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 // Plan als Datei speichern – mit Material fragt der Editor, ob es mit in die Datei soll
-const planOhneTeilen = p => { const { geteilt, ...rest } = p; return rest; };
+const planOhneTeilen = p => { const { geteilt, veroeffentlicht, ...rest } = p; return rest; };
 async function planDatei(plan = P.plan) {
   if (!plan) return;
   if (plan === P.plan) { if (S.doc) autosave(true); await planSpeichernJetzt(); await new Promise(r => setTimeout(r, 50)); }
@@ -6485,10 +6531,11 @@ function teamsKnopf() {
 function m365Knopf() {
   $('#plTeams')?.classList.toggle('hidden', !M.cfg);
   $('#saWoche')?.classList.toggle('hidden', !M.cfg);
+  $('#saPdb')?.classList.toggle('hidden', !M.cfg);
   $('#saLernprofis')?.classList.toggle('hidden', !M.cfg);
   $('#saPunkte')?.classList.toggle('hidden', !M.cfg);
   $('#saProzess')?.classList.toggle('hidden', !M.cfg);
-  teamsKnopf(); geKnopf(); geDesk();
+  teamsKnopf(); geKnopf(); pdbKnopf(); geDesk();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
   b.classList.toggle('an', !!M.konto);
@@ -9825,6 +9872,277 @@ $('#plPanel').addEventListener('change', async e => {
 });
 $('#plPanel').addEventListener('keydown', e => { if (e.target.id === 'geKText' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#plPanel [data-ge-senden]')?.click(); } });
 $('#plTeilen').onclick = geTeilenDialog;
+
+/* ================================================================ Plandatenbank
+   Fertige Pläne für alle Lehrkräfte der Schule veröffentlichen, finden, übernehmen und kommentieren.
+   SharePoint: Liste „HeLP Plandatenbank“ (ein Eintrag je Plan) und das Planpaket als Datei in der
+   Bibliothek „HeLP Planmaterial“, Ordner „Plandatenbank“ (die Versionsverwaltung hebt frühere Fassungen auf).
+   Kommentare liegen in „HeLP Plankommentare“ mit EntwurfId „pdb:<Id>“.
+   Wer übernimmt, bekommt eine eigene Kopie (neue Ids) mit plan.herkunft = { id, fassung, titel, autoren };
+   wer veröffentlicht, merkt sich plan.veroeffentlicht = { id, item, fassung, zeit }. */
+const PDB_LISTE = 'HeLP Plandatenbank', PDB_ORDNER = 'Plandatenbank';
+const PDB_SPALTEN = [['PlanId', 'text', true], ['Fach', 'text'], ['Kurs', 'text'], ['Beschreibung', 'note'], ['Autoren', 'note'], ['Fassung', 'text'], ['Neu', 'note'], ['Umfang', 'text'], ['DateiId', 'text']];
+const PDB_FELDER = 'Title,PlanId,Fach,Kurs,Beschreibung,Autoren,Fassung,Neu,Umfang,DateiId';
+const PDB = { liste: null, eintraege: [], t: 0, filter: { q: '', fach: '', kurs: '', meine: false }, pakete: new Map() };
+const pdbB = () => `/sites/${GE.site.id}/lists/${PDB.liste}`;
+
+async function pdbBereit() {
+  if (!M.cfg) throw new Error('Die Plandatenbank braucht die Teams-Anbindung der Schule.');
+  if (!M.konto) { await m365Anmelden(); if (!M.konto) return false; }
+  if (!(await geBereit())) return false;
+  if (PDB.liste) return true;
+  const listen = await graphAlle(`/sites/${GE.site.id}/lists?$select=id,displayName&$top=200`, geOpt());
+  PDB.liste = listen.find(l => l.displayName === PDB_LISTE)?.id || null;
+  if (PDB.liste) return true;
+  if (!confirm(`Auf der SharePoint-Seite „${GE.site.displayName}“ fehlt die Liste „${PDB_LISTE}“.\n\nSoll HeLP Desk sie jetzt anlegen? Das geht, wenn du die HeLP-Seite verwalten darfst. Danach in SharePoint prüfen, dass nur Lehrkräfte Zugriff haben (Anleitung: PLANENTWUERFE-EINRICHTUNG.md).`)) return false;
+  const spalte = ([name, typ, index]) => ({ name, ...(index ? { indexed: true } : {}), ...(typ === 'note' ? { text: { allowMultipleLines: true, textType: 'plain', linesForEditing: 6 } } : { text: {} }) });
+  try { PDB.liste = (await graph(`/sites/${GE.site.id}/lists`, { scopes: GE_ANLEGEN_SCOPES, json: { displayName: PDB_LISTE, columns: PDB_SPALTEN.map(spalte), list: { template: 'genericList' } } })).id; }
+  catch (e) { throw new Error(`Die Liste ließ sich nicht anlegen (${e.message}). Bitte die Besitzer der HeLP-Seite, sie einzurichten – Anleitung: PLANENTWUERFE-EINRICHTUNG.md.`); }
+  toast('Die Liste für die Plandatenbank ist angelegt.');
+  return true;
+}
+function pdbAus(it) {
+  const f = it.fields || {}, u = it.createdBy?.user || {};
+  return {
+    item: String(it.id), id: f.PlanId || '', titel: f.Title || 'HeLP-Plan', fach: f.Fach || '', kurs: f.Kurs || '', beschreibung: f.Beschreibung || '',
+    autoren: (pkJson(f.Autoren, []) || []).filter(a => a?.mail).map(a => ({ mail: pkMail(a.mail), name: String(a.name || a.mail) })),
+    fassung: parseInt(f.Fassung, 10) || 1, neu: f.Neu || '', umfang: f.Umfang || '', datei: f.DateiId || '',
+    zeit: it.lastModifiedDateTime || it.createdDateTime || '', erstellt: it.createdDateTime || '', von: u.displayName || '',
+  };
+}
+async function pdbLaden(neu = false) {
+  if (!neu && PDB.t && Date.now() - PDB.t < 60e3) return PDB.eintraege;
+  const items = await graphAlle(`${pdbB()}/items?$top=500&$expand=fields($select=${PDB_FELDER})&$select=id,createdBy,createdDateTime,lastModifiedDateTime`, geOpt({ still: true }));
+  PDB.eintraege = items.map(pdbAus).filter(e => e.id).sort((a, b) => Date.parse(b.zeit) - Date.parse(a.zeit));
+  PDB.t = Date.now();
+  return PDB.eintraege;
+}
+const pdbAutor = e => !!e?.autoren.some(a => a.mail === geIch());
+const pdbAutorenText = e => e.autoren.map(a => a.name).join(', ') || e.von || '?';
+const pdbDatum = t => t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+// Meine übernommenen Kopien: Id des Eintrags → höchste Fassung, die ich habe
+function pdbKopien() {
+  const m = new Map();
+  S.plaene.forEach(r => { const h = pkJson(r.json, {})?.herkunft; if (h?.id) m.set(h.id, Math.max(m.get(h.id) || 0, h.fassung || 0)); });
+  return m;
+}
+function pdbUmfang(plan, m) {
+  const la = plan.lernaufgaben.filter(l => !l.vertiefungsstufe).length, vt = plan.lernaufgaben.length - la;
+  return [anzahlText(la, 'Lernaufgabe', 'Lernaufgaben') + (vt ? ` + ${anzahlText(vt, 'Vertiefung', 'Vertiefungen')}` : ''), m.blaetter.length && anzahlText(m.blaetter.length, 'Blatt', 'Blätter'), m.pdfs.length && anzahlText(m.pdfs.length, 'PDF', 'PDFs')].filter(Boolean).join(' · ');
+}
+
+/* ---------------------------------------------------------------- Veröffentlichen */
+async function pdbVeroeffentlichenDialog(plan = P.plan) {
+  if (!plan) return;
+  try { if (!(await pdbBereit())) return; await pdbLaden(true); } catch (e) { return toast(e.message); }
+  if (S.doc) autosave(true);
+  if (plan === P.plan) await planSpeichernJetzt();
+  const ich = geIch();
+  let key = plan.veroeffentlicht?.id || plan.id, alt = PDB.eintraege.find(e => e.id === key);
+  // Gleiche Id, aber von jemand anderem veröffentlicht (z. B. Plan als Datei bekommen): eigener Eintrag
+  if (alt && !pdbAutor(alt)) { key = uid(); alt = null; }
+  const m = await planMaterialSammeln(plan);
+  const kandidaten = geEindeutig([{ mail: ich, name: geIchName() }, ...(alt?.autoren || []), ...(plan.geteilt?.mitglieder || [])]);
+  const p = plan.plan;
+  const bg = modal(alt ? `Neue Fassung veröffentlichen` : 'In der Plandatenbank veröffentlichen', `
+    <p style="margin-top:0">${alt ? `„${esc(alt.titel)}“ ist seit dem ${esc(pdbDatum(alt.erstellt))} in der Plandatenbank (Fassung ${alt.fassung}). Wer den Plan übernommen hat, sieht, dass es eine neue Fassung gibt.` : 'Alle Lehrkräfte der Schule finden den Plan dann in der <b>Plandatenbank</b> und können ihn als eigene Kopie übernehmen und kommentieren. Schüler:innen sehen ihn nicht.'}</p>
+    <div class="pdb-vorschau"><b>${esc(p.planname || 'HeLP-Plan')}</b><span>${esc(pdbUmfang(plan, m))}</span></div>
+    ${m.fehlt.length ? `<div class="pe-warn">⚠ Nicht mehr auf dem Schreibtisch und deshalb nicht dabei: ${m.fehlt.map(t => '„' + esc(t) + '“').join(', ')}</div>` : ''}
+    <div class="pdb-zwei"><label class="f"><span>Fach</span><input id="pdbFach" value="${esc(alt?.fach || p.fach || '')}" placeholder="z. B. BWL"></label>
+    <label class="f"><span>Bildungsgang / Klasse</span><input id="pdbKurs" value="${esc(alt?.kurs || p.kurs || '')}" placeholder="z. B. BFS Wirtschaft"></label></div>
+    <label class="f"><span>Erläuterung für Kolleg:innen</span><textarea id="pdbBeschr" rows="5" placeholder="Worum geht es, für wen passt der Plan, wie lange dauert er, was ist beim Einsatz zu beachten?">${esc(alt?.beschreibung || '')}</textarea></label>
+    ${alt ? '<label class="f"><span>Was ist neu in dieser Fassung?</span><textarea id="pdbNeu" rows="2" placeholder="z. B. LA 3 überarbeitet, Lösungsblatt ergänzt"></textarea></label>' : ''}
+    <div class="f"><span>Autor:innen</span><div class="pdb-autorwahl">${kandidaten.map((a, i) => `<label class="pp-check">${a.mail === ich ? `<input type="checkbox" checked disabled>` : `<input type="checkbox" data-pdb-autor="${i}"${!alt || alt.autoren.some(x => x.mail === a.mail) ? ' checked' : ''}>`} ${geIni(a.name, a.mail)} ${esc(a.name)}${a.mail === ich ? ' <small>(du)</small>' : ''}</label>`).join('')}</div>
+    <small style="color:var(--ui-muted)">Autor:innen werden genannt und dürfen neue Fassungen veröffentlichen.</small></div>`,
+    [['Abbrechen', '', null], [alt ? 'Neue Fassung veröffentlichen' : 'Veröffentlichen', 'prim', async b => {
+      const beschreibung = $('#pdbBeschr', b).value.trim();
+      if (!beschreibung) { toast('Schreib kurz dazu, worum es geht – das hilft Kolleg:innen bei der Auswahl.'); $('#pdbBeschr', b).focus(); return false; }
+      const autoren = kandidaten.filter((a, i) => a.mail === ich || $(`[data-pdb-autor="${i}"]`, b)?.checked);
+      const knopf = $('footer .prim', b); knopf.disabled = true; knopf.textContent = 'Wird veröffentlicht …';
+      try {
+        await pdbVeroeffentlichen(plan, { key, alt, m, autoren, beschreibung, fach: $('#pdbFach', b).value.trim(), kurs: $('#pdbKurs', b).value.trim(), neu: $('#pdbNeu', b)?.value.trim() || '' });
+        toast(alt ? `Fassung ${plan.veroeffentlicht.fassung} ist veröffentlicht.` : `„${p.planname || 'HeLP-Plan'}“ ist jetzt in der Plandatenbank.`);
+      } catch (e) { knopf.disabled = false; knopf.textContent = 'Nochmal versuchen'; toast('Veröffentlichen hat nicht geklappt: ' + e.message); return false; }
+    }]]);
+  if (alt) {
+    const weg = document.createElement('button'); weg.className = 'btn ghost'; weg.textContent = 'Zurückziehen'; weg.style.marginRight = 'auto';
+    weg.onclick = async () => { if (await pdbZurueckziehen(alt, plan)) bg.remove(); };
+    $('footer', bg).prepend(weg);
+  }
+  setTimeout(() => $('#pdbBeschr', bg)?.focus(), 50);
+}
+async function pdbVeroeffentlichen(plan, { key, alt, m, autoren, beschreibung, fach, kurs, neu }) {
+  // herkunft bleibt drin: In der Plandatenbank steht dann „beruht auf …“
+  const text = await planPaketText(planOhneTeilen(plan), m);
+  const datei = await graphHochladen(`/drives/${GE.drive}/root:/${PDB_ORDNER}/${encodeURIComponent(key)}.helpplan`, new Blob([text], { type: 'application/json' }), { scopes: LP_SCOPES });
+  const fassung = (alt?.fassung || 0) + 1;
+  const fields = { Title: (plan.plan.planname || 'HeLP-Plan').slice(0, 250), PlanId: key, Fach: fach, Kurs: kurs, Beschreibung: beschreibung, Autoren: JSON.stringify(autoren), Fassung: String(fassung), Neu: neu, Umfang: pdbUmfang(plan, m), DateiId: datei?.id || '' };
+  let item = alt?.item;
+  if (item) await graph(`${pdbB()}/items/${item}/fields`, geOpt({ method: 'PATCH', json: fields }));
+  else item = String((await graph(`${pdbB()}/items`, geOpt({ json: { fields } }))).id);
+  plan.veroeffentlicht = { id: key, item, fassung, zeit: new Date().toISOString() };
+  PDB.t = 0; PDB.pakete.delete(key);
+  if (plan === P.plan) { await planSpeichernJetzt(); pdbKnopf(); }
+  else if (DB.db) { const r = await DB.get(plan.id); if (r) await DB.put({ ...r, json: JSON.stringify(plan) }); }
+}
+async function pdbZurueckziehen(e, plan) {
+  if (!confirm(`„${e.titel}“ aus der Plandatenbank zurückziehen?\n\nDer Eintrag, das Planpaket und die Kommentare werden gelöscht. Wer den Plan schon übernommen hat, behält seine Kopie. Dein Plan bleibt auf deinem Schreibtisch.`)) return false;
+  try {
+    await graph(`${pdbB()}/items/${e.item}`, geOpt({ method: 'DELETE' })).catch(x => { if (x.status !== 404) throw x; });
+    if (e.datei) await graph(`/drives/${GE.drive}/items/${e.datei}`, geOpt({ method: 'DELETE' })).catch(x => { if (x.status !== 404) throw x; });
+    const k = await graphAlle(`${geB('kommentare')}/items?$top=500&$filter=fields/EntwurfId eq '${geQ('pdb:' + e.id)}'&$select=id`, geOpt()).catch(() => []);
+    for (const c of k) await graph(`${geB('kommentare')}/items/${c.id}`, geOpt({ method: 'DELETE' })).catch(() => null);
+    PDB.eintraege = PDB.eintraege.filter(x => x.item !== e.item);
+    const eigen = plan?.veroeffentlicht?.id === e.id ? plan : S.plaene.map(r => pkJson(r.json, null)).find(x => x?.veroeffentlicht?.id === e.id);
+    if (eigen) {
+      eigen.veroeffentlicht = null;
+      if (eigen === P.plan || eigen.id === P.plan?.id) { if (P.plan) P.plan.veroeffentlicht = null; await planSpeichernJetzt(); pdbKnopf(); }
+      else if (DB.db) { const r = await DB.get(eigen.id); if (r) await DB.put({ ...r, json: JSON.stringify(eigen) }); }
+    }
+    toast('Aus der Plandatenbank zurückgezogen.');
+    return true;
+  } catch (x) { toast('Zurückziehen hat nicht geklappt: ' + x.message); return false; }
+}
+
+/* ---------------------------------------------------------------- Stöbern, ansehen, übernehmen */
+async function pdbPaket(e) {
+  if (PDB.pakete.has(e.id) && PDB.pakete.get(e.id).fassung === e.fassung) return PDB.pakete.get(e.id).raw;
+  const it = await graph(e.datei ? `/drives/${GE.drive}/items/${e.datei}` : `/drives/${GE.drive}/root:/${PDB_ORDNER}/${encodeURIComponent(e.id)}.helpplan`, geOpt());
+  const res = await fetch(it['@microsoft.graph.downloadUrl']);
+  if (!res.ok) throw new Error(`Das Planpaket ließ sich nicht laden (${res.status}).`);
+  const raw = JSON.parse(await res.text());
+  PDB.pakete.set(e.id, { fassung: e.fassung, raw });
+  return raw;
+}
+async function pdbUebernehmen(e) {
+  try {
+    toast('Plan wird geladen …');
+    const raw = clone(await pdbPaket(e));
+    delete raw.veroeffentlicht; delete raw.geteilt;
+    raw.herkunft = { id: e.id, fassung: e.fassung, titel: e.titel, autoren: pdbAutorenText(e) };
+    $$('.modal-bg.pdb-bg').forEach(x => x.remove());
+    await importieren(JSON.stringify(raw), { alsNeu: true });
+    setTimeout(() => toast(`„${e.titel}“ liegt jetzt als deine eigene Kopie auf dem Schreibtisch.`), 900);
+  } catch (x) { toast('Übernehmen hat nicht geklappt: ' + x.message); }
+}
+async function pdbDialog() {
+  const bg = modal('📚 Plandatenbank', '<p class="pp-leer">Die Plandatenbank wird geladen …</p>', [['Schließen', '', null]]);
+  bg.classList.add('pdb-bg');
+  try { if (!(await pdbBereit())) return bg.remove(); await pdbLaden(true); }
+  catch (e) { $('.inhalt', bg).innerHTML = `<p class="pe-warn">⚠ ${esc(e.message)}</p>`; return; }
+  const box = $('.inhalt', bg), f = PDB.filter;
+  const werte = k => [...new Set(PDB.eintraege.map(e => e[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  box.innerHTML = `<div class="pdb-filter"><input type="search" id="pdbQ" placeholder="🔍 Suchen (Titel, Thema, Autor:in …)" value="${esc(f.q)}">
+    <select id="pdbFachF"><option value="">Alle Fächer</option>${werte('fach').map(v => `<option${v === f.fach ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <select id="pdbKursF"><option value="">Alle Bildungsgänge</option>${werte('kurs').map(v => `<option${v === f.kurs ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <label class="pp-check"><input type="checkbox" id="pdbMeine"${f.meine ? ' checked' : ''}> nur meine</label></div><div id="pdbListe"></div>`;
+  const zeichnen = () => {
+    const kopien = pdbKopien(), q = f.q.trim().toLowerCase();
+    const liste = PDB.eintraege.filter(e => (!f.fach || e.fach === f.fach) && (!f.kurs || e.kurs === f.kurs) && (!f.meine || pdbAutor(e))
+      && (!q || [e.titel, e.beschreibung, e.fach, e.kurs, e.umfang, pdbAutorenText(e)].join(' ').toLowerCase().includes(q)));
+    $('#pdbListe', box).innerHTML = liste.length ? `<div class="pdb-liste">${liste.map(e => {
+      const habe = kopien.get(e.id), aelter = habe && habe < e.fassung;
+      return `<div class="pdb-karte" data-pdb-an="${e.item}">
+        <div class="pdb-k-kopf"><b>${esc(e.titel)}</b>${[e.fach, e.kurs].filter(Boolean).map(x => `<span class="pdb-tag">${esc(x)}</span>`).join('')}</div>
+        <div class="pdb-autoren">${e.autoren.map(a => geIni(a.name, a.mail)).join('')}<span>${esc(pdbAutorenText(e))}</span></div>
+        <p class="pdb-beschr">${esc(e.beschreibung)}</p>
+        <div class="pdb-meta">${esc(e.umfang)}${e.umfang ? ' · ' : ''}${e.fassung > 1 ? `Fassung ${e.fassung} · ` : ''}${esc(pdbDatum(e.zeit))}</div>
+        <div class="pdb-akt">${aelter ? `<span class="pdb-neu">Neue Fassung – du hast Fassung ${habe}</span>` : habe ? '<span class="pdb-hast">✓ übernommen</span>' : ''}${pdbAutor(e) ? '<span class="pdb-hast">von dir</span>' : ''}
+          <span style="flex:1"></span><button class="btn klein" data-pdb-an="${e.item}">Ansehen</button><button class="btn klein prim" data-pdb-nehmen="${e.item}">${aelter ? 'Neue Fassung holen' : habe ? 'Nochmal übernehmen' : 'Übernehmen'}</button></div>
+      </div>`;
+    }).join('')}</div>` : `<p class="pp-leer">${PDB.eintraege.length ? 'Nichts gefunden.' : 'Noch ist kein Plan veröffentlicht. Öffne einen fertigen Plan und klicke oben auf <b>📚 Veröffentlichen</b>.'}</p>`;
+  };
+  zeichnen();
+  $('#pdbQ', box).addEventListener('input', e => { f.q = e.target.value; zeichnen(); });
+  $('#pdbFachF', box).onchange = e => { f.fach = e.target.value; zeichnen(); };
+  $('#pdbKursF', box).onchange = e => { f.kurs = e.target.value; zeichnen(); };
+  $('#pdbMeine', box).onchange = e => { f.meine = e.target.checked; zeichnen(); };
+  box.addEventListener('click', e => {
+    const nehmen = e.target.closest('[data-pdb-nehmen]');
+    if (nehmen) return pdbUebernehmen(PDB.eintraege.find(x => x.item === nehmen.dataset.pdbNehmen));
+    const an = e.target.closest('[data-pdb-an]');
+    if (an && !e.target.closest('button:not([data-pdb-an])')) pdbAnsehen(PDB.eintraege.find(x => x.item === an.dataset.pdbAn));
+  });
+  setTimeout(() => $('#pdbQ', box)?.focus(), 50);
+}
+async function pdbAnsehen(e) {
+  if (!e) return;
+  const ich = geIch(), habe = pdbKopien().get(e.id);
+  const bg = modal(esc(e.titel), `
+    <div class="pdb-d-kopf">${[e.fach, e.kurs].filter(Boolean).map(x => `<span class="pdb-tag">${esc(x)}</span>`).join('')}<span class="pdb-autoren">${e.autoren.map(a => geIni(a.name, a.mail)).join('')}<span>${esc(pdbAutorenText(e))}</span></span></div>
+    <div class="pdb-meta">${esc(e.umfang)} · Fassung ${e.fassung} vom ${esc(pdbDatum(e.zeit))}${e.fassung > 1 ? ` · zuerst veröffentlicht am ${esc(pdbDatum(e.erstellt))}` : ''}</div>
+    <p class="pdb-beschr voll">${esc(e.beschreibung)}</p>
+    ${e.neu && e.fassung > 1 ? `<div class="pdb-neu-box"><b>Neu in Fassung ${e.fassung}:</b> ${esc(e.neu)}</div>` : ''}
+    <div id="pdbInhalt"><p class="pp-leer">Inhalt wird geladen …</p></div>
+    <h3 class="pdb-h">Kommentare</h3><div id="pdbKomm"><p class="pp-leer">…</p></div>`,
+    [['Schließen', '', null], [habe && habe < e.fassung ? 'Neue Fassung holen' : habe ? 'Nochmal übernehmen' : 'Übernehmen', 'prim', () => { pdbUebernehmen(e); }]]);
+  bg.classList.add('pdb-bg');
+  if (pdbAutor(e)) {
+    const weg = document.createElement('button'); weg.className = 'btn ghost'; weg.textContent = 'Zurückziehen'; weg.style.marginRight = 'auto';
+    weg.onclick = async () => { if (await pdbZurueckziehen(e)) { bg.remove(); $$('.modal-bg.pdb-bg').forEach(x => x.remove()); pdbDialog(); } };
+    $('footer', bg).prepend(weg);
+  }
+  // Lernaufgaben und Material aus dem Planpaket
+  pdbPaket(e).then(raw => {
+    const plan = normPlan(clone({ ...raw, material: undefined })), mat = raw.material || {};
+    const bl = (mat.blaetter || []).map(x => x.blatt?.meta?.titel || 'Blatt'), pd = (mat.pdfs || []).map(x => (x.meta?.titel || 'PDF').replace(/_+/g, ' '));
+    const h = raw.herkunft?.id && raw.herkunft.id !== e.id ? raw.herkunft : null;
+    $('#pdbInhalt', bg).innerHTML = `${h ? `<div class="pdb-meta" style="margin-bottom:8px">Beruht auf „${esc(h.titel || '')}“ von ${esc(h.autoren || '?')}</div>` : ''}${plan.plan.lernsituation ? `<div class="pdb-ls"><b>Lernsituation</b>${esc(richText(plan.plan.lernsituation).slice(0, 600))}</div>` : ''}
+      <h3 class="pdb-h">Lernaufgaben</h3><ol class="pdb-las">${plan.lernaufgaben.map(la => `<li${la.vertiefungsstufe ? ' class="vt"' : ''}><b>${esc(laNummer(la))}</b> ${esc(la.titel || '')}</li>`).join('')}</ol>
+      ${bl.length || pd.length ? `<h3 class="pdb-h">Material</h3><div class="pdb-mat">${bl.map(t => `<span>📝 ${esc(t)}</span>`).join('')}${pd.map(t => `<span>📄 ${esc(t)}</span>`).join('')}</div>` : ''}`;
+  }).catch(x => { $('#pdbInhalt', bg).innerHTML = `<p class="pe-warn">⚠ ${esc(x.message)}</p>`; });
+  // Kommentare
+  let komm = [], antwort = null;
+  const kZeichnen = () => {
+    const eintrag = c => `<div class="ge-k"><div class="ge-k-kopf">${geIni(c.von, c.vonMail)}<b>${esc(c.vonMail === ich ? 'Du' : c.von)}</b><small>${geWann(c.zeit)}</small>${c.vonMail === ich || pdbAutor(e) ? `<button class="btn klein ghost" data-pdb-kweg="${c.item}" title="Kommentar löschen">✕</button>` : ''}</div><div class="ge-k-text">${esc(c.text)}</div></div>`;
+    const faeden = komm.filter(c => !c.antwortAuf).map(c => `<div class="ge-faden">${eintrag(c)}${komm.filter(a => a.antwortAuf === c.item).map(eintrag).join('')}<div class="ge-k-akt"><button class="btn klein ghost" data-pdb-antw="${c.item}">Antworten</button></div></div>`).join('');
+    const an = antwort && komm.find(c => c.item === antwort);
+    $('#pdbKomm', bg).innerHTML = `${faeden ? `<div class="ge-komm">${faeden}</div>` : '<p class="pp-leer" style="margin:0 0 8px">Noch keine Kommentare. Erfahrungen aus dem Unterricht helfen allen.</p>'}
+      <div class="ge-schreiben">${an ? `<div class="ge-antw-auf">Antwort an ${esc(an.von)} <button class="btn klein ghost" data-pdb-antw="">✕</button></div>` : ''}<textarea id="pdbKText" rows="2" placeholder="${an ? 'Antwort …' : 'Kommentar, Erfahrung, Frage an die Autor:innen …'}"></textarea><button class="btn klein prim" data-pdb-senden>Senden</button></div>`;
+  };
+  const kLaden = async () => {
+    try { komm = (await graphAlle(`${geB('kommentare')}/items?$top=500&$filter=fields/EntwurfId eq '${geQ('pdb:' + e.id)}'&$expand=fields($select=${GE_FELDER.kommentare})&$select=id,createdBy,createdDateTime`, geOpt())).map(geKommentarAus).sort((a, b) => Date.parse(a.zeit) - Date.parse(b.zeit)); kZeichnen(); }
+    catch (x) { $('#pdbKomm', bg).innerHTML = `<p class="pe-warn">⚠ ${esc(x.message)}</p>`; }
+  };
+  kLaden();
+  $('#pdbKomm', bg).addEventListener('click', async ev => {
+    const t = ev.target.closest('[data-pdb-senden],[data-pdb-antw],[data-pdb-kweg]'); if (!t) return;
+    try {
+      if (t.dataset.pdbAntw != null) { antwort = t.dataset.pdbAntw || null; kZeichnen(); return $('#pdbKText', bg)?.focus(); }
+      if (t.dataset.pdbKweg) { if (!confirm('Kommentar löschen?')) return; await graph(`${geB('kommentare')}/items/${t.dataset.pdbKweg}`, geOpt({ method: 'DELETE' })).catch(x => { if (x.status !== 404) throw x; }); komm = komm.filter(c => c.item !== t.dataset.pdbKweg && c.antwortAuf !== t.dataset.pdbKweg); return kZeichnen(); }
+      const text = $('#pdbKText', bg).value.trim(); if (!text) return;
+      t.disabled = true;
+      const it = await graph(`${geB('kommentare')}/items`, geOpt({ json: { fields: { Title: text.slice(0, 250), EntwurfId: 'pdb:' + e.id, ZeileId: '', Text: text, AntwortAuf: antwort || '', Erledigt: false } } }));
+      komm.push(geKommentarAus(it)); antwort = null; kZeichnen();
+    } catch (x) { t.disabled = false; toast('Das hat nicht geklappt: ' + x.message); }
+  });
+  $('#pdbKomm', bg).addEventListener('keydown', ev => { if (ev.target.id === 'pdbKText' && ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); $('[data-pdb-senden]', bg)?.click(); } });
+}
+
+/* ---------------------------------------------------------------- Im Plan */
+function pdbKnopf() {
+  const b = $('#plVeroeff'); if (!b) return;
+  b.classList.toggle('hidden', !M.cfg || !P.plan);
+  const v = P.plan?.veroeffentlicht;
+  b.classList.toggle('an', !!v);
+  b.querySelector('span').textContent = v ? `Fassung ${v.fassung}` : 'Veröffentlichen';
+  b.title = v ? `In der Plandatenbank veröffentlicht (Fassung ${v.fassung}) – neue Fassung veröffentlichen oder zurückziehen` : 'Diesen Plan in der Plandatenbank für alle Lehrkräfte der Schule veröffentlichen';
+}
+// Plankopf: woher der Plan stammt und ob es eine neue Fassung gibt
+function pdbHerkunftHTML() {
+  const h = P.plan?.herkunft; if (!h) return '';
+  const e = PDB.eintraege.find(x => x.id === h.id), neuer = e && e.fassung > (h.fassung || 0);
+  return `<div class="pdb-herkunft${neuer ? ' neu' : ''}">📚 <span>Aus der Plandatenbank übernommen: „${esc(h.titel || e?.titel || '')}“ von ${esc(h.autoren || (e ? pdbAutorenText(e) : '?'))}, Fassung ${h.fassung || 1}.${neuer ? `<br><b>Es gibt Fassung ${e.fassung}</b>${e.neu ? ': ' + esc(e.neu) : '.'}` : ''}</span>${e ? `<button class="btn klein${neuer ? ' prim' : ''}" data-pdb-herkunft="${e.item}">${neuer ? 'Ansehen' : 'In der Plandatenbank'}</button>` : ''}</div>`;
+}
+async function pdbHerkunftPruefen() {
+  if (!P.plan?.herkunft || !M.cfg || !M.konto) return;
+  try { await geSite(); if (!PDB.liste) { const l = await graphAlle(`/sites/${GE.site.id}/lists?$select=id,displayName&$top=200`, geOpt({ still: true })); PDB.liste = l.find(x => x.displayName === PDB_LISTE)?.id; } if (!PDB.liste) return; await pdbLaden(); }
+  catch { return; }
+  if (P.plan?.herkunft && (!P.sel || P.sel === 'kopf')) planPanel();
+}
+$('#plPanel').addEventListener('click', e => { const t = e.target.closest('[data-pdb-herkunft]'); if (t) pdbAnsehen(PDB.eintraege.find(x => x.item === t.dataset.pdbHerkunft)); });
+$('#plVeroeff').onclick = () => pdbVeroeffentlichenDialog();
+$('#saPdb').onclick = pdbDialog;
 
 /* ---------------------------------------------------------------- Start */
 (async () => {
