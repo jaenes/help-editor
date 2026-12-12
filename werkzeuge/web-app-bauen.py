@@ -66,6 +66,9 @@ if arg.beta:
     manifest['name'] = 'HeLP Desk Beta'
     manifest['short_name'] = 'HeLP Beta'
     manifest['description'] = 'Beta-Version von HeLP Desk zum Testen neuer Funktionen.'
+# Eigene App-Kennung je Kanal: Chrome löst "id" gegen den Ursprung (jaenes.github.io) auf, nicht gegen den Ordner.
+# Mit "./" wären Live, Beta und der HeLP Manager für Chrome dieselbe App (nur ein Symbol, gegenseitige „Updates“).
+manifest['id'] = '/help-editor/beta/' if kanal == 'beta' else '/help-editor/'
 manifest_txt = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
 with open(os.path.join(ziel, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
     f.write(manifest_txt)

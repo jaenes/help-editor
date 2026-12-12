@@ -12,7 +12,7 @@
 <script>
   // Als Web-App ausgeliefert (http/https): Manifest und Symbole einbinden. Als einzelne Datei (file://) bleibt das aus.
   if (/^https?:$/.test(location.protocol) && document.querySelector('meta[name=help-webapp]')) {
-    for (const [rel, href, extra] of [['manifest', 'manifest.webmanifest'], ['icon', 'icons/favicon-64.png', 'image/png'], ['apple-touch-icon', 'icons/apple-touch-icon.png']]) {
+    for (const [rel, href, extra] of [['manifest', 'manifest.webmanifest?v=' + (document.querySelector('meta[name=help-version]')?.content || '')], ['icon', 'icons/favicon-64.png', 'image/png'], ['apple-touch-icon', 'icons/apple-touch-icon.png']]) {
       const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) l.type = extra; document.head.appendChild(l);
     }
   }
