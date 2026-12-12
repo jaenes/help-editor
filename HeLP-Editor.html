@@ -1676,6 +1676,60 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
   .pk-z-eintraege{padding-left:4px}
   .pk-kacheln-anw{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Gemeinsame Entwürfe */
+#plTeilen.an{border-color:#B9D3FF;background:#F2F7FF}
+.ge-ini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--c,#888);color:#fff;font-size:10px;font-weight:700;flex:none;letter-spacing:.02em}
+.ge-ini.neu{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ui-pink)}
+.ge-chip{display:inline-flex;align-items:center;gap:5px;margin-left:6px;vertical-align:middle;font-weight:400}
+.ge-chip .ge-ini{width:18px;height:18px;font-size:8.5px}
+.ge-neu{font-size:10px;color:var(--ui-pink);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ge-blase{font-size:11px;background:#FFF3C4;border-radius:9px;padding:1px 6px;color:#6B5600;white-space:nowrap}
+.pl-h .ge-chip{margin-left:10px}
+.pl-h .ge-ini{color:#fff;font-weight:700}
+.pl-h .ge-blase{color:#6B5600}
+.ge-ab{background:#F4F8FF;border:1px solid #DCE7FA;border-radius:12px;padding:9px 10px;margin:0 0 12px}
+.ge-zuletzt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ui-muted)}
+.ge-zuletzt>span:not(.ge-ini){flex:1}
+.ge-zuletzt b{color:var(--ui-text)}
+.ge-komm{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.ge-faden{background:#fff;border:1px solid var(--ui-line);border-radius:10px;padding:7px 8px}
+.ge-faden.erledigt{opacity:.55}
+.ge-faden .ge-k+.ge-k{margin:6px 0 0 14px;padding-left:8px;border-left:2px solid var(--ui-line)}
+.ge-k-kopf{display:flex;align-items:center;gap:6px;font-size:12px}
+.ge-k-kopf .ge-ini{width:18px;height:18px;font-size:8.5px}
+.ge-k-kopf small{color:var(--ui-muted);flex:1}
+.ge-k-text{font-size:13px;margin:3px 0 0 24px;white-space:normal;overflow-wrap:anywhere}
+.ge-k-akt{display:flex;align-items:center;gap:8px;margin:4px 0 0 18px}
+.ge-k-akt .pp-check{margin:0;font-size:12px}
+.ge-schreiben{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.ge-schreiben textarea{width:100%;box-sizing:border-box;border:1px solid var(--ui-line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;resize:vertical}
+.ge-schreiben .btn{align-self:flex-end}
+.ge-antw-auf{font-size:12px;color:var(--ui-muted);display:flex;align-items:center;gap:4px}
+.ge-mitglieder{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.ge-person,.ge-treffer-p{display:flex;align-items:center;gap:9px}
+.ge-person>span:not(.ge-ini),.ge-treffer-p>span:not(.ge-ini){flex:1;display:flex;flex-direction:column;font-size:14px}
+.ge-person small{color:var(--ui-muted);font-size:11px}
+.ge-mail{color:var(--ui-muted);font-size:11px}
+.ge-person .ge-ini,.ge-treffer-p .ge-ini{width:28px;height:28px;font-size:11px}
+.ge-treffer{display:flex;flex-direction:column;gap:2px;margin:-4px 0 10px}
+.ge-treffer-p{background:none;border:0;border-radius:8px;padding:5px 6px;text-align:left;cursor:pointer;font:inherit}
+.ge-treffer-p:hover{background:#F2F7FF}
+.ge-unten{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ui-line);padding-top:10px;margin-top:6px}
+.ge-unten small{flex:1;color:var(--ui-muted)}
+.ge-desk{background:#F4F8FF;border:1px solid #DCE7FA;border-radius:14px;padding:10px 12px;margin:0 0 18px}
+.ge-desk-h{font-weight:700;font-size:13px;margin-bottom:6px}
+.ge-einl{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ge-einl+.ge-einl{border-top:1px solid #DCE7FA}
+.ge-einl>div{flex:1;display:flex;flex-direction:column}
+.ge-einl>div span{font-size:12px;color:var(--ui-muted)}
+.ge-einl-sym{font-size:20px}
+.ge-versionen{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto}
+.ge-version{display:flex;align-items:flex-start;gap:9px}
+.ge-version>div{flex:1}
+.ge-version small{color:var(--ui-muted)}
+.ge-v-text{font-size:12.5px;color:var(--ui-text);margin-top:2px}
+.ge-aktuell{font-size:10px;background:#E5F6E5;color:#1D6B1D;border-radius:6px;padding:1px 5px}
+@media print{.ge-chip{display:none}}
 </style>
 </head>
 <body>
@@ -1850,6 +1904,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
     </div>
       <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
+      <div id="geDesk"></div>
       <div id="lib"></div>
     </main>
   </div>
@@ -1868,6 +1923,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
     <div class="spacer" style="flex:1"></div>
     <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
     <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn" id="plProzess" title="Prozessnote: Zielvereinbarung, Reflexion je Lernaufgabe und Abschlussreflexion in der HeLP-App"><svg><use href="#i-prozess"/></svg><span>Prozessnote</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
+    <button class="btn hidden" id="plTeilen" title="Kolleg:innen zu diesem Plan einladen und gemeinsam daran arbeiten">👥 <span>Einladen</span></button>
     <button class="btn" id="plSpeichern" title="Als .helpplan-Datei speichern (⌘/Strg + S)">Speichern</button>
     <button class="btn prim" id="plDruck" title="Plan quer als PDF / drucken (⌘/Strg + P)">PDF / Drucken</button>
     <button class="btn icon ghost" id="plFeedback" title="Wunsch oder Fehler melden">💡</button>
@@ -4076,7 +4132,7 @@ async function importieren(txt, { handle, alsNeu } = {}) {
   if (raw.format === SICHERUNG_FORMAT) { sicherungWiederherstellenDialog(raw); return null; }
   if (raw.schema === 'help-plan/1') { planImportDialog(String(txt)); return null; }
   if (raw.format === 'helpplan') {
-    const material = raw.material && typeof raw.material === 'object' ? raw.material : null; delete raw.material;
+    const material = raw.material && typeof raw.material === 'object' ? raw.material : null; delete raw.material; delete raw.geteilt;
     if (alsNeu) raw.id = null;
     const doc = normPlan(raw), alt = DB.db ? await DB.get(doc.id) : null, stapel = alt ? alt.stapel : aktuellerStapel();
     if (material) await planMaterialEinspielen(doc, material, stapel, alsNeu);
@@ -4202,7 +4258,7 @@ async function beispielPlan() {
 /* =====================================================================
    Startseite / Übersicht
    ===================================================================== */
-function zeigeStart() { if (S.editing) stopEdit(); $('#planAnsicht').classList.add('hidden'); document.title = 'HeLP Desk'; $('#start').classList.remove('hidden'); ladeLib(); renderStart(); }
+function zeigeStart() { if (S.editing) stopEdit(); $('#planAnsicht').classList.add('hidden'); document.title = 'HeLP Desk'; $('#start').classList.remove('hidden'); ladeLib(); renderStart(); geDesk(); }
 /* Stapel (z. B. Fach oder Schulform) – persönlich, in diesem Browser gespeichert */
 const STAPEL_FARBEN = ['#FE0176', '#0E7C8B', '#3B5BDB', '#2F9E44', '#F08C00', '#7048E8', '#E03131', '#1098AD'];
 const stapelListe = () => { try { return JSON.parse(localStorage.getItem(LS('help-stapel')) || '[]'); } catch { return []; } };
@@ -4346,7 +4402,7 @@ function renderStart() {
     return `<div class="karte blatt plan-karte" data-id="${r.id}" draggable="true" title="Plan öffnen · ziehen, um ihn auf einen Stapel zu legen">
       <div class="blatt-papier plan-papier"><div class="pmini"><div class="pm-kopf"><div class="pm-meta"><b>${esc(o.plan.planname || 'Neuer HeLP-Plan')}</b><i></i><i></i></div>${LOGO ? `<img src="${LOGO}" alt="">` : ''}</div><div class="pm-ls"></div>
         ${las.slice(0, 8).map(l => `<div class="pm-z" style="--c:${PLAN_STUFE[l.vertiefungsstufe]?.farbe || '#ccc'};--e:${l.vertiefungsstufe * 6}%"><span></span><b>${esc(laNummer(l) + ' ' + (l.titel || ''))}</b></div>`).join('')}</div>${o.status !== 'Fertig' ? '<span class="pm-status">Entwurf</span>' : ''}</div>
-      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}</b><span>HeLP-Plan · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}${o.geteilt ? ' <span title="Gemeinsamer Entwurf">👥</span>' : ''}</b><span>${o.geteilt ? 'Gemeinsamer Entwurf' : 'HeLP-Plan'} · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
       <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpplan-Datei speichern">Datei</button><button class="btn klein gefahr" data-k="loeschen" title="Plan vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}</div></div>`;
   };
 
@@ -4890,6 +4946,7 @@ function normPlan(raw = {}) {
     })),
     punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
     prozessnote: raw.format === 'helpplan' ? pnNorm(raw.prozessnote) : null,
+    geteilt: raw.format === 'helpplan' && raw.geteilt?.entwurf ? raw.geteilt : null,
   };
   planSortieren(doc);
   return doc;
@@ -4929,7 +4986,7 @@ function laZeit(la) { const z = la.arbeitszeit; return `${z.input > 0 ? z.input 
 function planBlattHTML(doc, { bearbeiten = true } = {}) {
   const p = doc.plan, sel = bearbeiten ? P.sel : null;
   const zeilen = doc.lernaufgaben.map(la => `<tr class="pl-st${la.vertiefungsstufe}${sel === la.id ? ' sel' : ''}" data-la="${la.id}">
-      <td class="pl-la" data-fk="l.titel"><b>${laNummer(la)} <span data-fk="l.titel">${esc(la.titel)}</span>${la.titel ? '' : bearbeiten ? '<span class="pl-leer">Titel der Lernaufgabe …</span>' : ''}</b></td>
+      <td class="pl-la" data-fk="l.titel"><b>${laNummer(la)} <span data-fk="l.titel">${esc(la.titel)}</span>${la.titel ? '' : bearbeiten ? '<span class="pl-leer">Titel der Lernaufgabe …</span>' : ''}</b>${bearbeiten ? geChip(la.id, sel === la.id) : ''}</td>
       <td data-fk="${la.auftraege.length ? 'l.auftraege.0.text' : 'l.input'}">${laBeschreibung(la)}</td><td data-fk="l.sozialform">${esc(la.sozialform)}</td><td data-fk="${la.ressourcen.length ? 'l.ressourcen.0.titel' : 'resNeu'}">${laRessourcen(la)}</td><td data-fk="l.arbeitszeit.erarbeitung">${laZeit(la)}</td></tr>`).join('');
   const leer = !doc.lernaufgaben.length ? `<tr><td colspan="5" class="pl-leerzeile">Noch keine Lernaufgaben. Lege mit „+ Lernaufgabe“ die erste an – oder füge einen Plan aus der KI ein.</td></tr>` : '';
   const kfr = doc.lernaufgaben.filter(l => l.konsolidierungsfrage);
@@ -4937,7 +4994,7 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
       ${doc.kopfbild ? `<div class="pl-kbild" data-fk="kopfbild" title="Kopfgrafik ändern"><img src="${doc.kopfbild}" alt=""></div>` : bearbeiten ? '<div class="pl-kbild leer nodruck" data-fk="kopfbild" title="Grafik für Kurs oder Fach – Beispiel wählen oder eigene Datei (quadratisch, ideal 600 × 600 Pixel)"><b>＋</b>Grafik<small>Beispiel oder<br>eigene 600 × 600 px</small></div>' : ''}
       <div class="pl-meta">${[['Planname', p.planname, 'planname'], ['Fach', p.fach, 'fach'], ['Kurs', p.kurs, 'kurs'], ['Zeitraum', p.zeitraum, 'zeitraum'], ['Schuljahr', p.schuljahr, 'schuljahr']].map(([l, v, k]) => `<div data-fk="p.${k}"><b>${l}:</b> <span data-fk="p.${k}">${esc(v)}</span>${v ? '' : bearbeiten ? '<span class="pl-leer">…</span>' : ''}</div>`).join('')}${p.kompetenzcodes.length ? `<div data-fk="raster"><b>Kompetenzen:</b> ${kompChips(p.kompetenzcodes)}</div>` : bearbeiten ? '<div class="nodruck" data-fk="raster"><b>Kompetenzen:</b> <span class="pl-leer">noch nicht gesetzt</span></div>' : ''}</div>
       </div><div class="pl-logo">${LOGO ? `<img src="${LOGO}" alt="HeLP">` : '<b>HeLP</b>'}</div></div>
-    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation</div><div class="pl-box" data-fk="p.lernsituation">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
+    <div class="pl-ls${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-h">Übergeordnete Lernsituation${bearbeiten ? geChip(GE_KOPF, sel === 'kopf') : ''}</div><div class="pl-box" data-fk="p.lernsituation">${(!richLeer(p.lernsituation) && p.lernsituation) || (bearbeiten ? '<span class="pl-leer">Unternehmen bzw. Kontext, Rolle der Lernenden, konkreter Anlass – endet mit der Frage, an der der ganze Plan hängt.</span>' : '')}</div></div>
     <table class="pl-tab"><colgroup><col style="width:20%"><col style="width:35%"><col style="width:10%"><col style="width:27%"><col style="width:8%"></colgroup>
       <thead><tr><th>Lernaufgabe</th><th>Beschreibung</th><th>Sozialform</th><th>Ressourcen</th><th>Arbeitszeit</th></tr></thead>
       <tbody>${zeilen}${leer}</tbody></table>
@@ -4956,8 +5013,10 @@ function planZeigen() {
 }
 function planOeffnenDoc(doc, stapel, sel = null) {
   P.plan = doc; P.stapel = stapel; P.sel = sel; P.undo = []; P.redo = [];
+  GE.kommentare = []; GE.antwort = null; GE.status = '';
   planZeigen(); $('.pl-canvas').scrollTop = 0;
   planSpeichern(true);
+  if (doc.geteilt) geBald(100);
 }
 function planOeffnen(rec) { planOeffnenDoc(normPlan(JSON.parse(rec.json)), rec.stapel); }
 function planNeu(vor = {}) {
@@ -4976,8 +5035,9 @@ async function planSpeichernJetzt() {
   clearTimeout(P.saveT);
   if (!P.plan || !DB.db) return;
   const p = P.plan.plan;
-  await DB.put({ id: P.plan.id, typ: 'plan', meta: { titel: p.planname || 'Neuer HeLP-Plan', plan: p.planname, fach: p.fach, kurs: p.kurs, status: P.plan.status }, geaendert: Date.now(), json: JSON.stringify(P.plan), stapel: P.stapel });
+  await DB.put({ id: P.plan.id, typ: 'plan', meta: { titel: p.planname || 'Neuer HeLP-Plan', plan: p.planname, fach: p.fach, kurs: p.kurs, status: P.plan.status, ...(P.plan.geteilt ? { geteilt: P.plan.geteilt.entwurf } : {}) }, geaendert: Date.now(), json: JSON.stringify(P.plan), stapel: P.stapel });
   ladeLib();
+  if (P.plan.geteilt && !GE.intern) geBald();
 }
 function planMutate(fn, { panel = true } = {}) {
   P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = []; planFeldAktiv = null;
@@ -4986,7 +5046,7 @@ function planMutate(fn, { panel = true } = {}) {
 function planUndo(zurueck = true) {
   const von = zurueck ? P.undo : P.redo, nach = zurueck ? P.redo : P.undo;
   if (!von.length) return;
-  nach.push(JSON.stringify(P.plan)); P.plan = JSON.parse(von.pop()); planFeldAktiv = null;
+  nach.push(JSON.stringify(P.plan)); const geteilt = P.plan.geteilt; P.plan = JSON.parse(von.pop()); P.plan.geteilt = geteilt; planFeldAktiv = null;
   if (P.sel && P.sel !== 'kopf' && !P.plan.lernaufgaben.some(l => l.id === P.sel)) P.sel = null;
   planRender(); planSpeichern();
 }
@@ -5000,7 +5060,7 @@ function planRender({ panel = true } = {}) {
   $('#plName').textContent = p.planname || 'Neuer HeLP-Plan';
   $('#plStatus').textContent = P.plan.status; $('#plStatus').className = 'pl-status ' + (P.plan.status === 'Fertig' ? 'ok' : '');
   $('#plUndo').disabled = !P.undo.length; $('#plRedo').disabled = !P.redo.length;
-  pkPlanKnopf(); pnPlanKnopf();
+  pkPlanKnopf(); pnPlanKnopf(); geKnopf();
   document.title = (p.planname || 'HeLP-Plan') + ' · HeLP Desk';
   if (panel) planPanel();
 }
@@ -5015,7 +5075,7 @@ function planPanel() {
   const sel = (k, label, wert, opts) => `<label class="f"><span>${label}</span><select data-f="${k}">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(wert ?? '') === String(v) ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select></label>`;
   if (!la) {
     const p = P.plan.plan, bl = planBlaetter();
-    box.innerHTML = `<div class="pp-kopf"><b>Plankopf</b><span>Klicke in der Tabelle auf eine Lernaufgabe, um sie zu bearbeiten.</span></div>
+    box.innerHTML = `<div class="pp-kopf"><b>Plankopf</b><span>Klicke in der Tabelle auf eine Lernaufgabe, um sie zu bearbeiten.</span></div>${geAbschnitt(GE_KOPF)}
       ${f('p.planname', 'Planname', p.planname, { ph: 'z. B. Produktionstheorie 1' })}
       <div class="row2">${f('p.fach', 'Fach', p.fach, { liste: 'plFaecher' })}${f('p.kurs', 'Kurs', p.kurs, { ph: 'z. B. HBF, BG 12' })}</div>
       <div class="row2">${f('p.zeitraum', 'Zeitraum', p.zeitraum, { ph: '11.1' })}${f('p.schuljahr', 'Schuljahr', p.schuljahr, { ph: '2026/27' })}</div>
@@ -5037,7 +5097,7 @@ function planPanel() {
   const vert = P.plan.lernaufgaben.filter(l => l.reihenfolge === la.reihenfolge && l.vertiefungsstufe);
   const basen = P.plan.lernaufgaben.filter(l => !l.vertiefungsstufe), bi = basen.indexOf(la);
   const resOpts = `<optgroup label="HeLP-App">${Object.keys(PLAN_RES).map(t => `<option>${t}</option>`).join('')}</optgroup><optgroup label="Weitere (nur im Editor)">${Object.keys(PLAN_RES_EXTRA).map(t => `<option>${t}</option>`).join('')}</optgroup>`;
-  box.innerHTML = `<div class="pp-kopf"><span class="pp-badge" style="background:${st.farbe}">${st.k}</span><b>Lernaufgabe ${laKurz(la)}</b><span>${st.name}</span><button class="btn klein ghost" data-pp="zurueck" title="Zum Plankopf">Plankopf</button></div>
+  box.innerHTML = `<div class="pp-kopf"><span class="pp-badge" style="background:${st.farbe}">${st.k}</span><b>Lernaufgabe ${laKurz(la)}</b><span>${st.name}</span><button class="btn klein ghost" data-pp="zurueck" title="Zum Plankopf">Plankopf</button></div>${geAbschnitt(la.id)}
     ${f('l.titel', 'Titel (als Frage aus Sicht des Falls, ohne Nummer)', la.titel, { zeilen: 2 })}
     ${sel('l.sozialform', 'Sozialform', la.sozialform, PLAN_SOZ)}
     ${rich('l.input', 'Input im Plenum (optional)', la.input, { ph: 'Kurzer Impuls durch die Lehrkraft' })}
@@ -5670,9 +5730,11 @@ async function planPaketText(plan, m) {
 const mbText = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
 const anzahlText = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 // Plan als Datei speichern – mit Material fragt der Editor, ob es mit in die Datei soll
+const planOhneTeilen = p => { const { geteilt, ...rest } = p; return rest; };
 async function planDatei(plan = P.plan) {
   if (!plan) return;
   if (plan === P.plan) { if (S.doc) autosave(true); await planSpeichernJetzt(); await new Promise(r => setTimeout(r, 50)); }
+  plan = planOhneTeilen(plan);
   const name = planDateiname('.helpplan', plan), nurPlan = () => dateiAusgeben(JSON.stringify(plan, null, 1), name, 'HeLP-Plan', '.helpplan');
   const m = await planMaterialSammeln(plan);
   if (!m.blaetter.length && !m.pdfs.length) return nurPlan();
@@ -6388,7 +6450,7 @@ function m365Knopf() {
   $('#saLernprofis')?.classList.toggle('hidden', !M.cfg);
   $('#saPunkte')?.classList.toggle('hidden', !M.cfg);
   $('#saProzess')?.classList.toggle('hidden', !M.cfg);
-  teamsKnopf();
+  teamsKnopf(); geKnopf(); geDesk();
   const b = $('#btnM365'); if (!b) return;
   b.classList.toggle('hidden', !M.cfg);
   b.classList.toggle('an', !!M.konto);
@@ -9214,6 +9276,414 @@ async function m365Start() {
   if (M.konto) setTimeout(odAutomatisch, 20e3);
 }
 $('#btnM365').onclick = m365Dialog;
+
+/* =====================================================================
+   Gemeinsame Entwürfe: Kolleg:innen zu einem Plan einladen und zusammen daran arbeiten
+   Liegt auf der HeLP-SharePoint-Seite (dieselbe wie Lernprofis und Punktekonto), in drei Listen:
+   – HeLP Planentwürfe: ein Eintrag je geteiltem Plan (EntwurfId = Id des Plans, Mitglieder als JSON)
+   – HeLP Planzeilen: ein Eintrag je Lernaufgabe (ZeileId = Id der LA) und einer für den Plankopf (ZeileId „kopf“),
+     Inhalt als JSON. Wer zuletzt geändert hat und frühere Fassungen liefert SharePoint selbst (lastModifiedBy, Versionen).
+   – HeLP Plankommentare: Kommentare je Zeile, Antworten über AntwortAuf, „erledigt“
+   Im Plan steht dazu geteilt: { entwurf, besitzer, mitglieder, stand: { zeile: { item, etag, json, von, vonMail, zeit } }, gesehen: { zeile: etag } }.
+   Das bleibt im Browser und kommt nicht in Dateien, die man weitergibt.
+   Abgleich: nach jeder Änderung (kurz verzögert) und alle 30 Sekunden, solange der Plan offen ist. Hochgeladen werden nur
+   geänderte Zeilen. Haben zwei dieselbe Zeile geändert, wird gefragt, welche Fassung gilt.
+   ===================================================================== */
+const GE_LISTEN = { entwuerfe: 'HeLP Planentwürfe', zeilen: 'HeLP Planzeilen', kommentare: 'HeLP Plankommentare' };
+const GE_SPALTEN = {
+  entwuerfe: [['EntwurfId', 'text', true], ['BesitzerEmail', 'text'], ['Mitglieder', 'note']],
+  zeilen: [['EntwurfId', 'text', true], ['ZeileId', 'text'], ['Daten', 'note']],
+  kommentare: [['EntwurfId', 'text', true], ['ZeileId', 'text'], ['Text', 'note'], ['AntwortAuf', 'text'], ['Erledigt', 'boolean']],
+};
+const GE_FELDER = { entwuerfe: 'Title,EntwurfId,BesitzerEmail,Mitglieder', zeilen: 'Title,EntwurfId,ZeileId,Daten', kommentare: 'Title,EntwurfId,ZeileId,Text,AntwortAuf,Erledigt' };
+const GE_ANLEGEN_SCOPES = ['Sites.Manage.All'], GE_KOPF = 'kopf', GE_AUS_LS = LS('help-entwuerfe-aus');
+const GE = { site: null, liste: {}, entwuerfe: [], entwuerfeT: 0, kommentare: [], laeuft: false, nochmal: false, bald: null, status: '', fehler: '', intern: false, antwort: null };
+const geIch = () => pkMail(M.konto?.username);
+const geIchName = () => M.konto?.name || M.konto?.username || '';
+const geOpt = (extra = {}) => ({ scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' }, ...extra });
+const geB = l => `/sites/${GE.site.id}/lists/${GE.liste[l]}`;
+const geQ = s => String(s).replace(/'/g, "''");
+const geFarbe = mail => { let h = 7; for (const c of String(mail || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 52% 42%)`; };
+function geWann(t) {
+  const d = Date.parse(t); if (!d) return '';
+  const min = Math.round((Date.now() - d) / 6e4);
+  if (min < 1) return 'gerade eben'; if (min < 60) return `vor ${min} Min.`; if (min < 24 * 60) return `vor ${Math.round(min / 60)} Std.`;
+  return lpVorTagen(d) === 'gestern' ? 'gestern' : new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+}
+const geIni = (name, mail, extra = '') => `<span class="ge-ini${extra}" style="--c:${geFarbe(mail || name)}">${esc(lpInitialen(name || mail || '?') || '?')}</span>`;
+
+/* ---------------------------------------------------------------- SharePoint */
+async function geSite() {
+  if (GE.site && Object.keys(GE_LISTEN).every(l => GE.liste[l])) return;
+  let url; try { url = new URL(LP.cfg.site || LP_SITE_STANDARD); } catch { throw new Error('Die Adresse der SharePoint-Seite ist ungültig.'); }
+  const site = await graph(`/sites/${url.hostname}:${url.pathname.replace(/\/+$/, '') || '/'}?$select=id,displayName,webUrl`, geOpt());
+  const listen = await graphAlle(`/sites/${site.id}/lists?$select=id,displayName&$top=200`, geOpt());
+  GE.site = site; GE.liste = Object.fromEntries(Object.entries(GE_LISTEN).map(([k, n]) => [k, listen.find(l => l.displayName === n)?.id]));
+  const fehlen = Object.entries(GE_LISTEN).filter(([k]) => !GE.liste[k]).map(([, n]) => n);
+  if (fehlen.length) throw Object.assign(new Error(`Auf der SharePoint-Seite „${site.displayName}“ fehlen die Listen ${fehlen.map(n => `„${n}“`).join(', ')}.`), { fehlen });
+}
+async function geListenAnlegen() {
+  const spalte = ([name, typ, index]) => ({ name, ...(index ? { indexed: true } : {}), ...(typ === 'note' ? { text: { allowMultipleLines: true, textType: 'plain', linesForEditing: 6 } } : typ === 'boolean' ? { boolean: {} } : { text: {} }) });
+  for (const [k, n] of Object.entries(GE_LISTEN)) if (!GE.liste[k]) {
+    const l = await graph(`/sites/${GE.site.id}/lists`, { scopes: GE_ANLEGEN_SCOPES, json: { displayName: n, columns: GE_SPALTEN[k].map(spalte), list: { template: 'genericList' } } });
+    GE.liste[k] = l.id;
+  }
+}
+// Seite und Listen bereitstellen. Fehlen Listen, auf Nachfrage anlegen (geht nur mit dem Recht, die Seite zu verwalten)
+async function geBereit() {
+  try { await geSite(); return true; }
+  catch (e) {
+    if (!e.fehlen) throw e;
+    if (!confirm(`${e.message}\n\nSoll HeLP Desk sie jetzt anlegen? Das geht, wenn du die HeLP-Seite verwalten darfst. Danach in SharePoint prüfen, dass nur Lehrkräfte Zugriff haben (Anleitung: PLANENTWUERFE-EINRICHTUNG.md).`)) return false;
+    try { await geListenAnlegen(); toast('Die Listen für gemeinsame Entwürfe sind angelegt.'); return true; }
+    catch (e2) { throw new Error(`Die Listen ließen sich nicht anlegen (${e2.message}). Bitte die Besitzer der HeLP-Seite, sie einzurichten – Anleitung: PLANENTWUERFE-EINRICHTUNG.md.`); }
+  }
+}
+const geVon = it => { const u = it.lastModifiedBy?.user || {}; return { von: u.displayName || '', vonMail: pkMail(u.email), zeit: it.lastModifiedDateTime || '' }; };
+function geEntwurfAus(it) {
+  const f = it.fields || {};
+  return { item: String(it.id), id: f.EntwurfId || '', titel: f.Title || '', besitzer: pkMail(f.BesitzerEmail), mitglieder: (pkJson(f.Mitglieder, []) || []).filter(m => m?.mail).map(m => ({ mail: pkMail(m.mail), name: String(m.name || m.mail) })) };
+}
+function geKommentarAus(it) {
+  const f = it.fields || {}, u = it.createdBy?.user || {};
+  return { item: String(it.id), zid: f.ZeileId || '', text: f.Text || '', antwortAuf: f.AntwortAuf || '', erledigt: !!f.Erledigt, von: u.displayName || geIchName(), vonMail: pkMail(u.email) || geIch(), zeit: it.createdDateTime || new Date().toISOString() };
+}
+const geEindeutig = l => [...new Map(l.filter(m => m?.mail).map(m => [pkMail(m.mail), { mail: pkMail(m.mail), name: m.name || m.mail }])).values()];
+
+/* ---------------------------------------------------------------- Zeilen: Plan ↔ Listeneinträge */
+function geKopf(plan) { return { plan: plan.plan, status: plan.status, kopfbild: plan.kopfbild && plan.kopfbild.length < 4e5 ? plan.kopfbild : null, punktekonto: plan.punktekonto ?? null, prozessnote: plan.prozessnote ?? null }; }
+function geZeilen(plan) { const m = new Map([[GE_KOPF, JSON.stringify(geKopf(plan))]]); plan.lernaufgaben.forEach(la => m.set(la.id, JSON.stringify(la))); return m; }
+function geZeilenTitel(plan, zid, json) { if (zid === GE_KOPF) return ('Plankopf · ' + (plan.plan.planname || 'HeLP-Plan')).slice(0, 250); const la = pkJson(json, {}) || {}; return `${laNummer(la)} ${la.titel || ''}`.trim().slice(0, 250); }
+// Inhalt einer Zeile in den Plan übernehmen (json null: Lernaufgabe entfernen)
+function geAnwenden(plan, zid, json) {
+  if (json == null) { plan.lernaufgaben = plan.lernaufgaben.filter(l => l.id !== zid); return; }
+  const d = pkJson(json, null); if (!d) return;
+  if (zid === GE_KOPF) {
+    const n = normPlan({ format: 'helpplan', version: 2, plan: d.plan || {}, lernaufgaben: [], punktekonto: d.punktekonto, prozessnote: d.prozessnote, kopfbild: d.kopfbild });
+    const grossLokal = plan.kopfbild && plan.kopfbild.length >= 4e5;
+    plan.plan = n.plan; plan.status = d.status || plan.status; plan.punktekonto = n.punktekonto; plan.prozessnote = n.prozessnote;
+    if (!(grossLokal && !d.kopfbild)) plan.kopfbild = n.kopfbild;
+  } else {
+    const la = normPlan({ format: 'helpplan', version: 2, plan: {}, lernaufgaben: [{ ...d, id: zid }] }).lernaufgaben[0];
+    const i = plan.lernaufgaben.findIndex(l => l.id === zid);
+    if (i >= 0) plan.lernaufgaben[i] = la; else plan.lernaufgaben.push(la);
+    planSortieren(plan);
+  }
+}
+const geKurz = (zid, d) => !d ? '' : zid === GE_KOPF ? [d.plan?.planname, richText(d.plan?.lernsituation || '')].filter(Boolean).join(' – ').slice(0, 220)
+  : [`${laNummer(d)} ${d.titel || ''}`, ...(d.auftraege || []).map(a => `${a.operator || ''} ${richText(a.text || '')}`.trim())].filter(Boolean).join(' · ').slice(0, 220);
+// Zeile, in der gerade ein Feld bearbeitet wird – die überschreibt der Abgleich nicht
+function geFokusZeile() {
+  const a = document.activeElement;
+  if (!a || !$('#plPanel').contains(a) || !a.closest('[data-f]')) return null;
+  return P.sel && P.sel !== 'kopf' ? P.sel : GE_KOPF;
+}
+
+/* ---------------------------------------------------------------- Abgleich */
+const geBald = (ms = 2500) => { clearTimeout(GE.bald); GE.bald = setTimeout(geAbgleich, ms); };
+async function geZeileSchreiben(plan, zid, lj) {
+  const stand = plan.geteilt.stand, s = stand[zid], fields = { Title: geZeilenTitel(plan, zid, lj), Daten: lj };
+  const ich = { von: geIchName(), vonMail: geIch(), zeit: new Date().toISOString() };
+  if (s?.item) {
+    try { await graph(`${geB('zeilen')}/items/${s.item}/fields`, geOpt({ method: 'PATCH', json: fields })); stand[zid] = { ...s, ...ich, json: lj, etag: null }; return; }
+    catch (e) { if (e.status !== 404) throw e; }
+  }
+  const it = await graph(`${geB('zeilen')}/items`, geOpt({ json: { fields: { ...fields, EntwurfId: plan.id, ZeileId: zid } } }));
+  stand[zid] = { item: String(it.id), etag: it.eTag || null, json: lj, ...ich };
+}
+function geKonfliktFragen(name, von) {
+  return new Promise(ok => {
+    let fertig = false; const f = v => { if (!fertig) { fertig = true; ok(v); } };
+    const wer = von || 'Jemand';
+    const bg = modal('Gleichzeitig geändert', `<p style="margin-top:0"><b>${esc(wer)}</b> hat ${esc(name)} geändert, während du ebenfalls daran gearbeitet hast. Welche Fassung soll gelten?</p><p class="fe-tipp">Behältst du deine, bleibt die von ${esc(wer)} im Verlauf erhalten und lässt sich dort zurückholen.</p>`,
+      [['Meine behalten', '', () => f(false)], [`Die von ${wer.split(/[ ,]/)[0]} übernehmen`, 'prim', () => f(true)]]);
+    bg.addEventListener('keydown', e => { if (e.key === 'Escape') f(false); });
+    bg.addEventListener('pointerdown', e => { if (e.target === bg) f(false); });
+    $('[data-x]', bg).addEventListener('click', () => f(false));
+  });
+}
+async function geAbgleich() {
+  const plan = P.plan;
+  if (!plan?.geteilt || !M.cfg || !M.konto) return;
+  if (GE.laeuft) { GE.nochmal = true; return; }
+  GE.laeuft = true; GE.nochmal = false; GE.status = 'laeuft'; geKnopf();
+  const vorher = JSON.stringify([GE.kommentare, plan.geteilt.stand]);
+  let geaendert = false;
+  try {
+    await geSite();
+    const g = plan.geteilt; g.stand ||= {}; g.gesehen ||= {};
+    const ent = await graph(`${geB('entwuerfe')}/items/${g.entwurf}?$expand=fields($select=${GE_FELDER.entwuerfe})`, geOpt({ still: true })).catch(e => { if (e.status === 404) return null; throw e; });
+    if (P.plan !== plan) return;
+    const e = ent && geEntwurfAus(ent);
+    if (!e || !e.mitglieder.some(m => m.mail === geIch())) return geTrennen(plan, e ? 'Du bist zu diesem Entwurf nicht mehr eingeladen.' : 'Das Teilen dieses Plans wurde beendet.');
+    g.mitglieder = e.mitglieder; g.besitzer = e.besitzer;
+    const filter = `$filter=fields/EntwurfId eq '${geQ(plan.id)}'`;
+    const [items, kom] = await Promise.all([
+      graphAlle(`${geB('zeilen')}/items?$top=500&${filter}&$expand=fields($select=${GE_FELDER.zeilen})&$select=id,eTag,lastModifiedBy,lastModifiedDateTime`, geOpt({ still: true })),
+      graphAlle(`${geB('kommentare')}/items?$top=500&${filter}&$expand=fields($select=${GE_FELDER.kommentare})&$select=id,createdBy,createdDateTime`, geOpt({ still: true })),
+    ]);
+    if (P.plan !== plan) return;
+    GE.kommentare = kom.map(geKommentarAus).sort((a, b) => a.zeit.localeCompare(b.zeit));
+    const stand = g.stand, server = new Map(items.filter(it => it.fields?.ZeileId).map(it => [it.fields.ZeileId, it]));
+    const lokal = geZeilen(plan), fokus = geFokusZeile(), konflikte = [];
+    // 1. Was andere geändert haben
+    for (const [zid, it] of server) {
+      const s = stand[zid], lj = lokal.get(zid), daten = it.fields.Daten || '', neu = { item: String(it.id), etag: it.eTag, ...geVon(it) };
+      if (s && s.etag && s.etag === it.eTag) continue;
+      if (lj === daten) { stand[zid] = { ...neu, json: lj }; continue; }
+      if (zid === fokus) continue;
+      const lokalUnveraendert = lj == null || (s && lj === s.json);
+      if (lokalUnveraendert) { geAnwenden(plan, zid, daten); stand[zid] = { ...neu, json: geZeilen(plan).get(zid) }; geaendert = true; }
+      else konflikte.push({ zid, neu, daten });
+    }
+    // 2. Was andere gelöscht haben (selbst geänderte Zeilen bleiben und werden neu hochgeladen)
+    for (const zid of Object.keys(stand)) if (!server.has(zid)) {
+      if (zid !== GE_KOPF && lokal.get(zid) === stand[zid].json) { geAnwenden(plan, zid, null); geaendert = true; }
+      delete stand[zid];
+    }
+    // 3. Beide haben dieselbe Zeile geändert
+    for (const k of konflikte) {
+      const la = pkJson(k.daten, {}) || {}, name = k.zid === GE_KOPF ? 'den Plankopf' : `Lernaufgabe ${laNummer(la)} „${la.titel || ''}“`;
+      const ihre = await geKonfliktFragen(name, k.neu.von);
+      if (P.plan !== plan) return;
+      if (ihre) { geAnwenden(plan, k.zid, k.daten); stand[k.zid] = { ...k.neu, json: geZeilen(plan).get(k.zid) }; geaendert = true; }
+      else stand[k.zid] = { ...k.neu, json: k.daten };
+    }
+    // 4. Eigene Änderungen hochladen, selbst gelöschte Lernaufgaben entfernen
+    for (const [zid, lj] of geZeilen(plan)) if (stand[zid]?.json !== lj) await geZeileSchreiben(plan, zid, lj);
+    const jetzt = geZeilen(plan);
+    for (const zid of Object.keys(stand)) if (!jetzt.has(zid)) {
+      await graph(`${geB('zeilen')}/items/${stand[zid].item}`, geOpt({ method: 'DELETE' })).catch(e => { if (e.status !== 404) throw e; });
+      delete stand[zid];
+    }
+    g.zuletzt = Date.now(); GE.status = 'ok'; GE.fehler = '';
+  } catch (e) {
+    console.warn('Gemeinsamer Entwurf', e);
+    GE.status = 'fehler'; GE.fehler = e.interaktion ? 'Bitte kurz neu bei Microsoft 365 anmelden.' : e.message;
+  } finally {
+    GE.laeuft = false;
+    if (P.plan === plan) {
+      GE.intern = true; try { await planSpeichernJetzt(); } finally { GE.intern = false; }
+      if (geaendert || JSON.stringify([GE.kommentare, plan.geteilt?.stand]) !== vorher) planRender({ panel: !$('#plPanel').contains(document.activeElement) });
+    }
+    geKnopf();
+    if (GE.nochmal) geBald(400);
+  }
+}
+function geTrennen(plan, grund) {
+  plan.geteilt = null; GE.kommentare = [];
+  if (P.plan === plan) planRender();
+  if (grund) toast(grund + ' Dein Plan bleibt als eigene Fassung auf dem Schreibtisch.');
+}
+setInterval(() => { if (P.plan?.geteilt && planOffen() && document.visibilityState === 'visible') geAbgleich(); }, 30e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P.plan?.geteilt && planOffen()) geBald(300); });
+
+/* ---------------------------------------------------------------- Einladen, Mitglieder, Beitreten */
+async function geMitgliederSetzen(plan, mitglieder) {
+  mitglieder = geEindeutig(mitglieder);
+  await graph(`${geB('entwuerfe')}/items/${plan.geteilt.entwurf}/fields`, geOpt({ method: 'PATCH', json: { Title: plan.plan.planname || 'HeLP-Plan', Mitglieder: JSON.stringify(mitglieder) } }));
+  plan.geteilt.mitglieder = mitglieder;
+}
+async function geTeilen(plan, dazu) {
+  const ich = { mail: geIch(), name: geIchName() };
+  const da = (await graphAlle(`${geB('entwuerfe')}/items?$top=5&$filter=fields/EntwurfId eq '${geQ(plan.id)}'&$expand=fields($select=${GE_FELDER.entwuerfe})`, geOpt())).map(geEntwurfAus)[0];
+  if (da) {
+    if (!da.mitglieder.some(m => m.mail === ich.mail)) throw new Error(`Dieser Plan wird schon von ${da.mitglieder.find(m => m.mail === da.besitzer)?.name || da.besitzer} geteilt. Lass dich dort einladen.`);
+    plan.geteilt = { entwurf: da.item, besitzer: da.besitzer, mitglieder: da.mitglieder, stand: {}, gesehen: {} };
+    await geMitgliederSetzen(plan, [...da.mitglieder, ...dazu]);
+  } else {
+    const mitglieder = geEindeutig([ich, ...dazu]);
+    const it = await graph(`${geB('entwuerfe')}/items`, geOpt({ json: { fields: { Title: plan.plan.planname || 'HeLP-Plan', EntwurfId: plan.id, BesitzerEmail: ich.mail, Mitglieder: JSON.stringify(mitglieder) } } }));
+    plan.geteilt = { entwurf: String(it.id), besitzer: ich.mail, mitglieder, stand: {}, gesehen: {} };
+  }
+  planRender(); await geAbgleich();
+}
+async function geBeenden(plan) {
+  const filter = `$filter=fields/EntwurfId eq '${geQ(plan.id)}'`;
+  for (const l of ['zeilen', 'kommentare']) {
+    const v = await graphAlle(`${geB(l)}/items?$top=500&${filter}&$select=id`, geOpt());
+    for (const it of v) await graph(`${geB(l)}/items/${it.id}`, geOpt({ method: 'DELETE' })).catch(e => { if (e.status !== 404) throw e; });
+  }
+  await graph(`${geB('entwuerfe')}/items/${plan.geteilt.entwurf}`, geOpt({ method: 'DELETE' })).catch(e => { if (e.status !== 404) throw e; });
+  geTrennen(plan); planSpeichern(true);
+}
+async function gePersonenSuchen(q) {
+  q = q.replace(/["\\]/g, '').trim(); if (q.length < 2) return [];
+  const v = await graph(`/users?$search="displayName:${encodeURIComponent(q)}"&$select=displayName,mail,userPrincipalName&$top=10`, { scopes: LP_FOTO_SCOPES, headers: { ConsistencyLevel: 'eventual' } });
+  return (v.value || []).map(u => ({ name: u.displayName || '', mail: pkMail(u.mail || u.userPrincipalName) })).filter(u => u.mail && u.mail !== geIch());
+}
+async function geTeilenDialog() {
+  if (!P.plan) return;
+  if (!M.cfg) return toast('Gemeinsame Entwürfe brauchen die Teams-Anbindung der Schule.');
+  if (!M.konto) { try { await m365Anmelden(); } catch (e) { return toast(e.message); } if (!M.konto) return; }
+  try { if (!(await geBereit())) return; } catch (e) { return toast(e.message); }
+  const plan = P.plan, g = plan.geteilt, ich = geIch(), istBesitzer = !g || g.besitzer === ich;
+  const mitglieder = g?.mitglieder || [], gewaehlt = [];
+  const person = (m, knopf = '') => `<div class="ge-person">${geIni(m.name, m.mail)}<span>${esc(m.name)}${m.mail === g?.besitzer ? ' <small>hat eingeladen</small>' : ''}${m.mail === ich ? ' <small>(du)</small>' : ''}<small class="ge-mail">${esc(m.mail)}</small></span>${knopf}</div>`;
+  const bg = modal(g ? 'Gemeinsamer Entwurf' : 'Kolleg:innen einladen', `
+    ${g ? `<div class="ge-mitglieder">${mitglieder.map(m => person(m, istBesitzer && m.mail !== ich ? `<button class="btn klein ghost" data-ge-weg="${esc(m.mail)}" title="Ausladen">✕</button>` : '')).join('')}</div>`
+      : '<p style="margin-top:0">Eingeladene finden den Plan in HeLP Desk unter <b>„Mit mir geteilt“</b> und können ihn mitbearbeiten. Bei jeder Lernaufgabe seht ihr, wer sie zuletzt geändert hat, und ihr könnt kommentieren.</p>'}
+    <label class="f"><span>${g ? 'Weitere einladen' : 'Wen möchtest du einladen?'}</span><input id="geSuche" placeholder="Namen eingeben …" autocomplete="off"></label>
+    <div id="geTreffer" class="ge-treffer"></div><div id="geWahl"></div>
+    ${g ? `<div class="ge-unten"><small>${GE.status === 'fehler' ? '⚠ ' + esc(GE.fehler) : g.zuletzt ? 'Zuletzt abgeglichen ' + geWann(new Date(g.zuletzt).toISOString()) : ''}</small><button class="btn klein" data-ge-d="jetzt">⟳ Jetzt abgleichen</button>${istBesitzer ? '<button class="btn klein gefahr" data-ge-d="beenden">Teilen beenden</button>' : '<button class="btn klein gefahr" data-ge-d="verlassen">Entwurf verlassen</button>'}</div>` : ''}`,
+    [['Schließen', '', null], [g ? 'Einladen' : 'Einladen und teilen', 'prim', async () => {
+      if (!gewaehlt.length) { toast('Wähle zuerst aus, wen du einladen möchtest.'); return false; }
+      try {
+        if (!plan.geteilt) await geTeilen(plan, gewaehlt); else await geMitgliederSetzen(plan, [...plan.geteilt.mitglieder, ...gewaehlt]);
+        planSpeichern(true); geKnopf();
+        toast(`Eingeladen: ${gewaehlt.map(m => m.name).join(', ')}. Sie finden den Plan in HeLP Desk unter „Mit mir geteilt“.`);
+      } catch (e) { toast('Einladen hat nicht geklappt: ' + e.message); return false; }
+    }]]);
+  const wahlZeichnen = () => { $('#geWahl', bg).innerHTML = gewaehlt.length ? `<div class="ge-mitglieder">${gewaehlt.map((m, i) => person(m, `<button class="btn klein ghost" data-ge-ab="${i}" title="Doch nicht">✕</button>`)).join('')}</div>` : ''; };
+  let suchT = null, treffer = [];
+  $('#geSuche', bg).addEventListener('input', e => {
+    clearTimeout(suchT); const q = e.target.value;
+    suchT = setTimeout(async () => {
+      try { treffer = (await gePersonenSuchen(q)).filter(u => !mitglieder.some(m => m.mail === u.mail) && !gewaehlt.some(m => m.mail === u.mail)); }
+      catch (err) { treffer = []; $('#geTreffer', bg).innerHTML = `<small>⚠ Suche nicht möglich: ${esc(err.message)}</small>`; return; }
+      $('#geTreffer', bg).innerHTML = treffer.map((u, i) => `<button class="ge-treffer-p" data-ge-dazu="${i}">${geIni(u.name, u.mail)}<span>${esc(u.name)}<small class="ge-mail">${esc(u.mail)}</small></span></button>`).join('') || (q.trim().length > 1 ? '<small>Niemand gefunden.</small>' : '');
+    }, 300);
+  });
+  bg.addEventListener('click', async e => {
+    const t = e.target.closest('[data-ge-dazu],[data-ge-ab],[data-ge-weg],[data-ge-d]'); if (!t) return;
+    if (t.dataset.geDazu != null) { gewaehlt.push(treffer[+t.dataset.geDazu]); $('#geSuche', bg).value = ''; $('#geTreffer', bg).innerHTML = ''; wahlZeichnen(); $('#geSuche', bg).focus(); return; }
+    if (t.dataset.geAb != null) { gewaehlt.splice(+t.dataset.geAb, 1); return wahlZeichnen(); }
+    try {
+      if (t.dataset.geWeg) {
+        const m = mitglieder.find(x => x.mail === t.dataset.geWeg);
+        if (!confirm(`${m?.name || t.dataset.geWeg} ausladen? Der Plan bleibt bei ihr/ihm als eigene Fassung.`)) return;
+        await geMitgliederSetzen(plan, plan.geteilt.mitglieder.filter(x => x.mail !== t.dataset.geWeg)); bg.remove(); planSpeichern(true); geKnopf(); return toast('Ausgeladen.');
+      }
+      const d = t.dataset.geD;
+      if (d === 'jetzt') { bg.remove(); await geAbgleich(); return toast(GE.status === 'fehler' ? '⚠ ' + GE.fehler : 'Abgeglichen.'); }
+      if (d === 'verlassen' && confirm('Diesen gemeinsamen Entwurf verlassen? Der Plan bleibt als eigene Fassung auf deinem Schreibtisch, Änderungen der anderen kommen aber nicht mehr an.')) {
+        await geMitgliederSetzen(plan, plan.geteilt.mitglieder.filter(x => x.mail !== ich)); bg.remove(); geTrennen(plan); planSpeichern(true); return toast('Du hast den Entwurf verlassen.');
+      }
+      if (d === 'beenden' && confirm('Teilen beenden? Der Entwurf und alle Kommentare werden aus SharePoint gelöscht. Jede:r behält den Plan als eigene Fassung auf dem eigenen Schreibtisch.')) {
+        bg.remove(); await geBeenden(plan); return toast('Teilen beendet. Der Plan bleibt auf deinem Schreibtisch.');
+      }
+    } catch (err) { toast('Das hat nicht geklappt: ' + err.message); }
+  });
+  setTimeout(() => $('#geSuche', bg)?.focus(), 50);
+}
+// Einladung annehmen: Plan aus den Listen zusammensetzen und öffnen
+async function geBeitreten(item) {
+  try {
+    await geSite();
+    const e = GE.entwuerfe.find(x => x.item === item); if (!e) return;
+    const items = await graphAlle(`${geB('zeilen')}/items?$top=500&$filter=fields/EntwurfId eq '${geQ(e.id)}'&$expand=fields($select=${GE_FELDER.zeilen})&$select=id,eTag,lastModifiedBy,lastModifiedDateTime`, geOpt());
+    const plan = normPlan({ format: 'helpplan', version: 2, id: e.id, plan: { planname: e.titel }, lernaufgaben: [] });
+    items.forEach(it => it.fields?.ZeileId && geAnwenden(plan, it.fields.ZeileId, it.fields.Daten || ''));
+    plan.geteilt = { entwurf: e.item, besitzer: e.besitzer, mitglieder: e.mitglieder, stand: {}, gesehen: {} };
+    const zeilen = geZeilen(plan);
+    items.forEach(it => { const zid = it.fields?.ZeileId; if (!zid || !zeilen.has(zid)) return; plan.geteilt.stand[zid] = { item: String(it.id), etag: it.eTag, json: zeilen.get(zid), ...geVon(it) }; plan.geteilt.gesehen[zid] = it.eTag; });
+    const alt = DB.db ? await DB.get(e.id) : null;
+    if (alt && !confirm(`„${alt.meta?.titel || e.titel}“ liegt schon auf deinem Schreibtisch. Durch den gemeinsamen Entwurf ersetzen?\n\nDeine bisherige Fassung wird dabei überschrieben. Wenn du sie behalten willst: vorher als Datei speichern.`)) return;
+    planOeffnenDoc(plan, alt ? alt.stapel : aktuellerStapel());
+    toast(`Gemeinsamer Entwurf „${e.titel}“ geöffnet.`);
+  } catch (err) { toast('Öffnen hat nicht geklappt: ' + err.message); }
+}
+// Schreibtisch: „Mit mir geteilt“
+async function geDesk() {
+  const box = $('#geDesk'); if (!box) return;
+  if (!M.cfg || !M.konto) { box.innerHTML = ''; return; }
+  if (Date.now() - GE.entwuerfeT > 60e3) {
+    GE.entwuerfeT = Date.now();
+    try { await geSite(); GE.entwuerfe = (await graphAlle(`${geB('entwuerfe')}/items?$top=500&$expand=fields($select=${GE_FELDER.entwuerfe})&$select=id`, geOpt({ still: true }))).map(geEntwurfAus); }
+    catch (e) { if (!e.fehlen) console.warn('Gemeinsame Entwürfe', e); box.innerHTML = ''; return; }
+  }
+  const ich = geIch(), aus = new Set(pkJson(localStorage.getItem(GE_AUS_LS), []) || []);
+  const lokal = new Map(S.plaene.map(r => [r.id, r.meta?.geteilt || '']));
+  const offen = GE.entwuerfe.filter(e => e.mitglieder.some(m => m.mail === ich) && lokal.get(e.id) !== e.item && !aus.has(e.item));
+  box.innerHTML = offen.length ? `<div class="ge-desk"><div class="ge-desk-h">👥 Mit mir geteilt</div>${offen.map(e => {
+    const von = e.besitzer === ich ? 'von dir geteilt' : `${esc(e.mitglieder.find(m => m.mail === e.besitzer)?.name || e.besitzer)} hat dich eingeladen`;
+    return `<div class="ge-einl"><span class="ge-einl-sym">📋</span><div><b>${esc(e.titel || 'HeLP-Plan')}</b><span>${von} · ${e.mitglieder.length} ${e.mitglieder.length === 1 ? 'Person' : 'Personen'}</span></div><button class="btn klein prim" data-ge-auf="${e.item}">Öffnen</button><button class="btn klein ghost" data-ge-aus="${e.item}" title="Ausblenden">✕</button></div>`;
+  }).join('')}</div>` : '';
+}
+$('#geDesk').addEventListener('click', e => {
+  const auf = e.target.closest('[data-ge-auf]'); if (auf) return geBeitreten(auf.dataset.geAuf);
+  const weg = e.target.closest('[data-ge-aus]');
+  if (weg) { const l = pkJson(localStorage.getItem(GE_AUS_LS), []) || []; l.push(weg.dataset.geAus); localStorage.setItem(GE_AUS_LS, JSON.stringify(l.slice(-200))); geDesk(); }
+});
+
+/* ---------------------------------------------------------------- Anzeige im Plan */
+function geKnopf() {
+  const b = $('#plTeilen'); if (!b) return;
+  b.classList.toggle('hidden', !M.cfg || !P.plan);
+  const g = P.plan?.geteilt;
+  b.classList.toggle('an', !!g);
+  b.querySelector('span').textContent = !g ? 'Einladen' : `${g.mitglieder?.length || 1}${GE.status === 'laeuft' ? ' ⟳' : GE.status === 'fehler' ? ' ⚠' : ''}`;
+  b.title = !g ? 'Kolleg:innen zu diesem Plan einladen und gemeinsam daran arbeiten' : `Gemeinsamer Entwurf mit ${(g.mitglieder || []).map(m => m.name).join(', ')}${GE.status === 'fehler' ? '\n⚠ ' + GE.fehler : ''}`;
+}
+// In der Tabelle: wer zuletzt geändert hat, „neu“ seit dem letzten Ansehen, offene Kommentare
+function geChip(zid, ausgewaehlt) {
+  const g = P.plan?.geteilt; if (!g) return '';
+  const s = g.stand?.[zid], ich = geIch(), n = GE.kommentare.filter(c => c.zid === zid && !c.antwortAuf && !c.erledigt).length;
+  g.gesehen ||= {};
+  if (ausgewaehlt && s?.etag) g.gesehen[zid] = s.etag;
+  const neu = !!(s?.etag && s.vonMail && s.vonMail !== ich && g.gesehen[zid] !== s.etag);
+  const wer = s?.vonMail === ich ? 'dir' : s?.von;
+  return `<span class="ge-chip nodruck">${s?.von ? `<span title="${neu ? 'Neu geändert' : 'Zuletzt geändert'} von ${esc(wer)} · ${geWann(s.zeit)}">${geIni(s.von, s.vonMail, neu ? ' neu' : '')}</span>${neu ? '<b class="ge-neu">neu</b>' : ''}` : ''}${n ? `<span class="ge-blase" title="${n} offene${n === 1 ? 'r' : ''} Kommentar${n === 1 ? '' : 'e'}">💬 ${n}</span>` : ''}</span>`;
+}
+// In der Seitenleiste: zuletzt geändert, Verlauf, Kommentare
+function geAbschnitt(zid) {
+  const g = P.plan?.geteilt; if (!g) return '';
+  const s = g.stand?.[zid], ich = geIch(), k = GE.kommentare.filter(c => c.zid === zid);
+  const komm = c => `<div class="ge-k"><div class="ge-k-kopf">${geIni(c.von, c.vonMail)}<b>${esc(c.vonMail === ich ? 'Du' : c.von)}</b><small>${geWann(c.zeit)}</small>${c.vonMail === ich ? `<button class="btn klein ghost" data-ge-kweg="${c.item}" title="Kommentar löschen">✕</button>` : ''}</div><div class="ge-k-text">${esc(c.text).replace(/\n/g, '<br>')}</div></div>`;
+  const faeden = k.filter(c => !c.antwortAuf).map(c => `<div class="ge-faden${c.erledigt ? ' erledigt' : ''}">${komm(c)}${k.filter(a => a.antwortAuf === c.item).map(komm).join('')}
+    <div class="ge-k-akt"><button class="btn klein ghost" data-ge-antw="${c.item}">Antworten</button><label class="pp-check"><input type="checkbox" data-ge-erl="${c.item}"${c.erledigt ? ' checked' : ''}> erledigt</label></div></div>`).join('');
+  const antwort = GE.antwort && k.find(c => c.item === GE.antwort);
+  return `<div class="ge-ab">
+    <div class="ge-zuletzt">${s?.von ? `${geIni(s.von, s.vonMail)}<span>Zuletzt geändert von <b>${esc(s.vonMail === ich ? 'dir' : s.von)}</b> · ${geWann(s.zeit)}</span>` : '<span>Wird beim nächsten Abgleich hochgeladen.</span>'}${s?.item ? `<button class="btn klein ghost" data-ge-verlauf="${zid}" title="Frühere Fassungen ansehen und zurückholen">Verlauf</button>` : ''}</div>
+    ${faeden ? `<div class="ge-komm">${faeden}</div>` : ''}
+    <div class="ge-schreiben">${antwort ? `<div class="ge-antw-auf">Antwort an ${esc(antwort.von)} <button class="btn klein ghost" data-ge-antw="">✕</button></div>` : ''}<textarea id="geKText" rows="2" placeholder="${antwort ? 'Antwort …' : zid === GE_KOPF ? 'Kommentar zum Plankopf …' : 'Kommentar zu dieser Lernaufgabe …'}"></textarea><button class="btn klein prim" data-ge-senden="${zid}">Senden</button></div>
+  </div>`;
+}
+async function geKommentarSenden(zid, text) {
+  const plan = P.plan; if (!plan?.geteilt || !text.trim()) return;
+  await geSite();
+  const it = await graph(`${geB('kommentare')}/items`, geOpt({ json: { fields: { Title: text.trim().slice(0, 250), EntwurfId: plan.id, ZeileId: zid, Text: text.trim(), AntwortAuf: GE.antwort || '', Erledigt: false } } }));
+  GE.kommentare.push(geKommentarAus(it)); GE.antwort = null;
+  if (P.plan === plan) planRender();
+}
+async function geVerlauf(zid) {
+  const s = P.plan?.geteilt?.stand?.[zid]; if (!s?.item) return;
+  const plan = P.plan, bg = modal(zid === GE_KOPF ? 'Verlauf: Plankopf' : 'Verlauf: Lernaufgabe ' + laKurz(planLA(zid) || {}), '<p class="pp-leer">Frühere Fassungen werden geladen …</p>', [['Schließen', '', null]]);
+  try {
+    const b = `${geB('zeilen')}/items/${s.item}/versions`;
+    const v = await graphAlle(`${b}?$expand=fields($select=Daten)`, geOpt()).catch(() => graphAlle(b, geOpt()));
+    $('.inhalt', bg).innerHTML = v.length ? `<div class="ge-versionen">${v.map((x, i) => {
+      const d = pkJson(x.fields?.Daten, null), u = x.lastModifiedBy?.user || {};
+      return `<div class="ge-version">${geIni(u.displayName, u.email)}<div><b>${esc(u.displayName || '?')}</b> <small>${new Date(x.lastModifiedDateTime).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>${i === 0 ? ' <span class="ge-aktuell">aktuell</span>' : ''}<div class="ge-v-text">${esc(geKurz(zid, d))}</div></div>${i && d ? `<button class="btn klein" data-v="${i}">Zurückholen</button>` : ''}</div>`;
+    }).join('')}</div>` : '<p class="pp-leer">Keine früheren Fassungen.</p>';
+    $('.inhalt', bg).addEventListener('click', e => {
+      const t = e.target.closest('[data-v]'); if (!t || P.plan !== plan) return;
+      const x = v[+t.dataset.v];
+      planMutate(() => geAnwenden(plan, zid, x.fields.Daten));
+      bg.remove(); toast('Frühere Fassung zurückgeholt – sie wird gleich für alle übernommen.');
+    });
+  } catch (e) { $('.inhalt', bg).innerHTML = `<p class="pe-warn">⚠ ${esc(e.message)}</p>`; }
+}
+$('#plPanel').addEventListener('click', async e => {
+  const t = e.target.closest('[data-ge-senden],[data-ge-antw],[data-ge-kweg],[data-ge-verlauf]'); if (!t) return;
+  try {
+    if (t.dataset.geSenden) { const ta = $('#geKText'); t.disabled = true; await geKommentarSenden(t.dataset.geSenden, ta?.value || ''); return; }
+    if (t.dataset.geAntw != null) { GE.antwort = t.dataset.geAntw || null; planPanel(); $('#geKText')?.focus(); return; }
+    if (t.dataset.geVerlauf) return geVerlauf(t.dataset.geVerlauf);
+    if (t.dataset.geKweg && confirm('Kommentar löschen?')) {
+      await graph(`${geB('kommentare')}/items/${t.dataset.geKweg}`, geOpt({ method: 'DELETE' })).catch(err => { if (err.status !== 404) throw err; });
+      GE.kommentare = GE.kommentare.filter(c => c.item !== t.dataset.geKweg && c.antwortAuf !== t.dataset.geKweg); planRender();
+    }
+  } catch (err) { t.disabled = false; toast('Das hat nicht geklappt: ' + err.message); }
+});
+$('#plPanel').addEventListener('change', async e => {
+  const t = e.target.closest('[data-ge-erl]'); if (!t) return;
+  const c = GE.kommentare.find(x => x.item === t.dataset.geErl); if (!c) return;
+  try { await graph(`${geB('kommentare')}/items/${c.item}/fields`, geOpt({ method: 'PATCH', json: { Erledigt: t.checked } })); c.erledigt = t.checked; planRender(); }
+  catch (err) { t.checked = !t.checked; toast('Das hat nicht geklappt: ' + err.message); }
+});
+$('#plPanel').addEventListener('keydown', e => { if (e.target.id === 'geKText' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#plPanel [data-ge-senden]')?.click(); } });
+$('#plTeilen').onclick = geTeilenDialog;
 
 /* ---------------------------------------------------------------- Start */
 (async () => {
