@@ -4076,9 +4076,11 @@ async function importieren(txt, { handle, alsNeu } = {}) {
   if (raw.format === SICHERUNG_FORMAT) { sicherungWiederherstellenDialog(raw); return null; }
   if (raw.schema === 'help-plan/1') { planImportDialog(String(txt)); return null; }
   if (raw.format === 'helpplan') {
+    const material = raw.material && typeof raw.material === 'object' ? raw.material : null; delete raw.material;
     if (alsNeu) raw.id = null;
-    const doc = normPlan(raw), alt = DB.db ? await DB.get(doc.id) : null;
-    planOeffnenDoc(doc, alt ? alt.stapel : aktuellerStapel());
+    const doc = normPlan(raw), alt = DB.db ? await DB.get(doc.id) : null, stapel = alt ? alt.stapel : aktuellerStapel();
+    if (material) await planMaterialEinspielen(doc, material, stapel, alsNeu);
+    planOeffnenDoc(doc, stapel);
     return null;
   }
   if (raw.format && raw.format !== 'helpblatt') throw new Error('Unbekanntes Format: ' + raw.format);
@@ -4425,7 +4427,7 @@ $('#lib').addEventListener('click', async e => {
   }
   if (r.typ === 'plan') {
     if (k === 'oeffnen') return planOeffnen(r);
-    if (k === 'datei') { const o = JSON.parse(r.json); return dateiAusgeben(JSON.stringify(o, null, 1), ((o.plan.planname || 'HeLP-Plan').replace(/[^\wäöüÄÖÜß .-]/g, '').trim().replace(/\s+/g, '_') || 'HeLP-Plan') + '.helpplan', 'HeLP-Plan', '.helpplan'); }
+    if (k === 'datei') return planDatei(P.plan?.id === r.id ? P.plan : JSON.parse(r.json));
     if (k === 'loeschen' && confirm(`Plan „${r.meta.titel}“ vom Schreibtisch entfernen?\n\nDie Arbeitsblätter des Plans bleiben erhalten. Gespeicherte .helpplan-Dateien auch.`)) { await DB.del(r.id); if (P.plan?.id === r.id) P.plan = null; ladeLib(); }
     return;
   }
@@ -5629,7 +5631,7 @@ function planHinweis(txt, knopf) {
 }
 
 /* ---------------------------------------------------------------- Export, Datei, Druck */
-const planDateiname = (endung) => ((P.plan.plan.planname || 'HeLP-Plan').replace(/[^\wäöüÄÖÜß .-]/g, '').trim().replace(/\s+/g, '_') || 'HeLP-Plan') + endung;
+const planDateiname = (endung, plan = P.plan) => ((plan.plan.planname || 'HeLP-Plan').replace(/[^\wäöüÄÖÜß .-]/g, '').trim().replace(/\s+/g, '_') || 'HeLP-Plan') + endung;
 async function dateiAusgeben(daten, name, beschreibung, endung) {
   try {
     if (window.showSaveFilePicker) {
@@ -5641,16 +5643,96 @@ async function dateiAusgeben(daten, name, beschreibung, endung) {
   toast('Heruntergeladen: ' + name);
   return true;
 }
-const planDatei = () => dateiAusgeben(JSON.stringify(P.plan, null, 1), planDateiname('.helpplan'), 'HeLP-Plan', '.helpplan');
+/* Planpaket: eine .helpplan-Datei kann das Material des Plans mitbringen – die Blätter und PDFs,
+   die in den Lernaufgaben verknüpft sind oder in der Mappe des Plans liegen.
+   material: { blaetter: [{ geaendert, blatt: <helpblatt> }], pdfs: [{ id, meta, geaendert, daten: data-URL }] }
+   Ältere Versionen des Editors öffnen nur den Plan und lassen das Material weg. */
+async function planMaterialSammeln(plan) {
+  const titel = new Map(), name = plan.plan?.planname || '';
+  plan.lernaufgaben.forEach(la => la.ressourcen.forEach(r => [r.blatt, r.pdf].forEach(id => id && !titel.has(id) && titel.set(id, r.titel || r.typ))));
+  const inMappe = r => r.meta?.planId ? r.meta.planId === plan.id : !!name && r.meta?.plan === name;
+  const ids = new Set([...titel.keys(), ...[...S.lib, ...S.pdfs].filter(inMappe).map(r => r.id)]);
+  const blaetter = [], pdfs = [], fehlt = [];
+  for (const id of ids) {
+    const r = DB.db ? await DB.get(id) : null;
+    if (r && !r.typ && r.json) blaetter.push(r);
+    else if (r?.typ === 'pdf' && r.daten instanceof Blob) pdfs.push(r);
+    else if (titel.has(id)) fehlt.push(titel.get(id));
+  }
+  const groesse = blaetter.reduce((s, r) => s + r.json.length, 0) + pdfs.reduce((s, r) => s + r.daten.size * 1.37, 0);
+  return { blaetter, pdfs, fehlt, groesse };
+}
+async function planPaketText(plan, m) {
+  const material = { blaetter: m.blaetter.map(r => ({ geaendert: r.geaendert || 0, blatt: JSON.parse(r.json) })), pdfs: [] };
+  for (const r of m.pdfs) material.pdfs.push({ id: r.id, meta: r.meta, geaendert: r.geaendert || 0, daten: await blobZuDataUrl(r.daten) });
+  return JSON.stringify({ ...plan, material }, null, 1);
+}
+const mbText = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
+const anzahlText = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+// Plan als Datei speichern – mit Material fragt der Editor, ob es mit in die Datei soll
+async function planDatei(plan = P.plan) {
+  if (!plan) return;
+  if (plan === P.plan) { if (S.doc) autosave(true); await planSpeichernJetzt(); await new Promise(r => setTimeout(r, 50)); }
+  const name = planDateiname('.helpplan', plan), nurPlan = () => dateiAusgeben(JSON.stringify(plan, null, 1), name, 'HeLP-Plan', '.helpplan');
+  const m = await planMaterialSammeln(plan);
+  if (!m.blaetter.length && !m.pdfs.length) return nurPlan();
+  const was = [m.blaetter.length && anzahlText(m.blaetter.length, 'Blatt', 'Blätter'), m.pdfs.length && anzahlText(m.pdfs.length, 'PDF', 'PDFs')].filter(Boolean).join(' und ');
+  const bg = modal('Plan speichern', `
+    <label class="opt"><input type="radio" name="ppArt" value="paket" checked><div><b>Plan mit Material (Planpaket)</b><span>Plan, ${was} in einer Datei (ca. ${mbText(m.groesse)}). Wer die Datei öffnet, bekommt alles auf einmal auf den Schreibtisch – zum Weitergeben an Kolleg:innen.</span></div></label>
+    <label class="opt"><input type="radio" name="ppArt" value="plan"><div><b>Nur den Plan</b><span>Kleine Datei ohne Blätter und PDFs. Verknüpfte Blätter öffnen sich dann nur bei dir.</span></div></label>
+    ${m.fehlt.length ? `<div class="pe-warn">⚠ Nicht mehr auf dem Schreibtisch und deshalb nicht dabei: ${m.fehlt.map(t => '„' + esc(t) + '“').join(', ')}</div>` : ''}`,
+    [['Abbrechen', '', null], ['Speichern', 'prim', async b => {
+      if ($('input[name=ppArt]:checked', b).value === 'plan') return void nurPlan();
+      toast('Planpaket wird zusammengestellt …');
+      await dateiAusgeben(await planPaketText(plan, m), name, 'HeLP-Planpaket', '.helpplan');
+    }]]);
+  return bg;
+}
+// Material aus einem Planpaket auf den Schreibtisch legen. Liegt ein Blatt schon da, bleibt die neuere Fassung.
+// alsNeu: alles bekommt neue IDs (Kopie), die Verweise im Plan werden umgeschrieben.
+async function planMaterialEinspielen(doc, mat, stapel, alsNeu) {
+  if (!DB.db) { toast('Der Speicher ist in diesem Browser nicht verfügbar – das Material des Plans wurde nicht übernommen.'); return; }
+  if (S.doc) { if (S.editing) stopEdit(); autosave(true); await new Promise(r => setTimeout(r, 100)); }
+  const neuId = new Map(); let neu = 0, aktuell = 0, behalten = 0;
+  const ablegen = async (altId, rec, geaendert) => {
+    let id = alsNeu || !altId ? uid() : altId, alt = await DB.get(id);
+    if (alt && (alt.typ || '') !== (rec.typ || '')) { id = uid(); alt = null; }
+    neuId.set(altId, id);
+    if (alt && (alt.geaendert || 0) >= geaendert) { behalten++; return null; }
+    alt ? aktuell++ : neu++;
+    return { id, alt };
+  };
+  const planMeta = { plan: doc.plan.planname || '', planId: doc.id };
+  for (const e of Array.isArray(mat.blaetter) ? mat.blaetter : []) {
+    const b = e?.blatt;
+    if (!b || typeof b !== 'object' || (b.format && b.format !== 'helpblatt')) continue;
+    const ziel = await ablegen(b.id, {}, +e.geaendert || 0); if (!ziel) continue;
+    // Das Blatt ist gerade im Editor offen: schließen, sonst überschreibt das automatische Speichern die neuere Fassung
+    if (S.doc?.id === ziel.id) { clearTimeout(saveT); S.doc = null; }
+    const d = normDoc({ ...b, id: ziel.id }); Object.assign(d.meta, planMeta);
+    const json = JSON.stringify({ format: 'helpblatt', version: 1, id: d.id, meta: d.meta, assets: d.assets, seiten: d.seiten });
+    await DB.put({ id: d.id, meta: clone(d.meta), geaendert: +e.geaendert || Date.now(), json, original: ziel.alt?.original || json, stapel: ziel.alt ? ziel.alt.stapel : stapel, ...(ziel.alt?.ord != null ? { ord: ziel.alt.ord } : {}) });
+  }
+  for (const e of Array.isArray(mat.pdfs) ? mat.pdfs : []) {
+    if (!e || typeof e.daten !== 'string' || !/^data:/.test(e.daten)) continue;
+    const ziel = await ablegen(e.id, { typ: 'pdf' }, +e.geaendert || 0); if (!ziel) continue;
+    let daten; try { daten = await dataUrlZuBlob(e.daten); } catch { continue; }
+    await DB.put({ id: ziel.id, typ: 'pdf', meta: { titel: 'PDF', ...(e.meta || {}), ...planMeta }, geaendert: +e.geaendert || Date.now(), daten, stapel: ziel.alt ? ziel.alt.stapel : stapel });
+  }
+  doc.lernaufgaben.forEach(la => la.ressourcen.forEach(r => { if (r.blatt && neuId.has(r.blatt)) r.blatt = neuId.get(r.blatt); if (r.pdf && neuId.has(r.pdf)) r.pdf = neuId.get(r.pdf); }));
+  await ladeLib();
+  const teile = [neu && `${anzahlText(neu, 'Datei', 'Dateien')} neu`, aktuell && `${aktuell} aktualisiert`, behalten && `${behalten} schon aktuell`].filter(Boolean);
+  if (teile.length) setTimeout(() => toast(`Planpaket geöffnet – Material: ${teile.join(', ')}.`), 300);
+}
 function planExportDialog() {
   const { json, probleme } = planAlsHelpPlan(P.plan), txt = JSON.stringify(json, null, 2);
   const bg = modal('Plan exportieren', `
-    <div class="opt" style="cursor:default"><div style="flex:1"><b>Als Plan-Datei (.helpplan)</b><span>Alles, was du hier eingetragen hast – zum Weitergeben an Kolleg:innen oder als Sicherung. Öffnen mit „Datei öffnen“.</span></div><button class="btn" id="peDatei">Speichern</button></div>
+    <div class="opt" style="cursor:default"><div style="flex:1"><b>Als Plan-Datei (.helpplan)</b><span>Alles, was du hier eingetragen hast – auf Wunsch mit den Blättern und PDFs des Plans (Planpaket). Zum Weitergeben an Kolleg:innen oder als Sicherung. Öffnen mit „Datei öffnen“.</span></div><button class="btn" id="peDatei">Speichern</button></div>
     <div class="opt" style="cursor:default;display:block"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><b>Für die HeLP-App (help-plan/1)</b><span>Streng nach dem Importformat der HeLP-App. Kompetenzcodes bleiben leer (so verlangt es das Format), Links und QR-Codes werden weggelassen.</span></div></div>
       ${probleme.length ? `<div class="pe-warn"><b>⚠ Das nimmt die HeLP-App so noch nicht an:</b><ul>${probleme.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Du kannst trotzdem exportieren und es in der App korrigieren.</div>` : '<div class="pe-ok">✔ Passt zum Importformat der HeLP-App.</div>'}
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="peKopie">JSON kopieren</button><button class="btn" id="peJson">Als .json speichern</button></div></div>`,
     [['Schließen', '', null]]);
-  $('#peDatei', bg).onclick = () => planDatei();
+  $('#peDatei', bg).onclick = () => { bg.remove(); planDatei(); };
   $('#peKopie', bg).onclick = () => kopieren(txt, 'JSON für die HeLP-App kopiert.');
   $('#peJson', bg).onclick = () => dateiAusgeben(txt, planDateiname('.json'), 'help-plan/1', '.json');
 }
@@ -5671,7 +5753,7 @@ $('#plUndo').onclick = () => planUndo(true);
 $('#plRedo').onclick = () => planUndo(false);
 $('#plImport').onclick = () => planImportDialog();
 $('#plExport').onclick = planExportDialog;
-$('#plSpeichern').onclick = planDatei;
+$('#plSpeichern').onclick = () => planDatei();
 $('#plDruck').onclick = planDrucken;
 $('#plFeedback').onclick = () => feedbackDialog();
 $('#btnZumPlan').onclick = zumPlan;
