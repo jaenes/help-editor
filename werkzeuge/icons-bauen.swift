@@ -9,8 +9,10 @@ let ziel = args[2]
 let beta = args.count > 3 && args[3] == "beta"
 
 func symbol(_ groesse: CGFloat, rand: CGFloat, rund: Bool, datei: String) {
-    let bild = NSImage(size: NSSize(width: groesse, height: groesse))
-    bild.lockFocus()
+    // In ein Bitmap mit genau groesse × groesse Pixeln zeichnen (lockFocus ergäbe auf Retina-Bildschirmen die doppelte Größe)
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(groesse), pixelsHigh: Int(groesse), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     NSGraphicsContext.current?.imageInterpolation = .high
     NSColor.clear.set()
     NSRect(x: 0, y: 0, width: groesse, height: groesse).fill()
@@ -43,14 +45,13 @@ func symbol(_ groesse: CGFloat, rand: CGFloat, rund: Bool, datei: String) {
         txt.draw(at: NSPoint(x: -ts.width / 2, y: -ts.height / 2))
         ctx.restoreGState()
     }
-    bild.unlockFocus()
-    let rep = NSBitmapImageRep(data: bild.tiffRepresentation!)!
+    NSGraphicsContext.restoreGraphicsState()
     try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(ziel)/\(datei)"))
     print("→", datei)
 }
 
-symbol(192, rand: 0.17, rund: true, datei: "icon-192.png")
-symbol(512, rand: 0.17, rund: true, datei: "icon-512.png")
-symbol(512, rand: 0.24, rund: false, datei: "maskable-512.png")
-symbol(180, rand: 0.13, rund: false, datei: "apple-touch-icon.png")
+symbol(192, rand: 0.11, rund: true, datei: "icon-192.png")
+symbol(512, rand: 0.11, rund: true, datei: "icon-512.png")
+symbol(512, rand: 0.13, rund: false, datei: "maskable-512.png")
+symbol(180, rand: 0.09, rund: false, datei: "apple-touch-icon.png")
 symbol(64, rand: 0.08, rund: true, datei: "favicon-64.png")
