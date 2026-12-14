@@ -1377,6 +1377,18 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pm-z{display:flex;align-items:center;gap:5px;height:13px;border-bottom:1px solid #eee;padding-left:var(--e)}
 .pm-z span{width:3px;height:9px;background:var(--c);flex:none}
 .pm-z b{font-size:6.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#333}
+/* Aufkleber „Gemeinsam“ für geteilte Pläne */
+.mappe{position:relative}
+.ge-kleber{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;background:#2F6FEB;color:#fff;border:3px solid #fff;border-radius:10px;padding:5px 12px 5px 8px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 6px 14px rgba(30,50,110,.28);transform:rotate(-4deg);pointer-events:auto;max-width:300px;font-family:inherit}
+.ge-kleber::after{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(255,255,255,.45);border-radius:6px;pointer-events:none}
+.ge-kleber b{display:block;font-size:13px;letter-spacing:.6px;text-transform:uppercase;line-height:1.1}
+.ge-kleber small{display:block;font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ge-kleber .ge-k-ic{font-size:20px;line-height:1}
+.mappe>.ge-kleber{top:34px;right:18px}
+.ge-kleber.klein{top:-8px;left:-8px;padding:2px 8px 2px 6px;border-width:2px;gap:5px;transform:rotate(-6deg)}
+.ge-kleber.klein::after{display:none}
+.ge-kleber.klein b{font-size:10px}
+.ge-kleber.klein .ge-k-ic{font-size:13px}
 .pm-status{position:absolute;right:8px;bottom:8px;font-size:10px;font-weight:700;background:#FFF3C4;color:#7A5B00;border-radius:999px;padding:1px 8px}
 .plan-karte:nth-child(n) .blatt-papier{transform:rotate(-.4deg)}
 
@@ -4494,14 +4506,21 @@ function renderStart() {
       <div class="blatt-akt"><button class="btn klein" data-k="datei" title="${r.typ === 'pdf' ? 'PDF herunterladen' : 'Als .helpblatt-Datei speichern'}">Datei</button>${r.typ === 'pdf' ? '' : '<button class="btn klein" data-k="kopie" title="Kopie anlegen">Kopie</button>'}<button class="btn klein gefahr" data-k="loeschen" title="Vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}${planWahl(r)}</div></div>`;
   };
 
+  // Aufkleber für gemeinsame Entwürfe
+  const geKleber = (g, klein) => {
+    if (!g) return '';
+    const andere = (g.mitglieder || []).filter(m => m.mail !== geIch()).map(m => String(m.name || m.mail || '').split(/[ ,]/)[0]).filter(Boolean);
+    const mit = andere.length ? 'mit ' + (andere.length > 3 ? andere.slice(0, 3).join(', ') + ` +${andere.length - 3}` : andere.join(', ')) : '';
+    return `<div class="ge-kleber${klein ? ' klein' : ''}" title="Gemeinsamer Entwurf${andere.length ? ' mit ' + esc(andere.join(', ')) : ''}"><span class="ge-k-ic">👥</span><span><b>Gemeinsam</b>${!klein && mit ? `<small>${esc(mit)}</small>` : ''}</span></div>`;
+  };
   // Plan als quer liegendes Deckblatt
   const planKarte = (r, mitStapel) => {
     let o; try { o = JSON.parse(r.json); } catch { o = { plan: {}, lernaufgaben: [] }; }
     const sx = st.find(x => x.id === stapelVon(r)), las = o.lernaufgaben || [], n = las.filter(l => !l.vertiefungsstufe).length;
     return `<div class="karte blatt plan-karte" data-id="${r.id}" draggable="true" title="Plan öffnen · ziehen, um ihn auf einen Stapel zu legen">
-      <div class="blatt-papier plan-papier"><div class="pmini"><div class="pm-kopf"><div class="pm-meta"><b>${esc(o.plan.planname || 'Neuer HeLP-Plan')}</b><i></i><i></i></div>${LOGO ? `<img src="${LOGO}" alt="">` : ''}</div><div class="pm-ls"></div>
+      <div class="blatt-papier plan-papier">${geKleber(o.geteilt, true)}<div class="pmini"><div class="pm-kopf"><div class="pm-meta"><b>${esc(o.plan.planname || 'Neuer HeLP-Plan')}</b><i></i><i></i></div>${LOGO ? `<img src="${LOGO}" alt="">` : ''}</div><div class="pm-ls"></div>
         ${las.slice(0, 8).map(l => `<div class="pm-z" style="--c:${PLAN_STUFE[l.vertiefungsstufe]?.farbe || '#ccc'};--e:${l.vertiefungsstufe * 6}%"><span></span><b>${esc(laNummer(l) + ' ' + (l.titel || ''))}</b></div>`).join('')}</div>${o.status !== 'Fertig' ? '<span class="pm-status">Entwurf</span>' : ''}</div>
-      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}${o.veroeffentlicht ? ' <span title="In der Plandatenbank veröffentlicht">📚</span>' : ''}${o.geteilt ? ' <span title="Gemeinsamer Entwurf">👥</span>' : ''}</b><span>${o.geteilt ? 'Gemeinsamer Entwurf' : 'HeLP-Plan'} · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="blatt-info">${mitStapel && sx ? `<span class="chip" style="background:${sx.farbe}">${esc(sx.name)}</span>` : ''}<b>📋 ${esc(o.plan.planname || 'Neuer HeLP-Plan')}${o.veroeffentlicht ? ' <span title="In der Plandatenbank veröffentlicht">📚</span>' : ''}</b><span>${o.geteilt ? 'Gemeinsamer Entwurf' : 'HeLP-Plan'} · ${n} ${n === 1 ? 'Lernaufgabe' : 'Lernaufgaben'}${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${new Date(r.geaendert).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span></div>
       <div class="blatt-akt"><button class="btn klein" data-k="datei" title="Als .helpplan-Datei speichern">Datei</button><button class="btn klein gefahr" data-k="loeschen" title="Plan vom Schreibtisch entfernen">✕</button>${stapelWahl(r)}</div></div>`;
   };
 
@@ -4542,6 +4561,7 @@ function renderStart() {
   const sortiere = rs => rs.sort((x, y) => ((x.ord ?? 1e9) - (y.ord ?? 1e9)) || String(x.meta.la).localeCompare(String(y.meta.la), 'de', { numeric: true }));
   box.innerHTML = Object.entries(gruppen).sort(([a], [b]) => a === 'Ohne Plan' ? 1 : b === 'Ohne Plan' ? -1 : a.localeCompare(b, 'de', { numeric: true })).map(([g, rs]) => `
     <section class="gruppe mappe${g === 'Ohne Plan' && ohneLeer ? ' nur-ziehen' : ''}${istZu(g) ? ' zu' : ''}" data-plan="${esc(g)}" data-zu="${esc(zuKey(g))}"${planVon[g] ? ` data-planid="${planVon[g].id}"` : ''}>
+      ${geKleber((planListe[g] || []).map(r => { try { return JSON.parse(r.json).geteilt; } catch { return null; } }).find(Boolean))}
       <div class="mappe-reiter"${g !== 'Ohne Plan' ? ' draggable="true" title="Ziehen, um die ganze Mappe auf einen anderen Stapel zu legen"' : ''}><button class="mappe-klapp" data-klapp title="${istZu(g) ? 'Mappe aufklappen' : 'Mappe zuklappen'}"></button><span class="mappe-ic"></span><b data-klapp>${esc(g)}</b><span class="anz">${rs.length} ${rs.length === 1 ? 'Blatt' : 'Blätter'}</span>${planVon[g] ? '<button class="btn klein" data-plan-auf title="Den tabellarischen HeLP-Plan öffnen">📋 Plan</button>' : g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-anlegen title="Tabellarischen HeLP-Plan zu dieser Mappe anlegen">+ Plan</button>' : ''}<button class="btn klein" data-plan-neu title="Neues Blatt in diesem Plan anlegen">+ Blatt</button><button class="btn klein" data-plan-pdf title="PDF-Datei in diese Mappe legen">+ PDF</button>${g !== 'Ohne Plan' ? '<button class="btn klein" data-plan-ren title="Plan umbenennen">✎</button>' : ''}${g !== 'Ohne Plan' && S.ansicht !== 'alle' ? `<select class="mappe-stapel" title="Ganze Mappe auf einen anderen Stapel legen"><option value="" disabled selected>Stapel …</option>${[{ id: '', name: 'Unsortiert' }, ...st].filter(x => x.id !== S.ansicht).map(x => `<option value="${x.id || '__ohne'}">→ ${esc(x.name)}</option>`).join('')}</select>` : ''}</div>
       ${istZu(g) ? `<div class="mappe-inhalt mappe-zu" data-klapp title="Mappe aufklappen">${(planListe[g] || []).length ? '<span class="zu-plan">📋</span>' : ''}${sortiere(rs).slice(0, 14).map(r => `<div class="zu-blatt"><div class="zu-skala">${mini(r)}</div></div>`).join('')}${rs.length > 14 ? `<span class="zu-mehr">+${rs.length - 14}</span>` : ''}<span class="zu-text">${rs.length || (planListe[g] || []).length ? 'aufklappen' : 'leer – Blatt hierher ziehen'}</span></div>` : `<div class="mappe-inhalt">${!rs.length && !(planListe[g] || []).length ? '<div class="mappe-leer">Blatt hierher ziehen</div>' : ''}<div class="blaetter">${(planListe[g] || []).map(r => planKarte(r, S.ansicht === 'alle')).join('')}${sortiere(rs).map(r => blatt(r, S.ansicht === 'alle')).join('')}</div></div>`}
     </section>`).join('');
