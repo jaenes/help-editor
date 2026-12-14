@@ -1523,6 +1523,7 @@ body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 #pkAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
 .pk-demo-band{background:#FFE3F0;color:#B0005A;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px;margin-left:8px}
+.pk-demo-band.entw{background:#FFF1D6;color:#8A5300}
 .pk-listenkopf{padding-top:14px}
 .pk-gruppe{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ui-muted);font-weight:700;padding:12px 10px 6px}
 .pk-gruppe:first-child{padding-top:4px}
@@ -4887,11 +4888,55 @@ function hilfeDialog() {
     <h3 style="margin:16px 0 6px;font-size:14px">Microsoft 365 &amp; Teams <span style="font-weight:400;color:var(--ui-muted)">(optional)</span></h3>
     <p style="margin:0 0 8px">${M.cfg ? `Die Anbindung für <b>${esc(M.cfg.schule)}</b> ist aktiv.` : 'Ist HeLP Desk an deiner Schule mit Microsoft 365 verbunden, aktivierst du die Anbindung mit dem Schlüssel der Schule. Ohne Schlüssel arbeitet HeLP Desk nur auf deinem Gerät.'}</p>
     <button class="btn" id="hilfeM365">${M.cfg ? '☁ Microsoft 365 öffnen' : '☁ Schlüssel eingeben …'}</button>
+    <p class="fe-tipp" style="margin-top:14px"><a href="#" id="hilfeEntw">🔧 ${entwickler() ? 'Entwickler-Modus ist an – ausschalten' : 'Entwickler-Modus freischalten …'}</a></p>
     ${EIGENE_NEUIGKEITEN?.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Was ist neu?</summary><div style="margin-top:8px">${neuigkeitenHTML(EIGENE_NEUIGKEITEN.slice(0, 20))}</div></details>` : ''}`,
     [['Schließen', 'prim', null]]);
   $('#kiFormat').onclick = () => kopieren(KI_FORMAT, 'Format kopiert – in den Claude-Chat einfügen.');
   $('#hilfeM365').onclick = e => { e.target.closest('.modal-bg')?.remove(); m365Dialog(); };
+  $('#hilfeEntw').onclick = e => { e.preventDefault(); e.target.closest('.modal-bg')?.remove(); entwicklerDialog(); };
   $('#kiExport').onclick = () => { if (S.editing) stopEdit(); kopieren('Hier ist mein HeLP-Arbeitsblatt (Format helpblatt). Bitte überarbeite es wie folgt: …\nGib das vollständige Blatt als JSON zurück, behalte "id" und alle "asset"-Verweise bei.\n\n```json\n' + serialize(false) + '\n```', 'Blatt kopiert (ohne Bilddaten) – in Claude einfügen und Änderungswunsch ergänzen.'); };
+}
+/* Entwickler-Modus: mit einem Schlüssel freischaltbar, gilt nur in diesem Browser (Beta und Hauptversion getrennt).
+   Blendet zusätzliche Ansichten ein, z. B. Punktekonten und Prozessnoten der Kolleg:innen aus fremden Kursen.
+   Das ist kein Datenschutz: Was SharePoint einer Lehrkraft zu lesen erlaubt, bleibt über Graph lesbar. */
+const ENTW_LS = LS('help-entwickler'), ENTW_HASH = '86d9a5ed69b7c386deab0129ed97cc52a5da8770d28cf8e4bc45fb5aaf1d5518';
+const entwickler = () => localStorage.getItem(ENTW_LS) === ENTW_HASH;
+async function entwHash(s) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || '').trim().toUpperCase()));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function entwicklerUmschalten(an) {
+  if (an) localStorage.setItem(ENTW_LS, ENTW_HASH); else localStorage.removeItem(ENTW_LS);
+  if (PK.quelle === 'sp') pkNeuLaden();
+  if (PN.quelle === 'sp') pnNeuLaden();
+}
+function entwicklerDialog() {
+  if (entwickler()) return modal('Entwickler-Modus', `<p style="margin-top:0">Der Entwickler-Modus ist in diesem Browser <b>an</b>. Du siehst zusätzlich die Punktekonten und Prozessnoten der Kolleg:innen aus Kursen, in denen du nicht unterrichtest.</p>`,
+    [['Anlassen', '', null], ['Ausschalten', 'prim', () => { entwicklerUmschalten(false); toast('Entwickler-Modus ausgeschaltet.'); }]]);
+  const bg = modal('Entwickler-Modus freischalten', `
+    <p style="margin-top:0">Nur für die Entwicklung: zeigt zusätzlich die Punktekonten und Prozessnoten der Kolleg:innen aus fremden Kursen.</p>
+    <label class="m365-feld"><span>Entwickler-Schlüssel</span><input id="entwKey" class="mono" placeholder="HELP-DEV-…" autocomplete="off" spellcheck="false"></label>
+    <p class="fe-tipp" id="entwFehler" style="color:#B0102F"></p>`,
+    [['Abbrechen', '', null], ['Freischalten', 'prim', async b => {
+      if (await entwHash($('#entwKey', b).value) !== ENTW_HASH) { $('#entwFehler', b).textContent = 'Der Schlüssel stimmt nicht.'; return false; }
+      entwicklerUmschalten(true); toast('Entwickler-Modus ist an.');
+    }]]);
+  $('#entwKey', bg).addEventListener('keydown', e => { if (e.key === 'Enter') $('footer .prim', bg).click(); });
+  setTimeout(() => $('#entwKey', bg)?.focus(), 30);
+  return bg;
+}
+// Kurse, in denen ich unterrichte (Teamteaching eingeschlossen) – einmal je Anmeldung. Klappt die Abfrage nicht: leer, dann nur eigene
+let MEINE_KURSE = null;
+function meineKursIds() {
+  const konto = M.konto?.localAccountId || '';
+  if (MEINE_KURSE?.konto !== konto) MEINE_KURSE = { konto, p: teamsKurse().then(l => new Set(l.map(k => k.id))).catch(e => { console.warn('Kurse', e); MEINE_KURSE = null; return new Set(); }) };
+  return MEINE_KURSE.p;
+}
+// Ohne Entwickler-Modus nur eigene Konten und solche aus Kursen, in denen ich mitunterrichte
+async function nurMeineKurse(l, ich) {
+  if (entwickler()) return l;
+  const kurse = await meineKursIds();
+  return l.filter(k => k.lehrkraft === ich || kurse.has(k.kursId));
 }
 async function kopieren(txt, msg) {
   try { await navigator.clipboard.writeText(txt); toast(msg); }
@@ -8067,7 +8112,7 @@ const pkSp = {
     PK.site = site; PK.liste = liste;
     PK.ich = pkMail(M.konto?.username); PK.ichId = M.konto?.localAccountId || '';
     const b = `/sites/${site.id}/lists/`, opt = { scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' } };
-    const konten = (await graphAlle(`${b}${liste.konten}/items?$top=500&$expand=fields($select=${PK_FELDER.konten})`, opt)).map(i => pkAusItem('konten', i));
+    const konten = await nurMeineKurse((await graphAlle(`${b}${liste.konten}/items?$top=500&$expand=fields($select=${PK_FELDER.konten})`, opt)).map(i => pkAusItem('konten', i)), PK.ich);
     // Teilnahme und Einreichungen nur für laufende und eigene Konten
     const relevant = konten.filter(k => k.status !== 'abgeschlossen' || k.lehrkraft === PK.ich);
     const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PK_FELDER[l]})&$filter=fields/KontoId eq ${+k.id}`, { ...opt, scopes: PK_SCOPES(l) }).then(v => v.map(i => pkAusItem(l, i)));
@@ -8180,7 +8225,7 @@ function pkOeffnen(opt = {}) {
   if (!v.firstChild) {
     v.innerHTML = `<header class="pl-top lp-top">
         <button class="btn ghost" data-pk="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
-        <div class="pl-titel"><span class="pl-art">HeLP</span>Punktekonto</div><span class="pk-demo-band hidden" id="pkDemoBand">Demo</span><span style="flex:1"></span>
+        <div class="pl-titel"><span class="pl-art">HeLP</span>Punktekonto</div><span class="pk-demo-band hidden" id="pkDemoBand">Demo</span><span class="pk-demo-band entw hidden" id="pkEntwBand" title="Entwickler-Modus: auch Punktekonten aus fremden Kursen">Entwickler</span><span style="flex:1"></span>
         <span class="lp-stand" id="pkStand"></span>
         <button class="btn icon ghost" data-pk="laden" title="Neu laden">⟳</button></header>
       <div class="lp-body" id="pkBody">
@@ -8215,6 +8260,7 @@ async function pkNeuLaden() {
 function pkZeichnen() { if (!pkV().firstChild) return; pkListe(); pkDetail(); }
 function pkListe() {
   $('#pkDemoBand').classList.toggle('hidden', PK.quelle !== 'demo');
+  $('#pkEntwBand').classList.toggle('hidden', PK.quelle !== 'sp' || !entwickler());
   $('#pkStand').textContent = PK.status === 'laden' ? '⟳ wird geladen …' : PK.stand ? 'Stand ' + new Date(PK.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   const karte = kt => {
     const o = pkOffen(kt).length, n = pkTeil(kt).length;
@@ -8228,7 +8274,7 @@ function pkListe() {
   const gruppe = (titel, l) => l.length ? `<div class="pk-gruppe">${titel}</div>` + l.map(karte).join('') : '';
   $('#pkZahl').textContent = PK.konten.length ? `${aktiv(PK.konten).length} laufende${PK.konten.length > aktiv(PK.konten).length ? `, ${zu(PK.konten).length} abgeschlossene` : ''}` : '';
   $('#pkKarten').innerHTML = (bereit.length ? `<div class="pk-gruppe">Bereit zum Start</div>` + bereit.map(({ doc, z }) => `<div class="pk-bereit"><span class="pk-medaille neu">${PK_SYMBOL}</span><span class="lp-kname"><b>${esc(doc.plan.planname || 'Plan ohne Namen')}</b><small>${esc(z.klasse.name)}</small></span><button class="btn prim klein" data-start="${esc(doc.id)}" data-kurs="${esc(z.klasse.id)}">Starten</button></div>`).join('') : '')
-    + gruppe('Meine Punktekonten', aktiv(meine)) + gruppe('Kolleg:innen', aktiv(andere)) + gruppe('Abgeschlossen', zu(PK.konten));
+    + gruppe('Meine Punktekonten', aktiv(meine)) + gruppe(entwickler() ? 'Kolleg:innen · Entwickler-Modus' : 'Kolleg:innen im selben Kurs', aktiv(andere)) + gruppe('Abgeschlossen', zu(PK.konten));
   $('#pkFuss').innerHTML = PK.quelle === 'demo' ? `<button class="btn klein ghost" data-pk="demoNeu" title="Demo-Daten neu würfeln">↺ Demo zurücksetzen</button>${M.konto ? '<button class="btn klein ghost" data-pk="echt">Zu meinen Punktekonten</button>' : ''}` : '';
 }
 function pkDetail() {
@@ -8719,7 +8765,7 @@ const pnSp = {
     PN.site = site; PN.liste = liste;
     PN.ich = pkMail(M.konto?.username); PN.ichId = M.konto?.localAccountId || '';
     const b = `/sites/${site.id}/lists/`, opt = { scopes: LP_SCOPES, headers: { Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly' } };
-    const noten = (await graphAlle(`${b}${liste.noten}/items?$top=500&$expand=fields($select=${PN_FELDER.noten})`, opt)).map(i => pnAusItem('noten', i));
+    const noten = await nurMeineKurse((await graphAlle(`${b}${liste.noten}/items?$top=500&$expand=fields($select=${PN_FELDER.noten})`, opt)).map(i => pnAusItem('noten', i)), PN.ich);
     const relevant = noten.filter(k => k.status !== 'abgeschlossen' || k.lehrkraft === PN.ich);
     const je = (l, k) => graphAlle(`${b}${liste[l]}/items?$top=500&$expand=fields($select=${PN_FELDER[l]})&$filter=fields/ProzessnoteId eq ${+k.id}`, { ...opt, scopes: PN_SCOPES(l) }).then(v => v.map(i => pnAusItem(l, i)));
     const [refl, bew] = await Promise.all(['refl', 'bew'].map(l => Promise.all(relevant.map(k => je(l, k))).then(x => x.flat())));
@@ -8949,7 +8995,7 @@ function pnOeffnen(opt = {}) {
   if (!v.firstChild) {
     v.innerHTML = `<header class="pl-top lp-top">
         <button class="btn ghost" data-pn="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
-        <div class="pl-titel"><span class="pl-art">HeLP</span>Prozessnote</div><span class="pk-demo-band hidden" id="pnDemoBand">Demo</span><span style="flex:1"></span>
+        <div class="pl-titel"><span class="pl-art">HeLP</span>Prozessnote</div><span class="pk-demo-band hidden" id="pnDemoBand">Demo</span><span class="pk-demo-band entw hidden" id="pnEntwBand" title="Entwickler-Modus: auch Prozessnoten aus fremden Kursen">Entwickler</span><span style="flex:1"></span>
         <span class="lp-stand" id="pnStand"></span>
         <button class="btn icon ghost" data-pn="laden" title="Neu laden">⟳</button></header>
       <div class="lp-body" id="pnBody">
@@ -8996,6 +9042,7 @@ function pnZeichnen() { if (!pnV().firstChild) return; pnListe(); pnDetail(); }
 const pnZuBewerten = kt => pnTeil(kt).filter(t => pnEintraege(kt, t.mail).abschluss && [0, 1, 2, 3].some(i => t.b?.k?.[i] == null) && (t.b?.note == null || t.b?.note === '')).length;
 function pnListe() {
   $('#pnDemoBand').classList.toggle('hidden', PN.quelle !== 'demo');
+  $('#pnEntwBand').classList.toggle('hidden', PN.quelle !== 'sp' || !entwickler());
   $('#pnStand').textContent = PN.status === 'laden' ? '⟳ wird geladen …' : PN.stand ? 'Stand ' + new Date(PN.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   const karte = kt => {
     const n = pnTeil(kt).length, o = pnZuBewerten(kt);
@@ -9011,7 +9058,7 @@ function pnListe() {
   const gruppe = (titel, l) => l.length ? `<div class="pk-gruppe">${titel}</div>` + sortiert(l).map(karte).join('') : '';
   $('#pnZahl').textContent = PN.noten.length ? `${aktiv(PN.noten).length} laufende${PN.noten.length > aktiv(PN.noten).length ? `, ${zu(PN.noten).length} abgeschlossene` : ''}` : '';
   $('#pnKarten').innerHTML = (bereit.length ? `<div class="pk-gruppe">Bereit zum Start</div>` + bereit.map(({ doc, z }) => `<div class="pk-bereit"><span class="pk-medaille pn-medaille neu">${PN_SYMBOL}</span><span class="lp-kname"><b>${esc(doc.plan.planname || 'Plan ohne Namen')}</b><small>${esc(z.klasse.name)}</small></span><button class="btn prim klein" data-start="${esc(doc.id)}" data-kurs="${esc(z.klasse.id)}">Starten</button></div>`).join('') : '')
-    + gruppe('Meine Prozessnoten', aktiv(meine)) + gruppe('Kolleg:innen', aktiv(andere)) + gruppe('Abgeschlossen', zu(PN.noten));
+    + gruppe('Meine Prozessnoten', aktiv(meine)) + gruppe(entwickler() ? 'Kolleg:innen · Entwickler-Modus' : 'Kolleg:innen im selben Kurs', aktiv(andere)) + gruppe('Abgeschlossen', zu(PN.noten));
   $('#pnFuss').innerHTML = PN.quelle === 'demo' ? `<button class="btn klein ghost" data-pn="demoNeu" title="Demo-Daten neu erzeugen">↺ Demo zurücksetzen</button>${M.konto ? '<button class="btn klein ghost" data-pn="echt">Zu meinen Prozessnoten</button>' : ''}` : '';
 }
 function pnDetail() {
