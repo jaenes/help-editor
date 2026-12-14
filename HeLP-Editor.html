@@ -772,7 +772,7 @@ html.beta .beta-banner{display:flex}
 .sa-pop.hidden,.sa-pop>.hidden{display:none}
 /* Dock: Werkzeugleiste oben auf dem Schreibtisch */
 .dk-bahn{display:flex;margin:4px 0 26px;container:dock/inline-size;position:relative;z-index:3}
-.dk{display:flex;align-items:center;gap:6px;max-width:100%;padding:12px 14px;background:#FCFBF8;border:1px solid rgba(60,50,40,.12);border-radius:18px;box-shadow:0 1px 2px rgba(50,40,30,.06),0 8px 24px rgba(50,40,30,.10),0 24px 48px rgba(50,40,30,.08);white-space:nowrap}
+.dk{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:12px 14px;background:#FCFBF8;border:1px solid rgba(60,50,40,.12);border-radius:18px;box-shadow:0 1px 2px rgba(50,40,30,.06),0 8px 24px rgba(50,40,30,.10),0 24px 48px rgba(50,40,30,.08);white-space:nowrap}
 .dk .sa-blatt{margin-right:6px}
 .dk-trenn{width:1px;height:30px;background:rgba(60,50,40,.12);margin:0 4px;flex:none}
 .dk .fs.hidden+.dk-trenn{display:none}
@@ -783,6 +783,7 @@ html.beta .beta-banner{display:flex}
 .dk .sa-ki:hover{background:rgba(40,30,20,.05);border-color:transparent}
 .dk .sa-ki b{font-weight:700}
 .dk .sa-pop{white-space:normal}
+.dk>.sa-menue{margin-left:auto}
 #start .start-in>:not(.dk-bahn),#start .tisch-deko{transition:filter .2s,opacity .2s}
 #start.fs-auf .start-in>:not(.dk-bahn),#start.fs-auf .tisch-deko{filter:blur(2.5px);opacity:.82}
 @container dock (max-width:860px){.dk>.sa-werkzeug b,.dk .sa-ki b{display:none}}
