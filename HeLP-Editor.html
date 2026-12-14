@@ -606,6 +606,14 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .stk.neu:hover .stk-blatt{border-color:var(--ui-pink)}
 .stk.neu:hover .stk-plus{color:var(--ui-pink)}
 .stk-leer{position:absolute;inset:0;display:grid;place-items:center;color:#C9C2B6;font-size:12px}
+details.zuletzt>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:4px 8px 4px 4px;margin:0 0 0 -4px;border-radius:8px}
+details.zuletzt>summary::-webkit-details-marker{display:none}
+details.zuletzt>summary::before{content:"";width:7px;height:7px;border:solid #7D7768;border-width:0 2.5px 2.5px 0;transform:translateX(-1px) rotate(-45deg);transition:transform .15s;margin:0 4px 0 6px}
+details.zuletzt[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
+details.zuletzt>summary:hover{background:rgba(125,119,104,.1)}
+details.zuletzt>summary h2{margin:0}
+details.zuletzt[open]>summary{margin-bottom:14px}
+.zuletzt-anz{font-size:11px;font-weight:700;color:#7D7768;background:rgba(125,119,104,.14);border-radius:999px;padding:1px 7px}
 .abschnitt h2,.tisch-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#7D7768;margin:0 0 14px}
 /* Mini-Arbeitsblatt */
 .blatt-papier .mini,.stk-blatt .mini{position:absolute;inset:0;padding:9% 9% 0;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
@@ -4537,9 +4545,11 @@ function renderStart() {
     let html = `<div class="tisch">${st.map(x => pile(x.id, x.name, x.farbe, inStapel(x.id))).join('')}${unsortiert.length || planIn('').length ? pile('', 'Unsortiert', '#8A8794', unsortiert, ' grau') : ''}
       <div class="stk neu" data-st="__neu" title="Neuen Stapel anlegen"><div class="stk-papier"><div class="stk-blatt l1"><div class="stk-plus">+</div></div></div><div class="stk-info"><b>Neuer Stapel</b><span>z. B. Fach oder Schulform</span></div></div></div>`;
     const zuletzt = [...S.lib, ...S.pdfs, ...S.plaene].sort((a, b) => b.geaendert - a.geaendert).slice(0, 6);
-    if (zuletzt.length) html += `<div class="abschnitt"><h2>Zuletzt bearbeitet</h2><div class="blaetter">${zuletzt.map(r => r.typ === 'plan' ? planKarte(r, true) : blatt(r, true)).join('')}</div></div>`;
+    let zuletztAuf = false; try { zuletztAuf = localStorage.getItem(LS('help-zuletzt-auf')) === '1'; } catch { }
+    if (zuletzt.length) html += `<details class="abschnitt zuletzt"${zuletztAuf ? ' open' : ''}><summary><h2>Zuletzt bearbeitet</h2><span class="zuletzt-anz">${zuletzt.length}</span></summary><div class="blaetter">${zuletzt.map(r => r.typ === 'plan' ? planKarte(r, true) : blatt(r, true)).join('')}</div></details>`;
     else html += `<div class="leer-lib" style="margin-top:20px">Noch keine Blätter. Lege oben ein neues an, öffne eine Datei oder füge ein Blatt aus der KI ein.</div>`;
     box.innerHTML = html;
+    box.querySelector('details.zuletzt')?.addEventListener('toggle', e => { try { localStorage.setItem(LS('help-zuletzt-auf'), e.target.open ? '1' : '0'); } catch { } });
     return;
   }
 
