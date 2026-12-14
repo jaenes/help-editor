@@ -706,8 +706,8 @@ body.zieht-blatt .mappe.nur-ziehen{display:block}
 .st-trenn{height:1px;background:var(--ui-line);margin:8px 4px}
 .sch-tipp{margin:18px 4px 0;font-size:11.5px;color:var(--ui-muted);line-height:1.45}
 .sch-pfad{font-size:12px;color:var(--ui-muted);font-weight:600;margin-bottom:2px}
-.sch-suche{margin:-14px 0 22px}
-.sch-suche input{width:min(420px,100%);border:1px solid var(--ui-line);border-radius:9px;padding:8px 12px;background:#fff}
+.sch-suche{margin:0 0 22px}
+.sch-suche input{width:min(560px,100%);border:1px solid var(--ui-line);border-radius:9px;padding:8px 12px;background:#fff}
 .plan-kopf{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .plan-kopf h2{margin:0}
 .plan-kopf .anz{font-size:11.5px;color:var(--ui-muted)}
@@ -744,8 +744,6 @@ html.beta .beta-banner{display:flex}
 .start-kopf h1 .mk{width:38px;height:38px;border-radius:10px;font-size:19px}
 .start-kopf p{margin:4px 0 0;color:var(--ui-muted)}
 .start-aktionen{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
-/* Werkzeugleiste als Papierstreifen auf einem zweiten Blatt */
-.sa-leiste{position:relative;background:#FCFBF8;border-radius:5px;padding:14px 16px 14px 16px;gap:8px 14px;margin:4px 8px 34px 0;box-shadow:0 1px 2px rgba(60,50,30,.10),0 6px 16px rgba(60,50,30,.07),6px 8px 0 -1px #F2F0EA,6px 8px 1px 0 rgba(60,50,30,.10)}
 .sa-blatt{position:relative;display:inline-flex;align-items:center;gap:10px;border:0;border-top:5px solid var(--f);background:#fff;padding:12px 22px 12px 14px;border-radius:2px 2px 3px 3px;font-size:15px;color:var(--ui-text);cursor:pointer;box-shadow:0 1px 2px rgba(50,40,30,.14),0 4px 10px rgba(50,40,30,.08);transition:transform .14s,box-shadow .14s}
 .sa-blatt::after{content:"";position:absolute;top:-5px;right:0;width:16px;height:16px;background:linear-gradient(225deg,#FCFBF8 50%,#E2DED5 50%);box-shadow:-1px 1px 2px rgba(50,40,30,.12)}
 .sa-blatt:hover{transform:translateY(-2px) rotate(-.6deg);box-shadow:0 2px 4px rgba(50,40,30,.14),0 10px 20px rgba(50,40,30,.12)}
@@ -753,8 +751,6 @@ html.beta .beta-banner{display:flex}
 .sa-werkzeug{display:inline-flex;align-items:center;gap:9px;border:0;background:none;border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ui-text);cursor:pointer}
 .sa-werkzeug:hover{background:rgba(40,30,20,.05)}
 .sa-werkzeug svg{width:26px;height:26px;color:#3C3946;flex:none}
-.sa-leiste .sa-ki{background:none;border-color:transparent;color:var(--ui-text);font-size:15px;padding:4px 12px 4px 6px}
-.sa-leiste .sa-ki:hover{background:rgba(40,30,20,.05);border-color:transparent}
 .sa-gross{display:flex;align-items:center;gap:11px;border:0;border-radius:14px;padding:10px 20px 10px 10px;background:var(--f);color:#fff;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(40,20,30,.14);transition:transform .12s,box-shadow .12s}
 .sa-gross:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(40,20,30,.2)}
 .sa-gross .ic{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
@@ -764,7 +760,6 @@ html.beta .beta-banner{display:flex}
 .sa-klein{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ui-line);background:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:600;color:var(--ui-text);cursor:pointer}
 .sa-klein:hover{border-color:var(--ui-pink)}
 .sa-klein svg{width:18px;height:18px}
-.sa-luecke{flex:1}
 .sa-menue{position:relative}
 .sa-ki{display:inline-flex;align-items:center;gap:8px;border:1px solid #BFE3E8;background:#F0FAFB;border-radius:999px;padding:3px 15px 3px 5px;font-size:13.5px;font-weight:700;color:#0E7C8B;cursor:pointer}
 .sa-ki:hover{border-color:#0E7C8B}
@@ -775,7 +770,49 @@ html.beta .beta-banner{display:flex}
 .sa-pop>*:hover{background:#F4F3F7}
 .sa-pop small{display:block;font-weight:400;font-size:12px;color:var(--ui-muted);margin-top:2px}
 .sa-pop.hidden,.sa-pop>.hidden{display:none}
-@media (max-width:760px){.sa-luecke{display:none}.sa-pop.rechts{right:auto;left:0}}
+/* Dock: Werkzeugleiste oben auf dem Schreibtisch */
+.dk-bahn{display:flex;margin:4px 0 26px;container:dock/inline-size;position:relative;z-index:3}
+.dk{display:flex;align-items:center;gap:6px;max-width:100%;padding:12px 14px;background:#FCFBF8;border:1px solid rgba(60,50,40,.12);border-radius:18px;box-shadow:0 1px 2px rgba(50,40,30,.06),0 8px 24px rgba(50,40,30,.10),0 24px 48px rgba(50,40,30,.08);white-space:nowrap}
+.dk .sa-blatt{margin-right:6px}
+.dk-trenn{width:1px;height:30px;background:rgba(60,50,40,.12);margin:0 4px;flex:none}
+.dk .fs.hidden+.dk-trenn{display:none}
+.dk .sa-werkzeug .chev,.dk .sa-ki .chev{width:12px;height:12px;color:var(--ui-muted);transform:rotate(180deg);transition:transform .2s}
+.dk .sa-werkzeug[aria-expanded=true]{background:rgba(40,30,20,.06)}
+.dk .sa-werkzeug[aria-expanded=true] .chev{transform:none}
+.dk .sa-ki{background:none;border-color:transparent;color:var(--ui-text);font-size:15px;padding:4px 10px 4px 6px;border-radius:10px}
+.dk .sa-ki:hover{background:rgba(40,30,20,.05);border-color:transparent}
+.dk .sa-ki b{font-weight:700}
+.dk .sa-pop{white-space:normal}
+#start .start-in>:not(.dk-bahn),#start .tisch-deko{transition:filter .2s,opacity .2s}
+#start.fs-auf .start-in>:not(.dk-bahn),#start.fs-auf .tisch-deko{filter:blur(2.5px);opacity:.82}
+@container dock (max-width:860px){.dk>.sa-werkzeug b,.dk .sa-ki b{display:none}}
+@container dock (max-width:660px){.dk .sa-blatt b{display:none}.dk .sa-blatt{padding:12px 18px 12px 14px}}
+@container dock (max-width:440px){.dk .fs-knopf b{display:none}.dk{flex-wrap:wrap;white-space:normal}.dk-trenn{display:none}}
+/* Aufklappbarer Stapel (Fächer wie bei macOS-Stacks): die Kacheln liegen auf einem Kreisbogen, Lage und Bewegung rechnet faecherStapel() */
+.fs{position:relative}
+.fs-faecher{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+.fs-it{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;opacity:0;pointer-events:none;cursor:pointer;font:inherit}
+.fs.auf .fs-it{pointer-events:auto}
+.fs-rot{position:absolute;left:0;top:0}
+.fs-ic{position:absolute;left:-30px;top:-30px;display:flex;align-items:center;justify-content:center;width:60px;height:60px;background:#fff;border:1px solid rgba(60,50,40,.10);border-radius:13px;box-shadow:0 1px 2px rgba(50,40,30,.10),0 6px 16px rgba(50,40,30,.14);transition:transform .15s,box-shadow .15s}
+.fs-ic svg{width:32px;height:32px;color:#3C3946}
+.fs-lb{position:absolute;right:42px;top:0;transform:translateY(-50%);background:rgba(38,36,42,.82);color:#fff;font-size:14px;font-weight:600;line-height:1.3;padding:5px 13px;border-radius:6px;white-space:nowrap;opacity:0;transition:background .15s;pointer-events:none}
+.fs-it:hover .fs-ic,.fs-it:focus-visible .fs-ic{transform:rotate(calc(var(--r,0deg) * -1)) scale(1.08);box-shadow:0 2px 4px rgba(50,40,30,.12),0 12px 26px rgba(50,40,30,.20)}
+.fs-it:hover .fs-lb,.fs-it:focus-visible .fs-lb{background:rgba(20,18,24,.96)}
+.fs-it:focus-visible{outline:none}
+.fs-it:focus-visible .fs-ic{outline:2px solid var(--ui-pink);outline-offset:2px}
+/* kleine Bildschirme: kompakte Liste (öffnet sich in Richtung des Fächers) */
+.fs.liste .fs-faecher{left:0!important;top:calc(100% + 14px)!important;bottom:auto;width:auto;height:auto;display:flex;flex-direction:column;gap:2px;min-width:220px;padding:6px;background:#FCFBF8;border:1px solid rgba(60,50,40,.12);border-radius:14px;box-shadow:0 8px 24px rgba(50,40,30,.14);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s,transform .22s cubic-bezier(.22,1,.36,1),visibility 0s .22s}
+.fs.liste[data-richtung=oben] .fs-faecher{top:auto!important;bottom:calc(100% + 14px);flex-direction:column-reverse;transform:translateY(8px)}
+.fs.liste.auf .fs-faecher{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .22s cubic-bezier(.22,1,.36,1)}
+.fs.liste .fs-it{position:static;display:flex;align-items:center;gap:10px;width:auto;height:auto;opacity:1;padding:7px 10px;border-radius:9px;color:var(--ui-text);text-align:left}
+.fs.liste .fs-it.hidden{display:none}
+.fs.liste .fs-it:hover,.fs.liste .fs-it:focus-visible{background:rgba(40,30,20,.06)}
+.fs.liste .fs-rot,.fs.liste .fs-ic,.fs.liste .fs-lb{position:static;transform:none!important;opacity:1}
+.fs.liste .fs-ic{width:36px;height:36px;border-radius:9px;box-shadow:0 1px 2px rgba(50,40,30,.10)}
+.fs.liste .fs-ic svg{width:22px;height:22px}
+.fs.liste .fs-lb{background:none!important;color:inherit;padding:0;font-size:15px;font-weight:600}
+@media (prefers-reduced-motion:reduce){#start .start-in,#start .tisch-deko,.fs-ic,.fs.liste .fs-faecher{transition:none}}
 #plTeams{display:inline-flex;align-items:center;gap:6px}
 #plTeams.hidden{display:none}
 #plTeams svg{width:18px;height:18px;color:#5B5FC7;flex:none}
@@ -1924,7 +1961,6 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <div><div class="sch-pfad" id="schPfad">Schreibtisch</div><h1 id="schTitel">Schreibtisch</h1><p id="schUnter">Arbeitsblätter im HeLP-Stil anpassen und druckfertig als A4-PDF ausgeben – offline, auf deinem Rechner.</p></div>
         <div class="sk-knoepfe"><button class="btn sk-knopf" id="saOeffnen" title="Ein Blatt, einen Plan oder eine PDF laden – PDFs auch einfach hierher ziehen"><svg><use href="#i-oeffnen"/></svg>Öffnen</button><div class="sa-menue"><button class="btn sk-knopf" data-menue title="Beispiele zum Ausprobieren"><svg><use href="#i-beispiel"/></svg>Beispiele ▾</button><div class="sa-pop hidden"><button id="saBeispiel">Beispielblatt<small>„Brüche darstellen“ mit Lösungsseite ansehen</small></button><button id="saBeispielPlan">Beispielplan<small>„Bruchrechnung“ mit Lernaufgaben, Vertiefung und verknüpftem Blatt</small></button></div></div><button class="btn prim hidden" id="btnInstall" title="Den Editor als App mit eigenem Symbol installieren">⤓ Als App installieren</button><button class="btn hidden" id="btnM365" title="Microsoft 365 und Teams">☁ Microsoft 365</button><button class="btn" id="btnSicherung" title="Schreibtisch sichern oder aus einer Sicherung wiederherstellen">💾 Sicherung</button><button class="btn" id="startFeedback" title="Wunsch oder Fehler melden">💡 Wunsch / Fehler</button></div>
       </div>
-      <div class="start-aktionen sa-leiste">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-plan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M3 14.5h6"/><path d="M15 12.5v5M12.5 15h5"/></g></symbol>
         <symbol id="i-blatt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></g></symbol>
@@ -1939,18 +1975,29 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
         <symbol id="i-band" viewBox="0 0 20 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="8" r="6"/><circle cx="10" cy="8" r="2.6"/><path d="M6 12.6 4.5 22l5.5-3 5.5 3L14 12.6"/></g></symbol>
         <symbol id="i-rucksack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V4.5a3 3 0 0 1 6 0v1"/><path d="M6 10a5 4.5 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 14h6v3.5H9z"/><path d="M12 14v-1.5"/></g></symbol>
         <symbol id="i-kihelfer" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="1" fill="#FE0176"/><rect x="6" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="9" y="0" width="1" height="1" fill="#FE0176" opacity=".5"/><rect x="7" y="1" width="2" height="2" fill="#0B6E78"/><rect x="3" y="3" width="10" height="7" fill="#14A3B2"/><rect x="3" y="3" width="1" height="7" fill="#0F8794"/><rect x="1" y="6" width="2" height="2" fill="#14A3B2"/><rect x="13" y="6" width="2" height="2" fill="#14A3B2"/><rect x="5" y="5" width="2" height="2" fill="#1F1D26"/><rect x="9" y="5" width="2" height="2" fill="#1F1D26"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="11" y="8" width="1" height="1" fill="#FE0176" opacity=".55"/><rect x="6" y="8" width="4" height="1" fill="#0B6E78"/><rect x="4" y="10" width="3" height="2" fill="#14A3B2"/><rect x="9" y="10" width="3" height="2" fill="#14A3B2"/><rect x="4" y="10" width="1" height="2" fill="#0F8794"/><rect x="12" y="2" width="3" height="4" fill="#fff" stroke="#B9B4C0" stroke-width=".25"/><rect x="12.5" y="2.8" width="2" height=".4" fill="#FE0176"/><rect x="12.5" y="3.8" width="2" height=".4" fill="#B9B4C0"/><rect x="12.5" y="4.8" width="1.4" height=".4" fill="#B9B4C0"/></symbol>
+        <symbol id="i-stapel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5h9A1.5 1.5 0 0 1 18 5"/><path d="M5.5 6h11A1.5 1.5 0 0 1 18 7.5"/><rect x="3.5" y="8.5" width="15" height="12" rx="1.6" transform="rotate(-4 11 14.5)"/></g></symbol>
+        <symbol id="i-chev" viewBox="0 0 12 12"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       </svg>
-      <button class="sa-blatt" id="saPlan" style="--f:#FE0176" title="Neuer HeLP-Plan mit Lernaufgaben und Vertiefungen"><svg><use href="#i-plan"/></svg><b>Neuer Plan</b></button>
-      <button class="sa-blatt" id="saNeu" style="--f:#138A13" title="Leere Seite mit HeLP-Kopf und Fußzeile"><svg><use href="#i-blatt"/></svg><b>Neues Blatt</b></button>
-      <button class="sa-werkzeug hidden" id="saWoche" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><svg><use href="#i-woche"/></svg><b>HeLP-Week</b></button>
-      <button class="sa-werkzeug hidden" id="saLernprofis" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><svg><use href="#i-lernprofis"/></svg><b>Lernprofis</b></button>
-      <button class="sa-werkzeug hidden" id="saPunkte" title="Punktekonto: Einreichungen bestätigen, Anwesenheit, Kontostände"><svg><use href="#i-punkte"/></svg><b>Punktekonto</b></button>
-      <button class="sa-werkzeug hidden" id="saProzess" title="Prozessnote: Zielvereinbarungen, Reflexionen und Abschluss der Lernenden bewerten"><svg><use href="#i-prozess"/></svg><b>Prozessnote</b></button>
-      <button class="sa-werkzeug hidden" id="saPdb" title="Plandatenbank: fertige Pläne von Kolleg:innen finden, übernehmen und kommentieren"><svg><use href="#i-pdb"/></svg><b>Plandatenbank</b></button>
-      <span class="sa-luecke"></span>
-      <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg>KI-Helfer ▾</button>
-        <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
-    </div>
+      <div class="dk-bahn">
+        <div class="dk" role="toolbar" aria-label="Werkzeuge">
+          <button class="sa-blatt" id="saPlan" style="--f:#FE0176" title="Neuer HeLP-Plan mit Lernaufgaben und Vertiefungen"><svg><use href="#i-plan"/></svg><b>Neuer Plan</b></button>
+          <button class="sa-blatt" id="saNeu" style="--f:#138A13" title="Leere Seite mit HeLP-Kopf und Fußzeile"><svg><use href="#i-blatt"/></svg><b>Neues Blatt</b></button>
+          <span class="dk-trenn" aria-hidden="true"></span>
+          <div class="fs hidden" id="stkUnterricht">
+            <button class="sa-werkzeug fs-knopf" aria-expanded="false" aria-haspopup="menu" aria-controls="stkUnterrichtF" title="Unterricht: HeLP-Week, Lernprofis, Punktekonto und Prozessnote"><svg><use href="#i-stapel"/></svg><b>Unterricht</b><svg class="chev"><use href="#i-chev"/></svg></button>
+            <div class="fs-faecher" id="stkUnterrichtF" role="menu" aria-label="Unterricht" inert>
+              <button class="fs-it hidden" id="saWoche" role="menuitem" title="HeLP-Week: welche Lernaufgabe ist wann fällig – und ist sie konsolidiert?"><span class="fs-rot"><span class="fs-ic"><svg><use href="#i-woche"/></svg></span></span><span class="fs-lb">HeLP-Week</span></button>
+              <button class="fs-it hidden" id="saLernprofis" role="menuitem" title="Lernprofis: Kompetenzstand, Verlauf, Check-Ins, Strikes und Ordnungsdienste"><span class="fs-rot"><span class="fs-ic"><svg><use href="#i-lernprofis"/></svg></span></span><span class="fs-lb">Lernprofis</span></button>
+              <button class="fs-it hidden" id="saPunkte" role="menuitem" title="Punktekonto: Einreichungen bestätigen, Anwesenheit, Kontostände"><span class="fs-rot"><span class="fs-ic"><svg><use href="#i-punkte"/></svg></span></span><span class="fs-lb">Punktekonto</span></button>
+              <button class="fs-it hidden" id="saProzess" role="menuitem" title="Prozessnote: Zielvereinbarungen, Reflexionen und Abschluss der Lernenden bewerten"><span class="fs-rot"><span class="fs-ic"><svg><use href="#i-prozess"/></svg></span></span><span class="fs-lb">Prozessnote</span></button>
+            </div>
+          </div>
+          <span class="dk-trenn" aria-hidden="true"></span>
+          <button class="sa-werkzeug hidden" id="saPdb" title="Plandatenbank: fertige Pläne von Kolleg:innen finden, übernehmen und kommentieren"><svg><use href="#i-pdb"/></svg><b>Plandatenbank</b></button>
+          <div class="sa-menue"><button class="sa-ki" data-menue title="KI-Funktionen: Blätter und Pläne aus Claude, ChatGPT oder Gemini"><svg><use href="#i-kihelfer"/></svg><b>KI-Helfer</b><svg class="chev"><use href="#i-chev"/></svg></button>
+            <div class="sa-pop rechts hidden"><button id="saKI">✦ Blatt aus KI einfügen<small>Von Claude, ChatGPT oder Gemini erzeugtes Blatt einfügen und weiterbearbeiten</small></button><button id="saPlanKI">✦ Plan aus KI einfügen<small>HeLP-Plan aus Claude, ChatGPT oder Gemini prüfen und importieren</small></button><a id="saSkill" class="hidden" href="help-arbeitsblatt.zip" download>⬇ Claude-Skill herunterladen<small>Damit erstellt Claude HeLP-Arbeitsblätter für diesen Editor</small></a><button id="saHilfe">? Hilfe &amp; KI-Schnittstelle<small>Anleitung, Format für Claude, Tastenkürzel</small></button></div></div>
+        </div>
+      </div>
       <div class="sch-suche"><input type="search" id="schSuche" placeholder="🔍 Blätter suchen (Titel, Plan, LA, Fach …)"></div>
       <div id="geDesk"></div>
       <div id="lib"></div>
@@ -4931,9 +4978,91 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && docum
 if (document.querySelector('meta[name=help-webapp]')) { $('#saSkill').classList.remove('hidden'); }
 // Aufklappmenüs der Startseite (Beispiele, KI-Helfer)
 const saMenuesZu = () => $$('.sa-pop').forEach(x => x.classList.add('hidden'));
-$$('.sa-menue > [data-menue]').forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling, auf = p.classList.contains('hidden'); saMenuesZu(); p.classList.toggle('hidden', !auf); });
+$$('.sa-menue > [data-menue]').forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling, auf = p.classList.contains('hidden'); saMenuesZu(); stapelAlleZu(); p.classList.toggle('hidden', !auf); });
 $$('.sa-pop').forEach(p => p.addEventListener('click', () => setTimeout(saMenuesZu, 0)));
 document.addEventListener('click', e => { if (!e.target.closest('.sa-menue')) saMenuesZu(); });
+
+/* Aufklappbarer Stapel im Dock (Fächer wie bei macOS-Stacks). Wiederverwendbar für weitere Stapel:
+   <div class="fs"> mit <button class="fs-knopf"> und <div class="fs-faecher"> voller <button class="fs-it">.
+   Die Kacheln liegen auf einem Kreisbogen, der senkrecht unter dem Stapel beginnt und nach rechts abbiegt
+   (mit data-richtung="oben" darüber, etwa für eine Leiste am unteren Rand);
+   beim Öffnen gleitet jede Kachel auf diesem Bogen aus dem Stapel an ihren Platz. Ausgeblendete Kacheln
+   (.hidden) zählen nicht mit; sind alle ausgeblendet, verschwindet der ganze Stapel. */
+const STK_BOGEN = { R: 360, s0: 95, d: 100, zunahme: .10, neigung: .30 };
+const STAPEL = [];
+function stapelAlleZu() { STAPEL.forEach(x => x.zu()); }
+function faecherStapel(w) {
+  const knopf = w.querySelector('.fs-knopf'), f = w.querySelector('.fs-faecher'), alle = [...f.querySelectorAll('.fs-it')];
+  const sichtbar = () => alle.filter(x => !x.classList.contains('hidden'));
+  const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const oben = w.dataset.richtung === 'oben', vz = oben ? -1 : 1;
+  const pt = (s, R) => [R * (1 - Math.cos(s / R)), vz * R * Math.sin(s / R)];
+  let auf = false;
+  function geo(n) {
+    const ic = knopf.querySelector('svg').getBoundingClientRect(), wr = w.getBoundingClientRect();
+    const ax = ic.left + ic.width / 2, ay = ic.top + ic.height / 2;
+    f.style.left = (ax - wr.left) + 'px'; f.style.top = (ay - wr.top) + 'px';
+    const B = STK_BOGEN, ss = [];
+    for (let i = 0, s = B.s0; i < n; i++) { ss.push(s); s += B.d * Math.pow(1 + B.zunahme, i); }
+    const roh = ss.map(v => pt(v, B.R));
+    const hoch = Math.max(...roh.map(q => Math.abs(q[1]))) + 46, rechts = Math.max(...roh.map(q => q[0])) + 42;
+    const m = Math.min(1, (oben ? ay - 12 : innerHeight - ay - 12) / hoch, (innerWidth - ax - 12) / rechts);   // bei wenig Platz den ganzen Bogen verkleinern
+    return { m, R: B.R * m, ss: ss.map(v => v * m), r: ss.map(v => -vz * v / B.R * 180 / Math.PI * B.neigung) };
+  }
+  const stoppen = () => alle.forEach(x => x.getAnimations({ subtree: true }).forEach(a => a.cancel()));
+  function bewege(oeffnen) {
+    const its = sichtbar(), G = geo(its.length), n = its.length, still = ruhig();
+    stoppen();
+    its.forEach((it, i) => {
+      const r = G.r[i], fr = [];
+      for (let j = 0; j <= 16; j++) { const u = j / 16, [x, y] = pt(u * G.ss[i], G.R); fr.push({ offset: u, transform: `translate(${x}px,${y}px) scale(${.55 + .45 * u})`, opacity: Math.min(1, u * 2.5) }); }
+      const zeit = { duration: still ? 1 : oeffnen ? 380 : 260, delay: still ? 0 : oeffnen ? i * 35 : (n - 1 - i) * 25, easing: oeffnen ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.55,0,.75,.2)', fill: 'both' };
+      it.style.setProperty('--r', r + 'deg');
+      it.animate(oeffnen ? fr : fr.reverse().map(k => ({ ...k, offset: 1 - k.offset })), zeit);
+      const dreh = [{ transform: 'rotate(0deg)' }, { transform: `rotate(${r}deg)` }];
+      it.querySelector('.fs-rot').animate(oeffnen ? dreh : dreh.reverse(), zeit);
+      it.querySelector('.fs-lb').animate(oeffnen ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
+        { duration: still ? 1 : oeffnen ? 200 : 90, delay: oeffnen ? zeit.delay + (still ? 0 : 130) : 0, easing: 'ease-out', fill: 'both' });
+    });
+  }
+  function oeffne(perTaste) {
+    if (auf) return;
+    saMenuesZu(); stapelAlleZu();
+    const its = sichtbar(); if (!its.length) return;
+    auf = true;
+    const liste = innerWidth < 600 || geo(its.length).m < .6;      // sehr wenig Platz: kompakte Liste statt Fächer
+    w.classList.toggle('liste', liste);
+    f.inert = false; knopf.setAttribute('aria-expanded', 'true');
+    w.classList.add('auf'); $('#start').classList.add('fs-auf');
+    if (liste) stoppen(); else bewege(true);
+    if (perTaste) setTimeout(() => its[0].focus({ preventScroll: true }), liste || ruhig() ? 0 : 150);
+  }
+  function zu(fokus) {
+    if (!auf) return;
+    auf = false;
+    knopf.setAttribute('aria-expanded', 'false'); w.classList.remove('auf'); $('#start').classList.remove('fs-auf'); f.inert = true;
+    if (!w.classList.contains('liste')) bewege(false);
+    if (fokus) knopf.focus();
+  }
+  const pruefen = () => { const leer = !sichtbar().length; w.classList.toggle('hidden', leer); if (leer) zu(); };
+  new MutationObserver(pruefen).observe(f, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  pruefen();
+  knopf.addEventListener('click', e => { e.stopPropagation(); auf ? zu() : oeffne(e.detail === 0); });
+  f.addEventListener('click', e => { if (e.target.closest('.fs-it')) zu(); });
+  document.addEventListener('click', e => { if (auf && !w.contains(e.target)) zu(); });
+  document.addEventListener('keydown', e => { if (auf && e.key === 'Escape') { e.preventDefault(); zu(true); } });
+  f.addEventListener('keydown', e => {
+    const its = sichtbar(), i = its.indexOf(document.activeElement); if (i < 0) return;
+    const ziel = { ArrowUp: i + 1, ArrowRight: i + 1, ArrowDown: i - 1, ArrowLeft: i - 1, Home: 0, End: its.length - 1 }[e.key];
+    if (ziel === undefined) return;
+    e.preventDefault();
+    if (ziel < 0) knopf.focus(); else its[Math.min(ziel, its.length - 1)].focus({ preventScroll: true });
+  });
+  w.addEventListener('focusout', e => { if (auf && e.relatedTarget && !w.contains(e.relatedTarget)) zu(); });
+  addEventListener('resize', () => zu());
+  STAPEL.push({ zu });
+}
+$$('.dk .fs').forEach(faecherStapel);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') saMenuesZu(); });
 $('#saHilfe').onclick = () => hilfeDialog();
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; $('#btnInstall').classList.remove('hidden'); });
