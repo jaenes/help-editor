@@ -1083,6 +1083,7 @@ a.tm-pill:hover{filter:brightness(.96)}
 .pl-panel input,.pl-panel select,.pl-panel textarea{width:100%;box-sizing:border-box;border:1px solid var(--ui-line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;background:#fff}
 .pl-panel textarea{resize:vertical;line-height:1.4}
 .pl-panel .h3{margin:14px 0 6px}
+.pp-zeitkopf{display:flex;align-items:center;justify-content:space-between;gap:8px}.pp-seg{display:inline-flex;gap:2px;text-transform:none;letter-spacing:0}.pp-seg .btn{padding:2px 8px}
 .pl-panel .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pp-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--ui-line)}
 .pp-kopf b{font-size:15px}
@@ -5195,7 +5196,7 @@ function normPlan(raw = {}) {
       auftraege: (la.auftraege || []).map(a => ({ operator: a.operator || '', text: rt(a.text) || '', sozialform: nullWenn(a.sozialform) })),
       profivariante: rt(la.profivariante),
       ressourcen: (la.ressourcen || []).map(r => ({ typ: r.typ || 'Arbeitsblatt', titel: nullWenn(r.titel), ort: nullWenn(r.ort), ...(r.link ? { link: r.link } : {}), ...(r.link && r.qr ? { qr: true } : {}), ...(r.blatt ? { blatt: r.blatt } : {}), ...(r.pdf ? { pdf: r.pdf } : {}) })),
-      arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0) },
+      arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0), ...(typeof la.arbeitszeit?.datum === 'string' ? { datum: /^\d{4}-\d{2}-\d{2}$/.test(la.arbeitszeit.datum) ? la.arbeitszeit.datum : '' } : {}) },
       konsolidierungsfrage: rt(la.konsolidierungsfrage),
     })),
     punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
@@ -5237,7 +5238,13 @@ function laRessourcen(la, mitLinks = true) {
     return `<span data-fk="l.ressourcen.${i}.typ">${em} ${esc(r.typ)}</span>${t ? ' ' + t : ''} <span data-fk="l.ressourcen.${i}.ort">${esc(r.ort || 'Teams Ordner')}</span>${qr ? qr.replace('<div class="pl-qr">', `<div class="pl-qr" data-fk="l.ressourcen.${i}.link">`) : ''}`;
   }).join('<br>').replace(/<\/div><br>/g, '</div>');
 }
-function laZeit(la) { const z = la.arbeitszeit; return `${z.input > 0 ? z.input + '/' : ''}${z.erarbeitung}/${z.konsolidierung}`; }
+/* Arbeitszeit: Minuten (15/55/25) oder alternativ ein Datum, bis zu dem erarbeitet und konsolidiert wird */
+const laHatDatum = la => typeof la.arbeitszeit.datum === 'string';
+const laDatum = (la, opt = { weekday: 'short', day: 'numeric', month: 'numeric' }) => la.arbeitszeit.datum ? new Date(la.arbeitszeit.datum + 'T12:00').toLocaleDateString('de-DE', opt) : '';
+function laZeit(la) {
+  if (laHatDatum(la)) return la.arbeitszeit.datum ? `<span title="Erarbeitung und Konsolidierung bis ${laDatum(la, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}">bis ${laDatum(la).replace(',', '')}</span>` : '–';
+  const z = la.arbeitszeit; return `${z.input > 0 ? z.input + '/' : ''}${z.erarbeitung}/${z.konsolidierung}`;
+}
 
 function planBlattHTML(doc, { bearbeiten = true } = {}) {
   const p = doc.plan, sel = bearbeiten ? P.sel : null;
@@ -5255,7 +5262,7 @@ function planBlattHTML(doc, { bearbeiten = true } = {}) {
       <thead><tr><th>Lernaufgabe</th><th>Beschreibung</th><th>Sozialform</th><th>Ressourcen</th><th>Arbeitszeit</th></tr></thead>
       <tbody>${zeilen}${leer}</tbody></table>
     ${bearbeiten ? '<div class="pl-plus nodruck"><button class="btn" data-pl-neu>+ Lernaufgabe</button></div>' : ''}
-    <div class="pl-zeit">${PLAN_ZEIT_HINWEIS}</div>
+    <div class="pl-zeit">${PLAN_ZEIT_HINWEIS}${doc.lernaufgaben.some(laHatDatum) ? ' · bis Fr. 18.12. = Erarbeitung und Konsolidierung bis zu diesem Tag' : ''}</div>
     ${kfr.length && bearbeiten ? `<div class="pl-kfr nodruck"><div class="pl-h">Konsolidierungsfragen <span>(nur im Editor, nicht im Ausdruck)</span></div><table class="pl-tab"><tbody>${kfr.map(l => `<tr data-la="${l.id}" data-fk="l.konsolidierungsfrage"><td style="width:12%"><b>${laNummer(l)}</b></td><td>${l.konsolidierungsfrage}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 
@@ -5376,8 +5383,8 @@ function planPanel() {
       ${r.typ === 'Arbeitsblatt' ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 Blatt öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}${geMatChip(blatt.id)}</span>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues Arbeitsblatt anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ Arbeitsblatt erstellen</button><button class="btn klein" data-pp="blattWahl" data-i="${i}" title="Ein Blatt, das schon auf dem Schreibtisch liegt, hier verknüpfen">Vorhandenes Blatt …</button>`}</div>` : ''}</div>`;
     }).join('')}
     <button class="btn klein" data-pp="resNeu">+ Ressource</button>
-    <div class="h3">Arbeitszeit (Minuten)</div>
-    <div class="row3">${f('l.arbeitszeit.input', 'Input', la.arbeitszeit.input, { typ: 'number' })}${f('l.arbeitszeit.erarbeitung', 'Erarbeitung', la.arbeitszeit.erarbeitung, { typ: 'number' })}${f('l.arbeitszeit.konsolidierung', 'Konsolidierung', la.arbeitszeit.konsolidierung, { typ: 'number' })}</div>
+    <div class="h3 pp-zeitkopf">Arbeitszeit <span class="pp-seg"><button class="btn klein${laHatDatum(la) ? ' ghost' : ' prim'}" data-pp="zeitMin" title="Arbeitszeit in Minuten angeben, z. B. 10/45/25">Minuten</button><button class="btn klein${laHatDatum(la) ? ' prim' : ' ghost'}" data-pp="zeitDatum" title="Stattdessen ein Datum angeben, bis zu dem erarbeitet und konsolidiert wird">Datum</button></span></div>
+    ${laHatDatum(la) ? f('l.arbeitszeit.datum', 'Erarbeitung und Konsolidierung bis', la.arbeitszeit.datum, { typ: 'date', hilfe: 'Im Plan steht dann z. B. „bis Fr. 18.12.“ statt der Minuten.' }) : `<div class="row3">${f('l.arbeitszeit.input', 'Input', la.arbeitszeit.input, { typ: 'number' })}${f('l.arbeitszeit.erarbeitung', 'Erarbeitung', la.arbeitszeit.erarbeitung, { typ: 'number' })}${f('l.arbeitszeit.konsolidierung', 'Konsolidierung', la.arbeitszeit.konsolidierung, { typ: 'number' })}</div>`}
     ${rich('l.konsolidierungsfrage', 'Konsolidierungsfrage (zielt auf das Warum)', la.konsolidierungsfrage)}
     <div class="pp-akt">
       ${basis ? `<button class="btn klein" data-pp="hoch"${bi <= 0 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach oben">↑</button><button class="btn klein" data-pp="runter"${bi >= basen.length - 1 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach unten">↓</button>` : ''}
@@ -5466,6 +5473,8 @@ $('#plPanel').addEventListener('click', e => {
   if (!la) return;
   if (a === 'auftragNeu') { planMutate(() => la.auftraege.push({ operator: '', text: '', sozialform: null })); $$('#plPanel .pp-op').at(-1)?.focus(); return; }
   if (a === 'auftragWeg') return planMutate(() => la.auftraege.splice(i, 1));
+  if (a === 'zeitMin') return laHatDatum(la) && planMutate(() => { delete la.arbeitszeit.datum; });
+  if (a === 'zeitDatum') { if (!laHatDatum(la)) planMutate(() => { la.arbeitszeit.datum = ''; }); $('#plPanel [data-f="l.arbeitszeit.datum"]')?.focus(); return; }
   if (a === 'resNeu') return planMutate(() => la.ressourcen.push({ typ: 'Infotext', titel: null, ort: 'Teams Ordner' }));
   if (a === 'resWeg') return planMutate(() => la.ressourcen.splice(i, 1));
   if (a === 'blattAuf') { const r = S.lib.find(x => x.id === la.ressourcen[i].blatt); if (r) { planSpeichern(true); oeffneRecord(r); } return; }
@@ -5872,6 +5881,7 @@ function planAlsHelpPlan(doc) {
   if (formatiert) hinweise.push('Formatierungen (fett, kursiv, Listen, Absätze, Links) kennt das Importformat nicht – es wird reiner Text exportiert');
   if (p.kompetenzcodes.length) hinweise.push(`Kompetenzcodes (${p.kompetenzcodes.join(', ')}) nimmt das Importformat nicht mit – bitte in der HeLP-App setzen`);
   if (doc.lernaufgaben.some(la => la.ressourcen.some(r => r.link))) hinweise.push('Links bei Ressourcen kennt die HeLP-App nicht – sie werden weggelassen');
+  if (doc.lernaufgaben.some(laHatDatum)) hinweise.push('Arbeitszeiten als Datum kennt das Importformat nicht – dort zählen nur die Minuten');
   if (!p.zeitraum) hinweise.push('Zeitraum fehlt (z. B. 11.1)');
   if (!p.schuljahr) hinweise.push('Schuljahr fehlt (z. B. 2026/27)');
   return { json: out, probleme: [...fehler, ...hinweise] };
@@ -6852,7 +6862,7 @@ function laAnleitungHTML(la) {
   let h = `<div>${ohne(laBeschreibung(la))}</div>`;
   const res = la.ressourcen.filter(r => r.titel || r.link).map(r => `<li>${esc(r.typ)}${r.titel ? ': ' + esc(r.titel) : ''}${r.link ? ` – <a href="${esc(r.link)}">${esc(r.link)}</a>` : ''}</li>`).join('');
   if (res) h += `<p><b>Materialien</b></p><ul>${res}</ul>`;
-  const z = la.arbeitszeit, zeit = [z.input && `${z.input} Min. Input`, z.erarbeitung && `${z.erarbeitung} Min. Erarbeitung`, z.konsolidierung && `${z.konsolidierung} Min. Konsolidierung`].filter(Boolean);
+  const z = la.arbeitszeit, zeit = laHatDatum(la) ? [z.datum && `bis ${laDatum(la, { weekday: 'long', day: 'numeric', month: 'long' })}`].filter(Boolean) : [z.input && `${z.input} Min. Input`, z.erarbeitung && `${z.erarbeitung} Min. Erarbeitung`, z.konsolidierung && `${z.konsolidierung} Min. Konsolidierung`].filter(Boolean);
   const info = [la.sozialform && la.sozialform !== 'frei' && `Sozialform: ${esc(la.sozialform)}`, zeit.length && `Arbeitszeit: ${zeit.join(', ')}`].filter(Boolean);
   if (info.length) h += `<p>${info.join('<br>')}</p>`;
   if (la.konsolidierungsfrage) h += `<p><b>Konsolidierung:</b> ${ohne(la.konsolidierungsfrage)}</p>`;
