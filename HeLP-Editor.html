@@ -1194,6 +1194,8 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .lp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .lp-chip{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:600;background:#F1EFF5;color:#4A4658}
 .lp-chip.strike{background:var(--s);color:#fff}
+.lp-chip.rookie{background:#E6F7F3;color:#0B7A64}
+.lp-kname small em.lp-rookie{font-style:normal;font-size:10.5px;font-weight:700;color:#0B7A64;background:#E6F7F3;border-radius:20px;padding:0 6px}
 .lp-chip.strike.hell{color:#3D3200}
 .lp-held .lp-ci-start{grid-row:span 2;align-self:center}
 .lp-ci-start{font-size:15px;padding:12px 20px;border-radius:14px;box-shadow:0 6px 16px rgba(254,1,118,.25)}
@@ -7528,7 +7530,7 @@ const LP_STRIKE_FARBE = { 'Strike 1': '#F2C200', 'Strike 2': '#FF8C00', 'Ausweis
 const LP_FELDER_LP = 'Title,Klasse,Email,AnzeigeName,Strike,Ordnungsdienste,Ordnungsdienst2,Bemerkungen,NameLookupId,HeLPLehrkraftLookupId';
 const LP_FELDER_CI = ['StudentLookupId', 'CoachLookupId', 'StudentEmail', 'CheckInDate', 'SchoolYear', 'Semester', 'CheckInSequence', 'Personal', 'Methoden', 'Sozial', 'Fach', 'HeLP_Level', 'PK_Comment', ...LP_FRAGEN.map(f => f[0]), ...LP_ITEMS].join(',');
 
-const LP = { cfg: {}, site: null, liste: {}, profis: [], cis: [], nutzer: new Map(), ich: null, strikes: LP_STRIKES, status: '', fehler: '', stand: 0, sel: null, tab: 'info', ciSel: null, werte: false, ci: null, fotos: new Map() };
+const LP = { stufeFeld: '', cfg: {}, site: null, liste: {}, profis: [], cis: [], nutzer: new Map(), ich: null, strikes: LP_STRIKES, status: '', fehler: '', stand: 0, sel: null, tab: 'info', ciSel: null, werte: false, ci: null, fotos: new Map() };
 try { LP.cfg = JSON.parse(localStorage.getItem(LP_LS) || '{}') || {}; } catch { }
 const lpCfgSpeichern = () => localStorage.setItem(LP_LS, JSON.stringify(LP.cfg));
 const lpG = (pfad, opt = {}) => graph(pfad, { scopes: LP_SCOPES, ...opt });
@@ -7560,8 +7562,11 @@ const lpProfi = it => {
     id: it.id, name: String(f.AnzeigeName || n?.name || f.Title || 'Ohne Namen').trim(), mail: String(f.Email || n?.mail || '').trim().toLowerCase(),
     klasse: String(f.Klasse || '').trim(), lk: f.HeLPLehrkraftLookupId ? String(f.HeLPLehrkraftLookupId) : '', nameId: f.NameLookupId ? String(f.NameLookupId) : '',
     strike: f.Strike || '', od1: f.Ordnungsdienste || '', od2: f.Ordnungsdienst2 || '', bem: f.Bemerkungen || '',
+    // Rookie: im HeLP Manager aufgenommen, aber noch kein Lernprofi (kein Ausweis). Leer = Lernprofi
+    rookie: /^rookie$/i.test(String((LP.stufeFeld && f[LP.stufeFeld]) || '').trim()),
   };
 };
+const LP_ROOKIE = '<span class="lp-chip rookie" title="In HeLP aufgenommen, noch kein Lernprofi (kein Ausweis)">Rookie</span>';
 const lpCi = it => {
   const f = it.fields || {};
   return {
@@ -7585,10 +7590,16 @@ async function lpLaden() {
   if (!lp || !ci) throw new Error(`Auf der SharePoint-Seite „${site.displayName || url.href}“ gibt es die Listen „HeLP Lernprofis“ und „HeLP CheckIns“ nicht.`);
   LP.site = site; LP.liste = { lp: lp.id, ci: ci.id, nutzer: nu?.id || '' };
   const b = `/sites/${site.id}/lists/`;
+  // Die Spalte „Stufe“ (Rookie) legt erst der HeLP Manager an – deshalb vorher nachsehen, ob es sie gibt
+  const spaltenP = lpG(`${b}${lp.id}/columns?$select=name,displayName,choice`).catch(() => null);
   const [profis, nutzer, spalten] = await Promise.all([
-    lpGAlle(`${b}${lp.id}/items?$top=500&$expand=fields($select=${LP_FELDER_LP})`),
+    spaltenP.then(s => {
+      const st = s?.value?.find(c => c.name === 'Stufe') || s?.value?.find(c => /^(HeLP-)?Stufe$/i.test(c.displayName || ''));
+      LP.stufeFeld = st?.name || '';
+      return lpGAlle(`${b}${lp.id}/items?$top=500&$expand=fields($select=${LP_FELDER_LP}${LP.stufeFeld ? ',' + LP.stufeFeld : ''})`);
+    }),
     nu ? lpGAlle(`${b}${nu.id}/items?$top=500&$expand=fields($select=Title,EMail)`).catch(e => { console.warn('Benutzerliste', e); return []; }) : [],
-    lpG(`${b}${lp.id}/columns?$select=name,choice`).catch(() => null),
+    spaltenP,
     lpCisLaden(),
   ]);
   LP.nutzer = new Map(nutzer.map(n => [String(n.id), { name: n.fields?.Title || '', mail: String(n.fields?.EMail || '').toLowerCase() }]));
@@ -7665,7 +7676,7 @@ async function lpNeuLaden() {
 function lpGefiltert() {
   const s = ($('#lpSuche')?.value || '').trim().toLowerCase(), kl = LP.cfg.klasse || '';
   const meine = (LP.cfg.filter || 'meine') === 'meine' && LP.ich;
-  return LP.profis.filter(p => (!meine || p.lk === LP.ich) && (!kl || p.klasse === kl) && (!s || p.name.toLowerCase().includes(s) || p.klasse.toLowerCase().includes(s)));
+  return LP.profis.filter(p => (!meine || p.lk === LP.ich) && (!kl || p.klasse === kl) && (!s || p.name.toLowerCase().includes(s) || p.klasse.toLowerCase().includes(s) || (p.rookie && 'rookie'.startsWith(s))));
 }
 function lpListe() {
   const v = lpV(); if (!v.firstChild) return;
@@ -7677,11 +7688,12 @@ function lpListe() {
   $('#lpKlasse').innerHTML = `<option value="">Alle Klassen</option>` + klassen.map(k => `<option${k === LP.cfg.klasse ? ' selected' : ''}>${esc(k)}</option>`).join('');
   const liste = lpGefiltert();
   $('#lpStand').textContent = LP.status === 'laden' ? '⟳ wird geladen …' : LP.stand ? 'Stand ' + new Date(LP.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-  $('#lpZahl').textContent = !LP.profis.length ? '' : `${liste.length} Lernprofi${liste.length === 1 ? '' : 's'}${filter === 'meine' && !LP.ich ? ' – „Meine“ ist nicht bestimmbar, es werden alle gezeigt' : ''}`;
+  const nRookie = liste.filter(p => p.rookie).length;
+  $('#lpZahl').textContent = !LP.profis.length ? '' : `${liste.length - nRookie} Lernprofi${liste.length - nRookie === 1 ? '' : 's'}${nRookie ? ` · ${nRookie} Rookie${nRookie === 1 ? '' : 's'}` : ''}${filter === 'meine' && !LP.ich ? ' – „Meine“ ist nicht bestimmbar, es werden alle gezeigt' : ''}`;
   $('#lpKarten').innerHTML = liste.map(p => {
     const l = lpLetzter(p)?.level, f = l == null ? '' : lpStufeFarbe(l);
     return `<button class="lp-karte${p.id === LP.sel ? ' an' : ''}" data-profi="${esc(p.id)}">${lpFoto(p)}
-      <span class="lp-kname"><b>${esc(p.name)}</b><small>${esc(p.klasse || '–')}${p.strike ? ` <i style="--s:${LP_STRIKE_FARBE[p.strike] || '#8E8A99'}" title="${esc(p.strike)}"></i>` : ''}</small></span>
+      <span class="lp-kname"><b>${esc(p.name)}</b><small>${esc(p.klasse || '–')}${p.rookie ? ' <em class="lp-rookie">Rookie</em>' : ''}${p.strike ? ` <i style="--s:${LP_STRIKE_FARBE[p.strike] || '#8E8A99'}" title="${esc(p.strike)}"></i>` : ''}</small></span>
       <span class="lp-rechts"><span class="lp-pille${l == null ? ' leer' : ''}" style="${f ? `--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}` : ''}" title="HeLP-Level">${l == null ? '–' : lpZahl(l)}</span>
       <span class="lp-baender" title="Ordnungsdienste in diesem Halbjahr">${[p.od1, p.od2].map(d => LP_BAND.replace('<svg', `<svg class="${lpOdAktiv(d) ? 'an' : ''}"`)).join('')}</span></span></button>`;
   }).join('') || (LP.profis.length ? '<div class="lp-zahl" style="padding:20px 10px">Keine Treffer.</div>' : '');
@@ -7750,7 +7762,7 @@ function lpDetail() {
   }
   d.innerHTML = `${fehler}<button class="btn lp-zurueck" data-lp="liste">‹ Alle Lernprofis</button>
     <section class="lp-karte-w lp-held">${lpFoto(p)}
-      <div><h2>${esc(p.name)}</h2><div class="lp-chips"><span class="lp-chip">${esc(p.klasse || '–')}</span>${p.strike ? `<span class="lp-chip strike${lpHell(sf) ? ' hell' : ''}" style="--s:${sf}">${esc(p.strike)}</span>` : ''}</div></div>
+      <div><h2>${esc(p.name)}</h2><div class="lp-chips"><span class="lp-chip">${esc(p.klasse || '–')}</span>${p.rookie ? LP_ROOKIE : ''}${p.strike ? `<span class="lp-chip strike${lpHell(sf) ? ' hell' : ''}" style="--s:${sf}">${esc(p.strike)}</span>` : ''}</div></div>
       <button class="btn prim lp-ci-start" data-lp="checkin"><svg viewBox="0 0 24 24"><use href="#i-stethoskop"/></svg>Check-In durchführen</button>
       <div class="lp-kacheln">
         <div class="lp-kachel">${lpRing(letzter?.level ?? null)}<div><small>HeLP-Level</small><span class="unter">${letzter ? 'aus dem letzten Check-In' : 'noch offen'}</span></div></div>
