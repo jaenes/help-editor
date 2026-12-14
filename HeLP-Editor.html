@@ -555,6 +555,9 @@ details.cl-text summary{cursor:pointer;font-size:11.5px;color:var(--ui-muted);ma
 .h-e{right:-6px;top:calc(50% - 5px);cursor:ew-resize}.h-se{right:-6px;bottom:-6px;cursor:nwse-resize}.h-s{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}
 .h-sw{left:-6px;bottom:-6px;cursor:nesw-resize}.h-w{left:-6px;top:calc(50% - 5px);cursor:ew-resize}
 .el.sel:not(.editing){cursor:move}
+/* Touch (iPad): Ausgewähltes und Anfasser ziehen statt die Seite zu scrollen; größere Griffflächen */
+.el.sel:not(.editing),.el.sel:not(.editing) *,.h,.antwort-griff{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){.h::before{content:"";position:absolute;inset:-9px}.h.tab-sp::before{inset:0 -8px}.h.tab-ze::before{inset:-8px 0}}
 .geo-tip{position:fixed;z-index:50;background:#1F1D26;color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none;font-variant-numeric:tabular-nums}
 
 #mess{position:absolute;left:-20000px;top:0;width:210mm;visibility:hidden;pointer-events:none}
@@ -3925,7 +3928,9 @@ pagesEl.addEventListener('pointerdown', e => {
   const node = e.target.closest('.el');
   if (S.editing) { if (node && node.dataset.id === S.editing) return; stopEdit(); }
   if (!node) { select(e.target.closest('.kopf,.fuss,.reiter') ? '__kopf' : null); return; }
-  const id = node.dataset.id; if (S.sel !== id) select(id);
+  const id = node.dataset.id;
+  // Touch: Ein Tippen wählt aus, erst das ausgewählte Element lässt sich ziehen – sonst bleibt das Blatt scrollbar
+  if (S.sel !== id) { select(id); if (e.pointerType === 'touch') return; }
   const f = findEl(id); if (!f) return;
   const h = e.target.closest('.h');
   const rect = $('.page', pw).getBoundingClientRect();
@@ -3996,6 +4001,15 @@ window.addEventListener('pointermove', e => {
   refreshNode(el);
   geoTip(e, drag.mode === 'move' ? `X ${fmtZahl(el.x)} · Y ${fmtZahl(el.y)} mm` : `${fmtZahl(el.w)} × ${fmtZahl(el.h)} mm`);
 });
+// Bricht der Browser die Geste ab (z. B. weil er auf dem iPad doch scrollt), das bisher Gezogene übernehmen statt hängen zu bleiben
+window.addEventListener('pointercancel', e => {
+  if (!drag) return;
+  const d = drag; drag = null; geoTip(null);
+  if (!d.moved) return;
+  if (d.mode === 'antwort') return mutate(() => antwortHoeheSetzen(d.h));
+  if (d.mode !== 'move') alleKettenVerteilen();
+  pushUndo(d.pre); render();
+});
 window.addEventListener('pointerup', e => {
   if (!drag) return;
   if (drag.mode === 'antwort') { const d = drag; drag = null; geoTip(null); if (d.moved) mutate(() => antwortHoeheSetzen(d.h)); return; }
@@ -4018,7 +4032,7 @@ function geoTip(e, txt) {
   let t = $('.geo-tip');
   if (!e) { t?.remove(); return; }
   if (!t) { t = document.createElement('div'); t.className = 'geo-tip'; document.body.appendChild(t); }
-  t.textContent = txt; t.style.left = e.clientX + 14 + 'px'; t.style.top = e.clientY + 16 + 'px';
+  t.textContent = txt; t.style.left = e.clientX + 14 + 'px'; t.style.top = e.clientY + (e.pointerType === 'touch' ? -48 : 16) + 'px';
 }
 pagesEl.addEventListener('dblclick', e => {
   const mt = e.target.closest('[data-meta]'); if (mt) return kopfTextEdit(mt);
