@@ -5505,7 +5505,7 @@ async function planUmbenennen(alt, neu) {
 }
 $('#plPanel').addEventListener('click', e => {
   const bt = e.target.closest('[data-blatt]');
-  if (bt) { const pf = S.pdfs.find(x => x.id === bt.dataset.blatt); if (pf) return pdfZeigen(pf); const r = S.lib.find(x => x.id === bt.dataset.blatt); if (r) { planSpeichern(true); oeffneRecord(r); } return; }
+  if (bt) { const pf = S.pdfs.find(x => x.id === bt.dataset.blatt); if (pf) return pdfZeigen(pf, true); const r = S.lib.find(x => x.id === bt.dataset.blatt); if (r) blattAusPlan(r); return; }
   const b = e.target.closest('[data-pp]'); if (!b) return;
   const a = b.dataset.pp, i = +b.dataset.i, la = planLA(P.sel);
   if (a === 'zurueck') { P.sel = 'kopf'; return planRender(); }
@@ -5523,11 +5523,11 @@ $('#plPanel').addEventListener('click', e => {
   if (a === 'zeitDatum') { if (!laHatDatum(la)) planMutate(() => { la.arbeitszeit.datum = ''; }); $('#plPanel [data-f="l.arbeitszeit.datum"]')?.focus(); return; }
   if (a === 'resNeu') return planMutate(() => la.ressourcen.push({ typ: 'Infotext', titel: null, ort: 'Teams Ordner' }));
   if (a === 'resWeg') return planMutate(() => la.ressourcen.splice(i, 1));
-  if (a === 'blattAuf') { const r = S.lib.find(x => x.id === la.ressourcen[i].blatt); if (r) { planSpeichern(true); oeffneRecord(r); } return; }
+  if (a === 'blattAuf') { const r = S.lib.find(x => x.id === la.ressourcen[i].blatt); if (r) blattAusPlan(r); return; }
   if (a === 'blattNeu') return planBlattErstellen(la, i);
   if (a === 'blattWahl') return blattWahlDialog(la, i);
   if (a === 'blattWeg') return planMutate(() => { delete la.ressourcen[i].blatt; });
-  if (a === 'pdfAuf') return pdfZeigen(S.pdfs.find(x => x.id === la.ressourcen[i].pdf));
+  if (a === 'pdfAuf') return pdfZeigen(S.pdfs.find(x => x.id === la.ressourcen[i].pdf), true);
   if (a === 'pdfWeg') return planMutate(() => { delete la.ressourcen[i].pdf; });
   if (a === 'pdfNeu') return pdfWahlDialog(r => planMutate(() => { const res = la.ressourcen[i]; res.pdf = r.id; if (!res.titel) res.titel = r.meta.titel; }));
   if (a === 'vertiefung') {
@@ -5560,7 +5560,7 @@ function planNeueLA(nach) {
 }
 $('#plBlatt').addEventListener('click', e => {
   if (e.target.closest('a')) return;
-  const pdfL = e.target.closest('[data-pdf]'); if (pdfL) return pdfZeigen(S.pdfs.find(x => x.id === pdfL.dataset.pdf));
+  const pdfL = e.target.closest('[data-pdf]'); if (pdfL) return pdfZeigen(S.pdfs.find(x => x.id === pdfL.dataset.pdf), true);
   if (e.target.closest('[data-pl-neu]')) return planNeueLA();
   const tr = e.target.closest('tr[data-la]');
   let fk = e.target.closest('[data-fk]');
@@ -5631,12 +5631,12 @@ function pdfWaehlen(ziel, fertig) {
 }
 const pdfName = r => (r.meta.dateiname || (r.meta.titel || 'Dokument') + '.pdf');
 function pdfHerunterladen(r) { const a = document.createElement('a'); a.href = URL.createObjectURL(r.daten); a.download = pdfName(r); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-function pdfZeigen(r) {
+function pdfZeigen(r, ausPlan = false) {
   if (!r?.daten) return toast('Die PDF ist nicht mehr vorhanden.');
   const url = URL.createObjectURL(r.daten);
   const bg = document.createElement('div'); bg.className = 'pdf-ansicht';
   bg.innerHTML = `<div class="pdf-kopf"><b>📄 ${esc(r.meta.titel || 'PDF')}</b><span>${r.meta.plan ? '📋 ' + esc(r.meta.plan) : ''}</span><span style="flex:1"></span>
-    <a class="btn" href="${url}" target="_blank" rel="noopener">In neuem Fenster</a><a class="btn" href="${url}" download="${esc(pdfName(r))}">Herunterladen</a><button class="btn prim" data-x>Schließen</button></div>
+    <a class="btn" href="${url}" target="_blank" rel="noopener">In neuem Fenster</a><a class="btn" href="${url}" download="${esc(pdfName(r))}">Herunterladen</a><button class="btn prim" data-x>${ausPlan ? '← Zurück zum Plan' : 'Schließen'}</button></div>
     <iframe src="${url}" title="${esc(r.meta.titel || 'PDF')}"></iframe>`;
   const zu = () => { bg.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); document.removeEventListener('keydown', esc_); };
   const esc_ = e => { if (e.key === 'Escape') zu(); };
@@ -5738,12 +5738,19 @@ $('#plBlatt').addEventListener('dragleave', e => e.target.closest('.pl-kbild')?.
 $('#plBlatt').addEventListener('drop', e => { const z = e.target.closest('.pl-kbild'); if (!z) return; e.preventDefault(); z.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) planKopfbildLaden(f).catch(() => toast('Die Grafik konnte nicht gelesen werden.')); });
 
 /* ---------------------------------------------------------------- Arbeitsblatt zur Lernaufgabe */
+// Blatt aus dem Plan öffnen – der Kopf zeigt dann „← Zurück zum Plan“ (zu genau dieser Lernaufgabe)
+function blattAusPlan(r) {
+  planSpeichern(true);
+  S.vomPlan = { blatt: r.id, planId: P.plan.id, laId: P.sel };
+  oeffneRecord(r);
+}
 function planBlattErstellen(la, i) {
   const p = P.plan.plan, res = la.ressourcen[i];
   planSpeichern(true);
   const planId = P.plan.id;
   neuesBlatt({ art: res.typ === 'Infotext' ? 'infotext' : 'arbeitsblatt', plan: p.planname, la: 'LA ' + laKurz(la), fach: p.fach || undefined, titel: res.titel || la.titel, lernaufgabe: la.titel },
     { stapel: P.stapel, planId, fertig: async doc => {
+      S.vomPlan = { blatt: doc.id, planId, laId: la.id }; zumPlanKnopf();
       const rec = await DB.get(planId); if (!rec) return;
       const o = JSON.parse(rec.json), z = o.lernaufgaben.find(l => l.id === la.id);
       if (z?.ressourcen[i]) { z.ressourcen[i].blatt = doc.id; if (!z.ressourcen[i].titel && doc.meta.titel && doc.meta.titel !== la.titel) z.ressourcen[i].titel = doc.meta.titel; }
@@ -5752,18 +5759,24 @@ function planBlattErstellen(la, i) {
       ladeLib();
     } });
 }
+const vomPlan = () => S.doc && S.vomPlan?.blatt === S.doc.id && S.plaene.find(r => r.id === S.vomPlan.planId);
 async function zumPlan() {
   const m = S.doc?.meta; if (!m) return;
-  const rec = (m.planId && S.plaene.find(r => r.id === m.planId)) || S.plaene.find(r => r.meta.plan && r.meta.plan === m.plan);
+  const zurueck = vomPlan(), laId = zurueck && S.vomPlan.laId;
+  const rec = zurueck || (m.planId && S.plaene.find(r => r.id === m.planId)) || S.plaene.find(r => r.meta.plan && r.meta.plan === m.plan);
   if (!rec) return;
   if (S.editing) stopEdit(); autosave(true);
+  S.vomPlan = null;
   planOeffnen(rec);
-  const o = P.plan.lernaufgaben.find(l => l.ressourcen.some(r => r.blatt === S.doc.id)) || P.plan.lernaufgaben.find(l => 'LA ' + laKurz(l) === m.la);
+  const o = (laId && P.plan.lernaufgaben.find(l => l.id === laId)) || P.plan.lernaufgaben.find(l => l.ressourcen.some(r => r.blatt === S.doc.id)) || P.plan.lernaufgaben.find(l => 'LA ' + laKurz(l) === m.la);
   if (o) { P.sel = o.id; planRender(); setTimeout(() => $(`#plBlatt tr[data-la="${o.id}"]`)?.scrollIntoView({ block: 'center' }), 30); }
 }
 function zumPlanKnopf() {
-  const m = S.doc?.meta, da = m && ((m.planId && S.plaene.some(r => r.id === m.planId)) || S.plaene.some(r => r.meta.plan && r.meta.plan === m.plan));
-  $('#btnZumPlan').classList.toggle('hidden', !da);
+  const m = S.doc?.meta, zurueck = vomPlan(), da = zurueck || (m && ((m.planId && S.plaene.some(r => r.id === m.planId)) || S.plaene.some(r => r.meta.plan && r.meta.plan === m.plan)));
+  const zp = $('#btnZumPlan');
+  zp.classList.toggle('hidden', !da); zp.classList.toggle('ghost', !zurueck); zp.classList.toggle('prim', !!zurueck);
+  zp.innerHTML = zurueck ? '← Zurück zum Plan' : '📋<span class="lbl">Plan</span>';
+  zp.title = zurueck ? `Zurück zum Plan „${zurueck.meta.plan || 'Neuer HeLP-Plan'}“` : 'Zum HeLP-Plan dieses Arbeitsblatts';
   const v = S.doc && blattLA(S.doc.id), k = $('#btnLA');
   k.innerHTML = '🔗<span class="lbl">' + (v ? `LA ${laKurz(v.la)}` : 'Lernaufgabe') + '</span>';
   k.title = v ? `Hängt an Lernaufgabe ${laKurz(v.la)} „${v.la.titel || ''}“ im Plan „${v.plan.plan.planname || ''}“ – ändern …` : 'Dieses Blatt einer Lernaufgabe eines Plans zuordnen';
