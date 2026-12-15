@@ -5426,7 +5426,7 @@ function planPanel() {
       <input data-f="l.ressourcen.${i}.link" value="${esc(r.link || '')}" placeholder="Link (optional, z. B. Video oder GeoGebra)">
       ${r.link ? `<label class="pp-check"><input type="checkbox" data-f="l.ressourcen.${i}.qr"${r.qr ? ' checked' : ''}> Link als QR-Code im Plan zeigen${istVideoLink(r.link) ? ' (mit Video-Symbol)' : ''}</label>` : ''}
       ${(() => { const pf = r.pdf && S.pdfs.find(x => x.id === r.pdf); return pf ? `<div class="pp-zeile"><button class="btn klein" data-pp="pdfAuf" data-i="${i}">📄 PDF öffnen</button><span class="pp-info">${esc(pf.meta.titel)}${geMatChip(pf.id)}</span><button class="btn klein ghost" data-pp="pdfWeg" data-i="${i}" title="Verknüpfung lösen (die PDF bleibt auf dem Schreibtisch)">✕</button></div>` : `<div class="pp-zeile"><button class="btn klein" data-pp="pdfNeu" data-i="${i}" title="Vorhandene PDF auswählen oder neue hochladen">📎 PDF verknüpfen …</button></div>`; })()}
-      ${r.typ === 'Arbeitsblatt' ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 Blatt öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}${geMatChip(blatt.id)}</span>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues Arbeitsblatt anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ Arbeitsblatt erstellen</button><button class="btn klein" data-pp="blattWahl" data-i="${i}" title="Ein Blatt, das schon auf dem Schreibtisch liegt, hier verknüpfen">Vorhandenes Blatt …</button>`}</div>` : ''}</div>`;
+      ${r.typ === 'Arbeitsblatt' || r.typ === 'Infotext' || blatt ? `<div class="pp-zeile">${blatt ? `<button class="btn klein" data-pp="blattAuf" data-i="${i}">📝 ${r.typ === 'Infotext' ? 'Infotext' : 'Blatt'} öffnen</button><span class="pp-info">${esc(blatt.meta.titel || '')}${geMatChip(blatt.id)}</span><button class="btn klein ghost" data-pp="blattWeg" data-i="${i}" title="Verknüpfung lösen (das Blatt bleibt auf dem Schreibtisch)">✕</button>` : `<button class="btn klein prim" data-pp="blattNeu" data-i="${i}" title="Neues ${r.typ === 'Infotext' ? 'Infotext-Blatt' : 'Arbeitsblatt'} anlegen – Plan, LA und Lernaufgabe sind schon eingetragen">＋ ${r.typ === 'Infotext' ? 'Infotext' : 'Arbeitsblatt'} erstellen</button><button class="btn klein" data-pp="blattWahl" data-i="${i}" title="Ein Blatt, das schon auf dem Schreibtisch liegt, hier verknüpfen">Vorhandenes Blatt …</button>`}</div>` : ''}</div>`;
     }).join('')}
     <button class="btn klein" data-pp="resNeu">+ Ressource</button>
     <div class="h3 pp-zeitkopf">Arbeitszeit <span class="pp-seg"><button class="btn klein${laHatDatum(la) ? ' ghost' : ' prim'}" data-pp="zeitMin" title="Arbeitszeit in Minuten angeben, z. B. 10/45/25">Minuten</button><button class="btn klein${laHatDatum(la) ? ' prim' : ' ghost'}" data-pp="zeitDatum" title="Stattdessen ein Datum angeben, bis zu dem erarbeitet und konsolidiert wird">Datum</button></span></div>
@@ -5526,6 +5526,7 @@ $('#plPanel').addEventListener('click', e => {
   if (a === 'blattAuf') { const r = S.lib.find(x => x.id === la.ressourcen[i].blatt); if (r) { planSpeichern(true); oeffneRecord(r); } return; }
   if (a === 'blattNeu') return planBlattErstellen(la, i);
   if (a === 'blattWahl') return blattWahlDialog(la, i);
+  if (a === 'blattWeg') return planMutate(() => { delete la.ressourcen[i].blatt; });
   if (a === 'pdfAuf') return pdfZeigen(S.pdfs.find(x => x.id === la.ressourcen[i].pdf));
   if (a === 'pdfWeg') return planMutate(() => { delete la.ressourcen[i].pdf; });
   if (a === 'pdfNeu') return pdfWahlDialog(r => planMutate(() => { const res = la.ressourcen[i]; res.pdf = r.id; if (!res.titel) res.titel = r.meta.titel; }));
@@ -5741,7 +5742,7 @@ function planBlattErstellen(la, i) {
   const p = P.plan.plan, res = la.ressourcen[i];
   planSpeichern(true);
   const planId = P.plan.id;
-  neuesBlatt({ plan: p.planname, la: 'LA ' + laKurz(la), fach: p.fach || undefined, titel: res.titel || la.titel, lernaufgabe: la.titel },
+  neuesBlatt({ art: res.typ === 'Infotext' ? 'infotext' : 'arbeitsblatt', plan: p.planname, la: 'LA ' + laKurz(la), fach: p.fach || undefined, titel: res.titel || la.titel, lernaufgabe: la.titel },
     { stapel: P.stapel, planId, fertig: async doc => {
       const rec = await DB.get(planId); if (!rec) return;
       const o = JSON.parse(rec.json), z = o.lernaufgaben.find(l => l.id === la.id);
@@ -5849,7 +5850,8 @@ function blattLADialog() {
 // Im Plan: vorhandenes Blatt an eine Arbeitsblatt-/Infotext-Ressource hängen
 function blattWahlDialog(la, i) {
   const pn = P.plan.plan.planname, gehoert = r => r.meta.planId === P.plan.id || (pn && r.meta.plan === pn);
-  const liste = [...S.lib].sort((a, b) => (gehoert(b) - gehoert(a)) || b.geaendert - a.geaendert);
+  const info = la.ressourcen[i]?.typ === 'Infotext', passt = r => (r.meta.art === 'infotext') === info;
+  const liste = [...S.lib].sort((a, b) => (passt(b) - passt(a)) || (gehoert(b) - gehoert(a)) || b.geaendert - a.geaendert);
   const bg = modal('Vorhandenes Blatt verknüpfen', liste.length ? `<div class="tm-liste">${liste.map(r => {
     const an = blattLA(r.id);
     return `<button class="opt" data-blw="${esc(r.id)}" style="width:100%;text-align:left;cursor:pointer"><div><b>${esc([r.meta.la, r.meta.titel].filter(Boolean).join(' – ') || 'Ohne Titel')}</b><span>${an ? `hängt an LA ${laKurz(an.la)}${an.rec.id === P.plan.id ? '' : ` in „${esc(an.plan.plan.planname || 'Neuer HeLP-Plan')}“`} – wird umgehängt` : r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan'}</span></div></button>`;
