@@ -5245,6 +5245,8 @@ function normPlan(raw = {}) {
       arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0), ...(typeof la.arbeitszeit?.datum === 'string' ? { datum: /^\d{4}-\d{2}-\d{2}$/.test(la.arbeitszeit.datum) ? la.arbeitszeit.datum : '' } : {}) },
       konsolidierungsfrage: rt(la.konsolidierungsfrage),
     })),
+    // Planmaterial: Blätter und PDFs für den ganzen Plan, an keiner Lernaufgabe – nur in HeLP Desk, nicht im Plan-PDF und nicht in der HeLP-App
+    planmaterial: raw.format === 'helpplan' && Array.isArray(raw.planmaterial) ? raw.planmaterial.filter(r => r && (r.blatt || r.pdf)).map(r => ({ typ: r.pdf ? 'PDF' : r.typ === 'Infotext' ? 'Infotext' : 'Arbeitsblatt', titel: nullWenn(r.titel), ...(r.blatt ? { blatt: r.blatt } : { pdf: r.pdf }) })) : [],
     punktekonto: raw.format === 'helpplan' ? pkNorm(raw.punktekonto) : null,
     prozessnote: raw.format === 'helpplan' ? pnNorm(raw.prozessnote) : null,
     geteilt: raw.format === 'helpplan' && raw.geteilt?.entwurf ? raw.geteilt : null,
@@ -5401,6 +5403,14 @@ function planPanel() {
       <div class="pp-kc">${p.kompetenzcodes.length ? kompChips(p.kompetenzcodes) : 'Noch keine – bis zu 8 aus dem Raster wählen.'}</div>
       <button class="btn klein${p.kompetenzcodes.length ? '' : ' prim'}" data-pp="raster">▦ Handlungskompetenzraster öffnen</button>
       <p class="fe-tipp">Die Codes setzt immer die Lehrkraft – eine KI vergibt sie nie.</p>
+      <div class="h3">Planmaterial</div>
+      <p class="fe-tipp" style="margin-top:0">Material für den ganzen Plan, nicht für eine einzelne Lernaufgabe – z. B. ein Glossar oder eine Formelsammlung. Steht nicht im Plan, landet aber beim Anlegen der Teams-Ordner direkt im Planordner neben der Plan-PDF.</p>
+      ${(P.plan.planmaterial || []).map((r, i) => {
+        const blatt = r.blatt && S.lib.find(x => x.id === r.blatt), pdf = r.pdf && S.pdfs.find(x => x.id === r.pdf), da = blatt || pdf;
+        return `<div class="pp-res"><div class="pp-zeile">${da ? `<button class="btn klein" data-pp="pmAuf" data-i="${i}">${pdf ? '📄 PDF' : r.typ === 'Infotext' ? '📝 Infotext' : '📝 Blatt'} öffnen</button><span class="pp-info">${esc(da.meta.titel || '')}${geMatChip(da.id)}</span>` : `<span class="pp-info">⚠ ${r.pdf ? 'PDF' : 'Blatt'} liegt nicht mehr auf dem Schreibtisch</span>`}<button class="btn klein ghost" data-pp="pmWeg" data-i="${i}" title="Aus dem Planmaterial nehmen (${pdf ? 'die PDF' : 'das Blatt'} bleibt auf dem Schreibtisch)">✕</button></div>
+        <input data-f="m.${i}.titel" value="${esc(r.titel || '')}" placeholder="Dateiname in Teams (optional, sonst Titel ${pdf ? 'der PDF' : 'des Blatts'})"></div>`;
+      }).join('')}
+      <div class="pp-zeile" style="flex-wrap:wrap"><button class="btn klein" data-pp="pmNeu" data-art="arbeitsblatt">＋ Arbeitsblatt</button><button class="btn klein" data-pp="pmNeu" data-art="infotext">＋ Infotext</button><button class="btn klein" data-pp="pmWahl">Vorhandenes Blatt …</button><button class="btn klein" data-pp="pmPdf">📎 PDF …</button></div>
       <div class="h3">Arbeitsblätter und PDFs zu diesem Plan</div>
       ${bl.length ? `<div class="pp-blaetter">${bl.sort((a, b) => String(a.meta.la).localeCompare(String(b.meta.la), 'de', { numeric: true })).map(r => `<button class="pp-blatt" data-blatt="${r.id}"><b>${r.typ === 'pdf' ? '📄 PDF' : esc(r.meta.la || '')}</b> ${esc(r.meta.titel || 'Ohne Titel')}${geMatChip(r.id)}</button>`).join('')}</div>` : '<p class="pp-leer">Noch keine. Bei jeder Lernaufgabe kannst du unter „Ressourcen“ ein Arbeitsblatt erstellen.</p>'}`;
     return;
@@ -5456,6 +5466,7 @@ function planFeldSchreiben(inp) {
   const k = inp.dataset.f, wert = planFeldWert(inp), la = planLA(P.sel);
   if (k.startsWith('p.')) P.plan.plan[k.slice(2)] = wert;
   else if (k.startsWith('d.')) P.plan[k.slice(2)] = wert;
+  else if (k.startsWith('m.')) { const r = P.plan.planmaterial[+k.split('.')[1]]; if (r) r.titel = wert; }
   else if (la) { pfadSetzen(la, k.slice(2), wert); const r = la.ressourcen[+k.split('.')[2]]; if (/\.link$/.test(k) && !wert) { delete r.link; delete r.qr; } if (/\.qr$/.test(k) && !wert) delete r.qr; }
 }
 let planFeldStand = null, planAlterName = null, planFeldAktiv = null;
@@ -5516,6 +5527,11 @@ $('#plPanel').addEventListener('click', e => {
   if (a === 'punktekontoAuf') return pkOeffnen(M.cfg ? { planId: P.plan.id } : { demo: true, planId: P.plan.id });
   if (a === 'kopfbild') return kopfbildDialog();
   if (a === 'kopfbildWeg') return planMutate(() => { P.plan.kopfbild = null; });
+  if (a === 'pmAuf') { const r = P.plan.planmaterial[i], pf = r.pdf && S.pdfs.find(x => x.id === r.pdf); if (pf) return pdfZeigen(pf, true); const bl = r.blatt && S.lib.find(x => x.id === r.blatt); if (bl) blattAusPlan(bl); return; }
+  if (a === 'pmWeg') return planMutate(() => P.plan.planmaterial.splice(i, 1));
+  if (a === 'pmNeu') return planMaterialErstellen(b.dataset.art);
+  if (a === 'pmWahl') return planMaterialWahl();
+  if (a === 'pmPdf') return pdfWahlDialog(r => { if (!P.plan.planmaterial.some(x => x.pdf === r.id)) planMutate(() => P.plan.planmaterial.push({ typ: 'PDF', titel: null, pdf: r.id })); });
   if (!la) return;
   if (a === 'auftragNeu') { planMutate(() => la.auftraege.push({ operator: '', text: '', sozialform: null })); $$('#plPanel .pp-op').at(-1)?.focus(); return; }
   if (a === 'auftragWeg') return planMutate(() => la.auftraege.splice(i, 1));
@@ -5758,6 +5774,31 @@ function planBlattErstellen(la, i) {
       if (P.plan?.id === planId) P.plan = normPlan(o);
       ladeLib();
     } });
+}
+// Planmaterial: neues Blatt für den ganzen Plan (ohne Lernaufgabe) – es landet im Teams-Planordner neben der Plan-PDF
+function planMaterialErstellen(art) {
+  const p = P.plan.plan, planId = P.plan.id;
+  planSpeichern(true);
+  neuesBlatt({ art, plan: p.planname, la: '', fach: p.fach || undefined, titel: '' },
+    { stapel: P.stapel, planId, fertig: async doc => {
+      S.vomPlan = { blatt: doc.id, planId, laId: null }; zumPlanKnopf();
+      const rec = await DB.get(planId); if (!rec) return;
+      const o = JSON.parse(rec.json); (o.planmaterial ||= []).push({ typ: art === 'infotext' ? 'Infotext' : 'Arbeitsblatt', titel: null, blatt: doc.id });
+      rec.json = JSON.stringify(o); await DB.put(rec);
+      if (P.plan?.id === planId) P.plan = normPlan(o);
+      ladeLib();
+    } });
+}
+// Planmaterial: vorhandenes Blatt vom Schreibtisch dazunehmen (es bleibt, wo es sonst hängt)
+function planMaterialWahl() {
+  const pn = P.plan.plan.planname, gehoert = r => r.meta.planId === P.plan.id || (pn && r.meta.plan === pn), schon = new Set(P.plan.planmaterial.map(r => r.blatt));
+  const liste = S.lib.filter(r => !schon.has(r.id)).sort((a, b) => (gehoert(b) - gehoert(a)) || b.geaendert - a.geaendert);
+  const bg = modal('Blatt als Planmaterial', liste.length ? `<div class="tm-liste">${liste.map(r => `<button class="opt" data-pmw="${esc(r.id)}" style="width:100%;text-align:left;cursor:pointer"><div><b>${esc([r.meta.la, r.meta.titel].filter(Boolean).join(' – ') || 'Ohne Titel')}</b><span>${r.meta.art === 'infotext' ? 'Infotext' : 'Arbeitsblatt'}${r.meta.plan ? ' · 📋 ' + esc(r.meta.plan) : ''}</span></div></button>`).join('')}</div>` : '<p>Auf dem Schreibtisch liegt kein weiteres Blatt.</p>', [['Abbrechen', '', null]]);
+  bg.addEventListener('click', e => {
+    const b = e.target.closest('[data-pmw]'); if (!b) return;
+    const r = S.lib.find(x => x.id === b.dataset.pmw); bg.remove();
+    if (r) planMutate(() => P.plan.planmaterial.push({ typ: r.meta.art === 'infotext' ? 'Infotext' : 'Arbeitsblatt', titel: null, blatt: r.id }));
+  });
 }
 const vomPlan = () => S.doc && S.vomPlan?.blatt === S.doc.id && S.plaene.find(r => r.id === S.vomPlan.planId);
 async function zumPlan() {
@@ -6951,6 +6992,16 @@ async function planInKanal(z, planName, schritt = () => { }) {
   const r = await graphHochladen(`/drives/${d}/items/${plan.id}:/${encodeURIComponent(planPdfName(planName))}`, blob, { scopes: T_SCOPES.dateien });
   return { datum: Date.now(), stand, webUrl: r?.webUrl || '' };
 }
+// Planmaterial (Blätter und PDFs für den ganzen Plan) direkt in den Planordner: Dateien › <Plan> › …, neben die Plan-PDF
+const planMaterial = () => laMaterial({ ressourcen: P.plan.planmaterial || [] });
+async function planMaterialInKanal(z, planName, schritt = () => { }) {
+  const m = planMaterial(), dateien = await materialPdfs(m, schritt);
+  schritt('Planmaterial wird hochgeladen …');
+  const f = await graph(`/teams/${z.klasse.id}/channels/${z.kanal.id}/filesFolder`, { scopes: T_SCOPES.dateien }), d = f.parentReference.driveId;
+  const plan = await graphOrdner(d, f.id, dateiName(planName));
+  for (const p of dateien) await graphHochladen(`/drives/${d}/items/${plan.id}:/${encodeURIComponent(p.name)}`, p.blob, { scopes: T_SCOPES.dateien });
+  return { datum: Date.now(), dateien: dateien.length, stand: materialStand(m) };
+}
 // Ordner einer Lernaufgabe im Kanal: Dateien › <Plan> › <Nr. Titel> › Material, Links.html und ein leerer Ordner Handlungsprodukte
 async function laInKanal(z, la, planName, schritt = () => { }) {
   const m = laMaterial(la), dateien = await materialPdfs(m, schritt);
@@ -7285,10 +7336,10 @@ function teamsOrdnerDialog(klasseId) {
   const planId = P.plan.id, z = zuordnungen(planId).find(x => x.klasse.id === klasseId);
   if (!z?.kanal) return;
   const planName = P.plan.plan.planname || 'HeLP-Plan';
-  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) }));
+  const las = P.plan.lernaufgaben.map(la => ({ la, m: laMaterial(la) })), pm = planMaterial(), pmAlt = ordnerVeraltet(z.planMaterial, pm);
   const bg = modal('Ordner im Kanal anlegen', `
-    <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Jede Lernaufgabe bekommt dort einen Ordner mit ihrem Material (Links in einer Datei <i>Links.html</i>) und einem leeren Ordner <i>Handlungsprodukte</i>. Gleichnamige Dateien werden ersetzt, alles andere in den Ordnern bleibt.</p>
-    <div class="tm-liste"><label class="opt"><input type="checkbox" value="__plan"${planPdfVeraltet(z) ? ' checked' : ''}><div><b>📄 ${esc(planPdfName(planName))}</b><span>Der Plan als PDF, ganz oben im Ordner ${esc(dateiName(planName))}${z.planPdf ? ` · hochgeladen am ${new Date(z.planPdf.datum).toLocaleDateString('de-DE')}${planPdfVeraltet(z) ? ' · <b>⟳ Plan geändert</b>' : ''}` : ''}</span></div></label>${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${!z.ordner?.[la.id] || ordnerVeraltet(z.ordner[la.id], m) ? ' checked' : ''}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}${ordnerVeraltet(z.ordner[la.id], m) ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>`).join('')}</div>
+    <p style="margin-top:0">Ziel: <b>${esc(z.klasse.name)}</b> › Kanal <b>${esc(z.kanal.name)}</b> › Dateien › <b>${esc(dateiName(planName))}</b>. Jede Lernaufgabe bekommt dort einen Ordner mit ihrem Material (Links in einer Datei <i>Links.html</i>) und einem leeren Ordner <i>Handlungsprodukte</i>. Plan-PDF und Planmaterial liegen ganz oben im Planordner. Gleichnamige Dateien werden ersetzt, alles andere in den Ordnern bleibt.</p>
+    <div class="tm-liste"><label class="opt"><input type="checkbox" value="__plan"${planPdfVeraltet(z) ? ' checked' : ''}><div><b>📄 ${esc(planPdfName(planName))}</b><span>Der Plan als PDF, ganz oben im Ordner ${esc(dateiName(planName))}${z.planPdf ? ` · hochgeladen am ${new Date(z.planPdf.datum).toLocaleDateString('de-DE')}${planPdfVeraltet(z) ? ' · <b>⟳ Plan geändert</b>' : ''}` : ''}</span></div></label>${pm.dateien || pm.fehlt.length ? `<label class="opt"><input type="checkbox" value="__material"${!z.planMaterial || pmAlt ? ' checked' : ''}${pm.dateien ? '' : ' disabled'}><div><b>📎 Planmaterial</b><span>${esc(materialText(pm)) || 'keine Dateien'}, ebenfalls ganz oben im Ordner ${esc(dateiName(planName))}${pm.fehlt.length ? ` · ⚠ fehlt: ${esc(pm.fehlt.join(', '))}` : ''}${z.planMaterial ? ` · hochgeladen am ${new Date(z.planMaterial.datum).toLocaleDateString('de-DE')}${pmAlt ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>` : ''}${las.map(({ la, m }) => `<label class="opt"><input type="checkbox" value="${la.id}"${!z.ordner?.[la.id] || ordnerVeraltet(z.ordner[la.id], m) ? ' checked' : ''}><div><b>📁 ${esc(laOrdnerName(la))}</b><span>${esc(materialText(m)) || 'kein Material'} · 📁 Handlungsprodukte${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}${z.ordner?.[la.id] ? ` · angelegt am ${new Date(z.ordner[la.id].datum).toLocaleDateString('de-DE')}${ordnerVeraltet(z.ordner[la.id], m) ? ' · ⟳ Material seitdem geändert' : ' · aktuell'}` : ''}</span></div></label>`).join('')}</div>
     <p class="fe-tipp">Die Ordner sind für alle im Kanal sichtbar – auch für die Schülerinnen und Schüler.</p>
     <p class="fe-tipp" id="toSchritt"></p>`,
     [['Abbrechen', '', () => { setTimeout(() => teamsPlanDialog(klasseId), 30); }], ['Anlegen', 'prim', async b => {
@@ -7303,13 +7354,20 @@ function teamsOrdnerDialog(klasseId) {
             const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; neu.planPdf = o; zuordnungSetzen(planId, neu);
             fertig++; continue;
           }
+          if (id === '__material') {
+            knopf.textContent = `Datei ${fertig + 1} von ${ids.length} …`;
+            const o = await planMaterialInKanal(z, planName, s => { $('#toSchritt', b).textContent = s; });
+            const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; neu.planMaterial = o; zuordnungSetzen(planId, neu);
+            fertig++; continue;
+          }
           const la = P.plan.lernaufgaben.find(l => l.id === id);
           knopf.textContent = `Ordner ${fertig + 1} von ${ids.length} …`; $('#toSchritt', b).textContent = laOrdnerName(la);
           const o = await laInKanal(z, la, planName, s => { $('#toSchritt', b).textContent = `${laOrdnerName(la)}: ${s}`; });
           const neu = zuordnungen(planId).find(x => x.klasse.id === klasseId) || z; (neu.ordner ||= {})[id] = o; zuordnungSetzen(planId, neu);
           fertig++;
         }
-        { const n = fertig - (ids.includes('__plan') ? 1 : 0); toast(n ? `${n} Ordner${ids.includes('__plan') ? ' und die Plan-PDF' : ''} im Kanal ${z.kanal.name} angelegt.` : `Plan-PDF im Kanal ${z.kanal.name} hochgeladen.`); }
+        { const pl = ids.includes('__plan'), ma = ids.includes('__material'), n = fertig - pl - ma, extra = [pl && 'die Plan-PDF', ma && 'das Planmaterial'].filter(Boolean).join(' und ');
+          toast(n ? `${n} Ordner${extra ? ' und ' + extra : ''} im Kanal ${z.kanal.name} angelegt.` : `${extra[0].toUpperCase() + extra.slice(1)} im Kanal ${z.kanal.name} hochgeladen.`); }
         setTimeout(() => teamsPlanDialog(klasseId), 30);
       } catch (e) {
         $('#toSchritt', b).innerHTML = `<span class="si-warn">${fertig ? `${fertig} von ${ids.length} angelegt, dann ` : ''}abgebrochen: ${esc(e?.message || e)}</span>`;
