@@ -1155,6 +1155,19 @@ a.tm-pill:hover{filter:brightness(.96)}
 body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
 .lp-top .pl-titel{font-size:15px}
 .lp-stand{font-size:12px;color:var(--ui-muted)}
+/* Auffälliger Aktualisieren-Knopf mit Uhrzeit des letzten Ladens (Punktekonto, Prozessnote) */
+.lp-refresh{display:inline-flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;border:1.5px solid var(--ui-pink);border-radius:999px;background:#fff;color:var(--ui-text);line-height:1.15;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.lp-refresh:hover{background:#FFF0F7;box-shadow:0 2px 10px rgba(254,1,118,.18)}
+.lp-refresh .lp-refresh-ic{width:28px;height:28px;border-radius:50%;background:var(--ui-pink);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700;flex:none}
+.lp-refresh .lp-refresh-txt{display:flex;flex-direction:column}
+.lp-refresh b{font-size:13px;font-weight:650}
+.lp-refresh small{font-size:11.5px;color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.lp-refresh.laedt{cursor:progress;border-color:var(--ui-line)}
+.lp-refresh.laedt .lp-refresh-ic{background:var(--ui-muted);animation:lpDreh 1s linear infinite}
+.lp-refresh.alt{border-color:#E8A317;background:#FFF8E8}
+.lp-refresh.alt .lp-refresh-ic{background:#E8A317}
+.lp-refresh.alt small{color:#9A6400;font-weight:600}
+@keyframes lpDreh{to{transform:rotate(360deg)}}
 .lp-body{flex:1;display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px;min-height:0}
 .lp-liste{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(40,30,60,.06),0 8px 24px rgba(40,30,60,.06);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .lp-filter{display:flex;gap:8px;padding:14px 14px 8px;align-items:center}
@@ -1332,6 +1345,8 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
   .lp-body:not(.detail) .lp-detail{display:none}
   .lp-zurueck{display:inline-flex}
   .lp-top .lp-stand,.lp-top .sep{display:none}
+  .lp-refresh{padding-right:10px}
+  .lp-refresh b{display:none}
   .lp-held{padding:16px;gap:4px 14px}
   .lp-held .lp-foto{--g:64px;grid-row:auto}
   .lp-held h2{font-size:19px}
@@ -8356,6 +8371,20 @@ const pkRestText = kt => { const r = pkRest(kt); return kt.status === 'abgeschlo
 const pkFotoP = t => lpFoto({ name: t.name, mail: PK.quelle === 'demo' ? '' : t.mail, strike: '' });
 const PK_SYMBOL = '<svg viewBox="0 0 24 24"><use href="#i-punkte"/></svg>';
 
+// Aktualisieren-Knopf im Kopf von Punktekonto und Prozessnote: zeigt, von wann die Daten sind; nach 10 Minuten wird er gelb
+function lpRefreshKnopf(b, X) {
+  if (!b) return;
+  const laedt = X.status === 'laden', min = X.stand ? Math.floor((Date.now() - X.stand) / 6e4) : null, alt = !laedt && min != null && min >= 10;
+  const zeit = X.stand ? new Date(X.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  b.classList.toggle('laedt', laedt); b.classList.toggle('alt', alt); b.disabled = laedt;
+  b.title = laedt ? 'Daten werden geladen …' : (zeit ? `Zuletzt geladen um ${zeit} Uhr${min ? ` (vor ${min} Min.)` : ''} – klicken, um neu zu laden` : 'Daten laden');
+  b.innerHTML = `<span class="lp-refresh-ic">⟳</span><span class="lp-refresh-txt"><b>${laedt ? 'Wird geladen …' : 'Aktualisieren'}</b><small>${laedt ? (zeit ? `bisher ${zeit} Uhr` : '&nbsp;') : zeit ? `Stand ${zeit} Uhr${min >= 1 ? ` · vor ${min} Min.` : ''}` : 'noch nicht geladen'}</small></span>`;
+}
+// Minütlich das Alter im offenen Knopf nachführen
+setInterval(() => {
+  if (!$('#pkAnsicht')?.classList.contains('hidden')) lpRefreshKnopf($('#pkStand'), PK);
+  if (!$('#pnAnsicht')?.classList.contains('hidden')) lpRefreshKnopf($('#pnStand'), PN);
+}, 30e3);
 function pkOeffnen(opt = {}) {
   const v = pkV();
   if (opt.demo) { PK.quelle = 'demo'; PK.konten = []; PK.sel = null; }
@@ -8365,8 +8394,7 @@ function pkOeffnen(opt = {}) {
     v.innerHTML = `<header class="pl-top lp-top">
         <button class="btn ghost" data-pk="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
         <div class="pl-titel"><span class="pl-art">HeLP</span>Punktekonto</div><span class="pk-demo-band hidden" id="pkDemoBand">Demo</span><span class="pk-demo-band entw hidden" id="pkEntwBand" title="Entwickler-Modus: auch Punktekonten aus fremden Kursen">Entwickler</span><span style="flex:1"></span>
-        <span class="lp-stand" id="pkStand"></span>
-        <button class="btn icon ghost" data-pk="laden" title="Neu laden">⟳</button></header>
+        <button class="lp-refresh" id="pkStand" data-pk="laden"></button></header>
       <div class="lp-body" id="pkBody">
         <aside class="lp-liste"><div class="lp-zahl pk-listenkopf" id="pkZahl"></div><div class="lp-karten" id="pkKarten"></div><div class="pk-listenfuss" id="pkFuss"></div></aside>
         <main class="lp-detail" id="pkDetail"></main>
@@ -8400,7 +8428,7 @@ function pkZeichnen() { if (!pkV().firstChild) return; pkListe(); pkDetail(); }
 function pkListe() {
   $('#pkDemoBand').classList.toggle('hidden', PK.quelle !== 'demo');
   $('#pkEntwBand').classList.toggle('hidden', PK.quelle !== 'sp' || !entwickler());
-  $('#pkStand').textContent = PK.status === 'laden' ? '⟳ wird geladen …' : PK.stand ? 'Stand ' + new Date(PK.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  lpRefreshKnopf($('#pkStand'), PK);
   const karte = kt => {
     const o = pkOffen(kt).length, n = pkTeil(kt).length;
     return `<button class="lp-karte pk-karte${kt.id === PK.sel ? ' an' : ''}" data-konto="${esc(kt.id)}"><span class="pk-medaille${kt.status === 'abgeschlossen' ? ' aus' : ''}">${PK_SYMBOL}</span>
@@ -9135,8 +9163,7 @@ function pnOeffnen(opt = {}) {
     v.innerHTML = `<header class="pl-top lp-top">
         <button class="btn ghost" data-pn="zurueck" title="Zurück">‹ Zurück</button><div class="sep"></div>
         <div class="pl-titel"><span class="pl-art">HeLP</span>Prozessnote</div><span class="pk-demo-band hidden" id="pnDemoBand">Demo</span><span class="pk-demo-band entw hidden" id="pnEntwBand" title="Entwickler-Modus: auch Prozessnoten aus fremden Kursen">Entwickler</span><span style="flex:1"></span>
-        <span class="lp-stand" id="pnStand"></span>
-        <button class="btn icon ghost" data-pn="laden" title="Neu laden">⟳</button></header>
+        <button class="lp-refresh" id="pnStand" data-pn="laden"></button></header>
       <div class="lp-body" id="pnBody">
         <aside class="lp-liste"><div class="lp-zahl pk-listenkopf" id="pnZahl"></div><div class="lp-karten" id="pnKarten"></div><div class="pk-listenfuss" id="pnFuss"></div></aside>
         <main class="lp-detail" id="pnDetail"></main>
@@ -9182,7 +9209,7 @@ const pnZuBewerten = kt => pnTeil(kt).filter(t => pnEintraege(kt, t.mail).abschl
 function pnListe() {
   $('#pnDemoBand').classList.toggle('hidden', PN.quelle !== 'demo');
   $('#pnEntwBand').classList.toggle('hidden', PN.quelle !== 'sp' || !entwickler());
-  $('#pnStand').textContent = PN.status === 'laden' ? '⟳ wird geladen …' : PN.stand ? 'Stand ' + new Date(PN.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  lpRefreshKnopf($('#pnStand'), PN);
   const karte = kt => {
     const n = pnTeil(kt).length, o = pnZuBewerten(kt);
     return `<button class="lp-karte pk-karte${kt.id === PN.sel ? ' an' : ''}" data-konto="${esc(kt.id)}"><span class="pk-medaille pn-medaille${kt.status === 'abgeschlossen' ? ' aus' : ''}">${PN_SYMBOL}</span>
