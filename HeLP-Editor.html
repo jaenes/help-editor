@@ -8098,7 +8098,7 @@ const PK_CH_VORLAGEN = {
 };
 const pkChVorlage = art => (PK_CH_VORLAGEN[art] || PK_CH_VORLAGEN.sport).liste.map(([id, kategorie, icon, name, ep, max, absprache, beschreibung]) => ({ id, kategorie, icon, name, ep, max, absprache, beschreibung, lernaufgabeId: null }));
 const PK_VORLAGE = (art = 'sport') => ({
-  aktiv: true, skala: 'mss', beginn: '', ende: '', wochenlimit: 2, anwesenheitPflicht: true, ideeMaxEp: 10, rhythmus: [], freieTage: [],
+  aktiv: true, skala: 'mss', beginn: '', ende: '', wochenlimit: 2, anwesenheitPflicht: true, mindestAnwesenheit: 50, ideeMaxEp: 10, rhythmus: [], freieTage: [],
   challenges: pkChVorlage(art),
   notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })),
 });
@@ -8134,6 +8134,7 @@ function pkNorm(r) {
     ende: PK_ISO.test(r.ende || '') ? r.ende : '',
     wochenlimit: pkZahl(r.wochenlimit, 2),
     anwesenheitPflicht: r.anwesenheitPflicht !== false,
+    mindestAnwesenheit: Math.min(100, pkZahl(r.mindestAnwesenheit, 50) ?? 50),
     ideeMaxEp: pkZahl(r.ideeMaxEp, 10) ?? 10,
     rhythmus: (Array.isArray(r.rhythmus) ? r.rhythmus : []).filter(x => x && +x.wochentag >= 1 && +x.wochentag <= 7)
       .map(x => { const von = stunde(x.von); return { wochentag: +x.wochentag, von, bis: Math.max(von, stunde(x.bis ?? von)) }; }),
@@ -8169,7 +8170,7 @@ function pkAusfall(k) {
 function pkKonfigAusPlan(doc) {
   const k = doc.punktekonto;
   return {
-    format: 'help-punktekonto/1', fach: doc.plan.fach || '', thema: doc.plan.planname || '', skala: k.skala, wochenlimit: k.wochenlimit, anwesenheitPflicht: k.anwesenheitPflicht, ideeMaxEp: k.ideeMaxEp,
+    format: 'help-punktekonto/1', fach: doc.plan.fach || '', thema: doc.plan.planname || '', skala: k.skala, wochenlimit: k.wochenlimit, anwesenheitPflicht: k.anwesenheitPflicht, mindestAnwesenheit: k.mindestAnwesenheit, ideeMaxEp: k.ideeMaxEp,
     rhythmus: k.rhythmus.map(r => ({ wochentag: r.wochentag, beginn: SCHULSTUNDEN[r.von - 1][1], ende: SCHULSTUNDEN[r.bis - 1][2] })),
     ausfall: pkAusfall(k),
     challenges: k.challenges.map(c => ({ ...c })),
@@ -8191,6 +8192,8 @@ function pkPruefen(doc) {
 /* Auswertung – dieselben Regeln wie in der Schüler-App (siehe PUNKTEKONTO-EINRICHTUNG.md) */
 const pkFremd = p => !!(p.von && p.mail && p.von !== p.mail);
 const pkZaehlt = p => p.status === 'bestaetigt' && !!p.geaendertId && p.geaendertId !== p.vonId && !pkFremd(p);
+// Mindestanwesenheit als Anteil (0–1); ältere Konten ohne Angabe: 50 %
+const pkMindest = k => Math.min(100, Math.max(0, k?.mindestAnwesenheit ?? 50)) / 100;
 function pkTabelle(tab, quote) {
   if (quote >= 1) return tab;
   const oben = Math.max(...tab.map(g => g.max));
@@ -8206,10 +8209,12 @@ function pkStand(kt, t) {
   // Anwesenheit je Tag: true = da, false = entschuldigt gefehlt (ältere Fehltage), 'u' = unentschuldigt – nur Entschuldigte senken die Tabelle
   const tage = Object.keys(t.anw), anw = tage.filter(d => t.anw[d] === true).length, ents = tage.filter(d => t.anw[d] === false).length;
   const unents = tage.filter(d => t.anw[d] === 'u'), quote = tage.length ? (tage.length - ents) / tage.length : 1;
-  const tab = pkTabelle(kt.k.notentabelle || [], quote).slice().sort((a, b) => a.min - b.min);
-  const note = kt.k.skala === 'punkte' || !tab.length ? null : pkNote(summe, tab);
+  // Mindestanwesenheit: Die Tabelle sinkt höchstens bis dahin; wer entschuldigt mehr gefehlt hat, ist nicht bewertbar
+  const mind = pkMindest(kt.k), bewertbar = quote > 0 && quote >= mind;
+  const tab = pkTabelle(kt.k.notentabelle || [], Math.max(quote, mind)).slice().sort((a, b) => a.min - b.min);
+  const note = kt.k.skala === 'punkte' || !tab.length || !bewertbar ? null : pkNote(summe, tab);
   const naechste = tab.find(g => g.min > summe) || null, aktuell = [...tab].reverse().find(g => summe >= g.min) || tab[0] || null;
-  return { eig, summe, anw, ents, unents: unents.length, unentsTage: unents.sort(), tage: tage.length, quote, note, naechste, aktuell, offen: eig.filter(p => p.status === 'eingereicht').length };
+  return { eig, summe, anw, ents, unents: unents.length, unentsTage: unents.sort(), tage: tage.length, quote, tabQuote: Math.min(1, Math.max(quote, mind)), mind, bewertbar, note, naechste, aktuell, offen: eig.filter(p => p.status === 'eingereicht').length };
 }
 function pkNoteFarbe(note, skala) {
   if (note == null) return '';
@@ -8517,9 +8522,9 @@ function pkTabKlasse(kt, teil) {
   return `<section class="lp-karte-w pk-klasse"><h3>Klasse<small><span class="lp-seg">${[['punkte', 'nach Punkten'], ['name', 'nach Namen']].map(([k, t]) => `<button data-sort="${k}" class="${PK.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
     ${rows.length ? rows.map(({ t, s }) => {
       const von = s.aktuell?.min ?? 0, bis = s.naechste?.min ?? Math.max(s.summe, 1), anteil = s.naechste ? Math.max(0, Math.min(1, (s.summe - von) / Math.max(1, bis - von))) : 1, f = pkNoteFarbe(s.note, skala);
-      return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.ents ? ` · ${s.ents} entsch.` : ''}${s.unents ? ` · <span class="pk-u">${s.unents} unentsch.</span>` : ''}${s.quote < 1 ? ` · Tabelle ${Math.round(s.quote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
-        <span class="pk-z-spur" title="${s.naechste ? `${s.naechste.min - s.summe} Punkte bis ${pkNoteText(s.naechste.note, skala)}` : 'höchste Stufe erreicht'}"><span class="lp-balken"><span class="spur"><i style="--c:${f || '#FE0176'};width:${anteil * 100}%"></i></span></span><small>${skala === 'punkte' ? '' : s.naechste ? `${s.naechste.min - s.summe} bis ${pkNoteText(s.naechste.note, skala)}` : 'Höchststufe'}</small></span>
-        <b class="pk-z-punkte">${s.summe}<small>P</small></b>${skala === 'punkte' ? '' : `<span class="lp-pille" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${pkNoteText(s.note, skala)}</span>`}</summary>
+      return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.ents ? ` · ${s.ents} entsch.` : ''}${s.unents ? ` · <span class="pk-u">${s.unents} unentsch.</span>` : ''}${!s.bewertbar ? ` · <span class="pk-u">nicht bewertbar: unter ${Math.round(s.mind * 100)} % Anwesenheit</span>` : s.tabQuote < 1 ? ` · Tabelle ${Math.round(s.tabQuote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
+        <span class="pk-z-spur" title="${s.naechste ? `${s.naechste.min - s.summe} Punkte bis ${pkNoteText(s.naechste.note, skala)}` : 'höchste Stufe erreicht'}"><span class="lp-balken"><span class="spur"><i style="--c:${f || '#FE0176'};width:${anteil * 100}%"></i></span></span><small>${skala === 'punkte' ? '' : !s.bewertbar ? 'keine Note' : s.naechste ? `${s.naechste.min - s.summe} bis ${pkNoteText(s.naechste.note, skala)}` : 'Höchststufe'}</small></span>
+        <b class="pk-z-punkte">${s.summe}<small>P</small></b>${skala === 'punkte' ? '' : `${s.bewertbar ? `<span class="lp-pille" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${pkNoteText(s.note, skala)}</span>` : `<span class="lp-pille leer" title="Weniger als ${Math.round(s.mind * 100)} % der erfassten Termine anwesend (entschuldigte Fehltage abgezogen) – keine Note aus dem Punktekonto">n. b.</span>`}`}</summary>
         ${s.unents ? `<div class="pk-z-unents"><span>Unentschuldigt gefehlt – Entschuldigung liegt vor?</span>${s.unentsTage.map(d => `<button class="btn klein" data-ents-tag="${d}" data-ents-tn="${esc(t.id)}"${kt.status === 'abgeschlossen' ? ' disabled' : ''} title="Als entschuldigt eintragen: senkt die Notentabelle anteilig">✓ ${pkDatum(d)} entschuldigt</button>`).join('')}</div>` : ''}
         <div class="pk-z-eintraege">${s.eig.length ? s.eig.sort((a, b) => b.datum.localeCompare(a.datum)).map(p => { const c = pkChallenge(kt, p.challengeId); return `<span class="pk-z-e ${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? 'ja' : 'nein'}">${esc(c?.icon || '')} ${esc(c?.name || p.titel)} <small>${pkDatum(p.datum)}</small><b>${p.status === 'eingereicht' ? 'offen' : pkZaehlt(p) ? '+' + p.ep : p.status === 'abgelehnt' ? 'abgelehnt' : 'zählt nicht'}</b></span>`; }).join('') : '<span class="lp-hinweis">Noch keine Einreichungen.</span>'}</div></details>`;
     }).join('') : '<p class="lp-hinweis">Noch niemand im Kurs. Unter „Konto“ die Kursliste abgleichen.</p>'}</section>`;
@@ -8544,8 +8549,9 @@ function pkTabKonto(kt, plan) {
       <dt>Unterricht</dt><dd>${(k.rhythmus || []).map(r => `${PK_WOCHENTAGE[r.wochentag - 1]} ${r.beginn}–${r.ende}`).join(', ') || '–'}</dd>
       <dt>Wochenlimit</dt><dd>${k.wochenlimit == null ? 'keins' : `höchstens ${k.wochenlimit} Einreichungen je Woche`}</dd>
       <dt>Anwesenheit</dt><dd>${k.anwesenheitPflicht ? 'einreichen nur für Tage mit Anwesenheit' : 'keine Voraussetzung'}</dd>
+      ${k.skala !== 'punkte' ? `<dt>Mindestanwesenheit</dt><dd>${pkMindest(k) > 0 ? `${Math.round(pkMindest(k) * 100)} % der Termine, sonst keine Note` : 'keine'}</dd>` : ''}
       <dt>Ausfall</dt><dd>${(k.ausfall || []).length ? `${k.ausfall.length} Termine (${[...new Set(k.ausfall.map(a => a.grund))].join(', ')})` : 'keiner'}</dd>
-      <dt>Note</dt><dd>${PK_SKALEN[k.skala]?.name || '–'}${k.skala !== 'punkte' ? ', bei Fehlzeiten wird die Tabelle anteilig gesenkt' : ''}</dd></dl></section>
+      <dt>Note</dt><dd>${PK_SKALEN[k.skala]?.name || '–'}${k.skala !== 'punkte' ? ', bei entschuldigten Fehlzeiten wird die Tabelle anteilig gesenkt, höchstens bis zur Mindestanwesenheit' : ''}</dd></dl></section>
     <section class="lp-karte-w"><h3>Verwalten</h3><div class="pk-aktionen">
       ${plan ? `<button class="btn" data-pk="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pk="ausPlan" title="Challenges, Regeln und Notentabelle aus dem Plan übernehmen – die Einreichungen bleiben">⟳ Einstellungen aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
       <button class="btn" data-pk="kursliste" title="Neue Mitglieder des Kursteams aufnehmen">👥 Kursliste abgleichen</button>
@@ -8599,7 +8605,7 @@ async function pkKurslisteAbgleichen(kt) {
 function pkCsv(kt) {
   const z = v => `"${String(v ?? '').replace(/"/g, '""')}"`, skala = kt.k.skala;
   const zeilen = [['Name', 'E-Mail', 'Punkte', skala === 'punkte' ? '' : PK_SKALEN[skala].name, 'anwesend', 'entschuldigt', 'unentschuldigt', 'erfasst', 'offen'].filter(Boolean)]
-    .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.note]), s.anw, s.ents, s.unents, s.tage, s.offen]; }));
+    .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.bewertbar ? s.note : 'nicht bewertbar']), s.anw, s.ents, s.unents, s.tage, s.offen]; }));
   dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Punktekonto ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
 }
 async function pkPlanOeffnen(planId, einstellungen) {
@@ -8731,6 +8737,8 @@ function pkEinstellungen() {
           <div class="f"><span>Bewertung</span><span class="lp-seg pk-seg">${Object.entries(PK_SKALEN).map(([k, s]) => `<button data-skala="${k}" class="${e.skala === k ? 'an' : ''}">${s.name}</button>`).join('')}</span></div>
           <div class="row2"><label class="f"><span>Höchstens je Woche</span>${nm('wochenlimit', e.wochenlimit, 'kein Limit', 'number', 'min="1" max="20"')}</label><label class="f"><span>Eigene Idee: höchstens</span>${nm('ideeMaxEp', e.ideeMaxEp, '10', 'number', 'min="1" max="99"')}</label></div>
           <label class="pk-check"><input type="checkbox" data-c-f="anwesenheitPflicht"${e.anwesenheitPflicht ? ' checked' : ''}> Einreichen nur für Tage, an denen die Person anwesend war</label>
+          ${e.skala === 'punkte' ? '' : `<label class="f"><span>Mindestanwesenheit in %</span>${nm('mindestAnwesenheit', e.mindestAnwesenheit, '50', 'number', 'min="0" max="100" step="5"')}</label>
+          <p class="fe-tipp">Wer (abzüglich entschuldigter Fehltage) seltener da war, bekommt aus dem Punktekonto keine Note. 0 schaltet das aus.</p>`}
         </section>
         <section class="pk-abschnitt"><h4>Unterrichtstage</h4>
           ${e.rhythmus.map((r, i) => `<div class="pk-rh" data-i="${i}"><select data-r="wochentag">${PK_WOCHENTAGE.slice(0, 6).map((w, j) => `<option value="${j + 1}"${r.wochentag === j + 1 ? ' selected' : ''}>${w}</option>`).join('')}</select><select data-r="von">${stundenOpt(r.von)}</select><span>bis</span><select data-r="bis">${stundenOpt(r.bis)}</select><button class="btn ghost icon" data-c="rhWeg" title="Entfernen">✕</button></div>`).join('')}
@@ -8754,7 +8762,7 @@ function pkEinstellungen() {
       ${e.skala === 'punkte' ? '' : `<section class="pk-abschnitt"><h4>Notentabelle<small>ab wie vielen Punkten welche ${e.skala === 'mss' ? 'Notenpunkte' : 'Note'}</small></h4>
         <div class="pk-nt">${e.notentabelle.map((g, i) => { const f = pkNoteFarbe(g.note, e.skala); return `<div class="pk-nt-z" data-i="${i}"><span class="pk-nt-note" style="--c:${f};--t:${lpHell(f) ? '#3D3200' : '#fff'}">${g.note}</span><span>ab</span><input type="number" min="0" data-g="min" value="${g.min}"><span>Punkte</span><button class="btn ghost icon" data-c="ntWeg" title="Zeile entfernen">✕</button></div>`; }).join('')}</div>
         <div class="pk-nt-knoepfe"><button class="btn klein" data-c="ntNeu">+ Zeile</button><button class="btn klein ghost" data-c="ntVorlage">Vorlage ${e.skala === 'mss' ? 'Notenpunkte' : 'Noten 1–6'} einsetzen</button></div>
-        <p class="fe-tipp">Wer entschuldigt gefehlt hat, braucht anteilig weniger Punkte: Bei 2 von 10 Terminen entschuldigt gelten 80 % der Grenzen. Unentschuldigte Fehltage gleichen nichts aus.</p></section>`}
+        <p class="fe-tipp">Wer entschuldigt gefehlt hat, braucht anteilig weniger Punkte: Bei 2 von 10 Terminen entschuldigt gelten 80 % der Grenzen – höchstens bis zur Mindestanwesenheit, darunter gibt es keine Note. Unentschuldigte Fehltage gleichen nichts aus.</p></section>`}
       <p class="pk-dank">In Kooperation mit Björn Busch entstanden 👊</p>`;
   };
   // Obergrenzen der Notentabelle ergeben sich aus der nächsthöheren Zeile
@@ -8781,7 +8789,7 @@ function pkEinstellungen() {
     const t = ev.target, i = +t.closest('[data-i]')?.dataset.i;
     if (t.dataset.cF) {
       const k = t.dataset.cF;
-      e[k] = t.type === 'checkbox' ? t.checked : ['wochenlimit', 'ideeMaxEp'].includes(k) ? (t.value === '' ? (k === 'wochenlimit' ? null : 10) : Math.max(1, Math.round(+t.value) || 1)) : t.value;
+      e[k] = t.type === 'checkbox' ? t.checked : k === 'mindestAnwesenheit' ? (t.value === '' ? 50 : Math.min(100, Math.max(0, Math.round(+t.value) || 0))) : ['wochenlimit', 'ideeMaxEp'].includes(k) ? (t.value === '' ? (k === 'wochenlimit' ? null : 10) : Math.max(1, Math.round(+t.value) || 1)) : t.value;
       if (k === 'ideeMaxEp') $$('.pk-ch-ep.frei', box).forEach(x => { x.firstChild.textContent = 'bis ' + e.ideeMaxEp; });
     } else if (t.dataset.ch) {
       const ch = e.challenges[i], k = t.dataset.ch;
