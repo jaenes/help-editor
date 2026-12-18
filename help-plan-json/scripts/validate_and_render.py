@@ -198,6 +198,11 @@ def main():
         print(("ℹ " if e.startswith("(Hinweis") else "✖ Schema: ") + e)
     for e in f_err:
         print(f"✖ {e}")
+    # Hinweis, kein Fehler: Teams-Aufgabentitel dürfen höchstens 100 Zeichen haben (mit Nummer)
+    for la in plan.get("lernaufgaben", []) or []:
+        t = str(la.get("titel") or "").strip()
+        if len(t) > 95:
+            print(f"⚠ LA {la.get('nummer', '?')}: Titel hat {len(t)} Zeichen – höchstens 95 (Teams-Aufgabentitel max. 100 mit Nummer); kürzen, Rest in den Input")
 
     print()
     for i in items:

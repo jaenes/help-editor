@@ -72,7 +72,7 @@ Kompetenzcodes
 
 1. Ein durchgehender Fall über den ganzen Plan. Kein Themenhopping.
 2. Die letzte Pflichtaufgabe schließt den Fall mit einer Entscheidung ab.
-3. Titel sind Fragen mit Spannung aus Sicht des Falls – keine Themenüberschriften.
+3. Titel sind Fragen mit Spannung aus Sicht des Falls – keine Themenüberschriften. Höchstens 95 Zeichen: In Teams wird daraus der Aufgabentitel, und der darf mit Nummer nur 100 Zeichen haben. Was nicht hineinpasst, steht im Input bzw. im ersten Arbeitsauftrag.
    Gut: „Der Chef ist eine Woche im Urlaub – ist das Angebot dann noch gültig?“
    Nicht: „Die Gültigkeit von Angeboten“
 4. Der Plan braucht einen Dreh: Ein Fehler oder eine Entscheidung in einer frühen Aufgabe wirkt sich in einer späteren aus.

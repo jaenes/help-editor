@@ -22,7 +22,7 @@ Dieser Skill macht aus einem HeLP-Plan eine importierbare JSON-Datei und prüft 
 3. **Klären** (Phase 2): höchstens 5 nummerierte Fragen auf einmal, jeweils mit konkretem Vorschlag. ⚠-Punkte zur HeLP-Qualität sind Hinweise, keine Blocker — die Lehrkraft entscheidet.
 4. **JSON schreiben** nach den Feldregeln (Phase 3). Kernregeln:
    - Kein HTML, kein Markdown in Werten; keine Zeilenumbrüche; Anführungszeichen nur „ “; keine Emojis
-   - `titel` ohne Nummer; `nummer` nur zur Orientierung; `reihenfolge` = Nummer der Hauptaufgabe
+   - `titel` ohne Nummer, höchstens 95 Zeichen (Teams-Aufgabentitel: max. 100 mit Nummer); `nummer` nur zur Orientierung; `reihenfolge` = Nummer der Hauptaufgabe
    - `vertiefungsstufe` 0/1/2, pro Lernaufgabe höchstens eine Vertiefung je Stufe
    - `operator` = nur das Operator-Wort, `text` = Rest des Auftrags
    - `kompetenzcodes` immer `[]`

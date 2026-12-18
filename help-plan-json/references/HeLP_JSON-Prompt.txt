@@ -28,7 +28,7 @@ PFLICHTANGABEN ZUM PLAN
 
 PFLICHTANGABEN JE LERNAUFGABE
 - Nummer (1, 2, 3 … ; Vertiefungen 1.1, 1.2 …)
-- Titel
+- Titel – höchstens 95 Zeichen (Teams-Aufgabentitel mit Nummer: max. 100 Zeichen)
 - Sozialform – genau EIN Wert: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum
 - mindestens ein Arbeitsauftrag
 - jeder Auftrag beginnt mit einem Operator (Fasse, Erläutere, Berechne, Ordne, Begründe …)
@@ -37,6 +37,7 @@ PFLICHTANGABEN JE LERNAUFGABE
 
 HeLP-QUALITÄT (nur ⚠-Hinweise, keine Blocker)
 - Ist der Titel eine Frage aus Sicht des Falls, nicht eine Themenüberschrift?
+- Ist jeder Titel höchstens 95 Zeichen lang? Sonst kürzen – der Rest gehört in den Input.
 - Zieht sich ein durchgehender Fall durch den Plan, und schließt die letzte Pflichtaufgabe ihn mit einer Entscheidung ab?
 - Zielt die Konsolidierungsfrage auf das Warum, nicht auf das Ergebnis?
 - Plangröße: mehr als ca. 8 Pflichtaufgaben?
@@ -99,6 +100,7 @@ Exakt diese Struktur:
 
 Feldregeln:
 - nummer: Text („1“, „1.1“). Die Nummer gehört NICHT in den titel.
+- titel: höchstens 95 Zeichen – Teams-Aufgabentitel dürfen mit Nummer nur 100 Zeichen haben; längere Gedanken im input fortsetzen.
 - reihenfolge: Zahl der Hauptaufgabe (LA 1.1 → 1).
 - vertiefungsstufe: 0 = Pflicht, 1 = Vertiefung 1, 2 = Vertiefung 2.
 - operator: nur das Operator-Wort, großgeschrieben, ohne Satzzeichen („Fasse“).
