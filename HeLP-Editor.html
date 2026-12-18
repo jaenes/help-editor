@@ -9040,6 +9040,22 @@ const pnSp = {
   async weg(l, it) { await graph(`/sites/${PN.site.id}/lists/${PN.liste[l]}/items/${it.id}`, { scopes: PN_SCOPES(l), method: 'DELETE' }); },
   // Abgaben aus den Teams-Aufgaben des Kurses: je Lernende:r und Lernaufgabe pünktlich / spät / fehlt / offen
   async abgaben(kt) {
+    // Lernaufgaben ohne bekannte Teams-Aufgabe (z. B. später oder auf einem anderen Gerät angelegt): im Kurs nach dem Titel suchen
+    if ((kt.k.lernaufgaben || []).some(la => !pnTeamsAufgabe(kt, la.id).aufgabeId)) {
+      try {
+        const alle = await graphAlle(`/education/classes/${kt.kursId}/assignments?$select=id,displayName,dueDateTime,createdDateTime,status`, { scopes: T_SCOPES.aufgaben });
+        const norm = t => String(t || '').toLowerCase().replace(/^\s*(la\s*)?\d+(\.\d+)*\.?\s*/, '').replace(/…\s*$/, '').replace(/\s+/g, ' ').trim();
+        const treffer = {};
+        for (const la of kt.k.lernaufgaben || []) {
+          if (pnTeamsAufgabe(kt, la.id).aufgabeId) continue;
+          const t = norm(la.titel); if (t.length < 10) continue;
+          const a = alle.filter(x => { const d = norm(x.displayName); return d.length >= 10 && (d === t || t.startsWith(d) || d.startsWith(t)); })
+            .sort((x, y) => Date.parse(y.createdDateTime || 0) - Date.parse(x.createdDateTime || 0))[0];
+          if (a) treffer[la.id] = { id: a.id, faellig: a.dueDateTime ? Date.parse(a.dueDateTime) : null };
+        }
+        (PN.aufSuche ||= {})[kt.id] = treffer;
+      } catch { /* ohne Suche weiter */ }
+    }
     const las = (kt.k.lernaufgaben || []).map(la => ({ ...la, ...pnTeamsAufgabe(kt, la.id) })).filter(la => la.aufgabeId);
     if (!las.length) return null;
     const ids = new Map((await graphAlle(`/education/classes/${kt.kursId}/members?$select=id,mail,userPrincipalName`, { scopes: T_SCOPES.kurse })).map(u => [u.id, pkMail(u.mail || u.userPrincipalName)]));
@@ -9061,8 +9077,8 @@ const pnSp = {
 // Teams-Aufgabe zu einer Lernaufgabe: auf diesem Gerät aus der Zuordnung, sonst aus der Konfiguration
 function pnTeamsAufgabe(kt, laId) {
   const z = M.cfg ? zuordnungen(kt.planId).find(x => x.klasse.id === kt.kursId) : null, a = z?.aufgaben?.[laId];
-  const k = (kt.k.lernaufgaben || []).find(l => l.id === laId);
-  return a ? { aufgabeId: a.id, faellig: a.faellig } : { aufgabeId: k?.aufgabeId || null, faellig: k?.faellig || null };
+  const k = (kt.k.lernaufgaben || []).find(l => l.id === laId), g = PN.aufSuche?.[kt.id]?.[laId];
+  return a ? { aufgabeId: a.id, faellig: a.faellig } : k?.aufgabeId ? { aufgabeId: k.aufgabeId, faellig: k.faellig || null } : g ? { aufgabeId: g.id, faellig: g.faellig } : { aufgabeId: null, faellig: null };
 }
 
 // Demo: alles im Browser, mit ausgedachten Lernenden
@@ -9487,8 +9503,9 @@ function pnAufgabePunkte(kt, aid) {
   return undefined;
 }
 function pnKonsNoteHTML(kt, x, zu) {
-  const l = pnLas(kt).find(a => a.id === x.laId), aid = l?.aufgabeId, kid = kt.id + '|' + x.laId;
-  if (!aid && PN.quelle !== 'demo') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Zu dieser Lernaufgabe gibt es keine Teams-Aufgabe – dann bleibt die Note in der Methodenbox.</small></div>`;
+  const aid = pnTeamsAufgabe(kt, x.laId).aufgabeId, kid = kt.id + '|' + x.laId;
+  if (!aid && PN.quelle !== 'demo' && PN.abgabenLaden[kt.id] === 'laden') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Teams-Aufgabe wird gesucht …</small></div>`;
+  if (!aid && PN.quelle !== 'demo') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Zu dieser Lernaufgabe wurde im Kurs keine Teams-Aufgabe gefunden – dann bleibt die Note in der Methodenbox. Gerade angelegt? „⟳ Teams-Abgaben“ sucht erneut.</small></div>`;
   const max = pnAufgabePunkte(kt, aid);
   if (max === undefined) return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Teams-Aufgabe wird geprüft …</small></div>`;
   if (max === 'fehler') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Die Teams-Aufgabe ließ sich nicht lesen.</small></div>`;
@@ -9517,7 +9534,7 @@ async function pnTeamsNoteSetzen(kt, aid, sid, punkte, zurueck, feedback = '') {
   if (zurueck) await graph(`${basis}/return`, { ...sc, method: 'POST' });
 }
 async function pnKonsNachTeams(kt, x) {
-  const l = pnLas(kt).find(a => a.id === x.laId), aid = l?.aufgabeId, max = pnAufgabePunkte(kt, aid), kid = kt.id + '|' + x.laId;
+  const aid = pnTeamsAufgabe(kt, x.laId).aufgabeId, max = pnAufgabePunkte(kt, aid), kid = kt.id + '|' + x.laId;
   const zurueck = $(`[data-kzurueck="${CSS.escape(kid)}"]`)?.checked ?? true;
   const werte = x.mit.map(y => { const k = kid + '|' + y.t.mail, f = $(`[data-knote="${CSS.escape(k)}"]`), fb = $(`[data-kfb="${CSS.escape(k)}"]`); return { y, v: f && f.value !== '' ? +f.value : null, fb: (fb?.value || '').trim() }; }).filter(w => w.v != null);
   if (!werte.length) return toast('Trag erst eine Note ein.');
