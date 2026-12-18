@@ -9534,7 +9534,7 @@ async function pnTeamsNoteSetzen(kt, aid, sid, punkte, zurueck, feedback = '') {
   if (zurueck) await graph(`${basis}/return`, { ...sc, method: 'POST' });
 }
 async function pnKonsNachTeams(kt, x) {
-  const aid = pnTeamsAufgabe(kt, x.laId).aufgabeId, max = pnAufgabePunkte(kt, aid), kid = kt.id + '|' + x.laId;
+  const aid = pnTeamsAufgabe(kt, x.laId).aufgabeId, max = pnAufgabePunkte(kt, aid), kid = kt.id + '|' + x.laId, l = pnLas(kt).find(a => a.id === x.laId);
   const zurueck = $(`[data-kzurueck="${CSS.escape(kid)}"]`)?.checked ?? true;
   const werte = x.mit.map(y => { const k = kid + '|' + y.t.mail, f = $(`[data-knote="${CSS.escape(k)}"]`), fb = $(`[data-kfb="${CSS.escape(k)}"]`); return { y, v: f && f.value !== '' ? +f.value : null, fb: (fb?.value || '').trim() }; }).filter(w => w.v != null);
   if (!werte.length) return toast('Trag erst eine Note ein.');
