@@ -1557,6 +1557,14 @@ body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pn-kt-hw{font-size:12.5px;color:#9A6200;background:#FFF7E6;border-radius:8px;padding:6px 10px}
 .pn-kt-akt{display:flex;gap:8px;flex-wrap:wrap}
 .pn-kons-an{font-size:12.5px;font-weight:600;color:#C8005C;margin:4px 0}
+.pn-kt-note{display:grid;gap:6px;border-top:1px dashed var(--line,#E6E3EC);padding-top:8px}
+.pn-kt-note h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#8E8A99}
+.pn-kt-nz{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1.5fr);gap:8px;align-items:center;font-size:13px}
+.pn-kt-nz textarea{grid-column:1/-1;width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--line,#E6E3EC);border-radius:8px;font:inherit;font-size:12.5px;resize:vertical}
+.pn-kt-nz input{width:90px;padding:5px 8px;border:1px solid var(--line,#E6E3EC);border-radius:8px;font:inherit}
+.pn-kt-nz small{color:#8E8A99}
+.pn-kt-nz .ok{color:#15803D;font-weight:600}
+.pn-kt-nz .warn{color:#9A6200}
 .pn-alt summary{cursor:pointer;color:var(--ui-muted);font-weight:600}
 .pn-alt-e{border-left:3px solid #ECEAF1;padding:4px 0 4px 10px;margin-top:6px}
 .pn-alt-e small{color:var(--ui-muted)}
@@ -7329,7 +7337,7 @@ function teamsAufgabeDialog(klasseId, laId) {
       ${stundenHTML('fällig zu Beginn')}</div>
     <label class="opt" style="cursor:pointer"><input type="checkbox" id="taOrdner"${z.kanal ? ' checked' : ' disabled'}><div><b>Auf den Ordner im Kanal verweisen</b><span>${z.kanal ? `${esc(pfad)} – ${!o ? 'wird mit Material und dem Ordner Handlungsprodukte angelegt' : alt2 ? 'das Material hat sich seit dem letzten Hochladen geändert und wird im Ordner erneuert (Handlungsprodukte bleiben)' : 'der Ordner ist schon angelegt und aktuell'}. ` : 'Diesem Kurs ist kein Kanal zugeordnet. '}An die Aufgabe selbst wird nichts angehängt.${m.fehlt.length ? ` · ⚠ fehlt: ${esc(m.fehlt.join(', '))}` : ''}</span></div></label>
     <div class="ta-optionen">
-      <label class="m365-feld"><span>☆ Bewertung</span><select id="taPunkte"><option value="0">Keine Punkte</option><option value="100"${taWahl.punkte === 100 ? ' selected' : ''}>100 Punkte</option></select></label>
+      <label class="m365-feld"><span>☆ Bewertung</span><select id="taPunkte">${[[0, 'Keine Punkte'], [15, 'Notenpunkte 0–15 (MSS)'], [6, 'Note 1–6 (Kommazahlen wie 2,3 möglich)'], [100, '100 Punkte']].map(([v, t]) => `<option value="${v}"${(taWahl.punkte || 0) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="m365-feld"><span>✦ KI-Richtlinie für Lernende</span><select id="taKI"><option value="">Keine Auswahl</option>${Object.entries(KI_RICHTLINIEN).map(([k, [t]]) => `<option value="${k}"${taWahl.ki === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     </div>
     <p class="fe-tipp" style="margin-top:-4px">Die KI-Richtlinie kann HeLP Desk in Teams nicht direkt setzen – sie steht deshalb im Aufgabentext. Soll sie auch in Teams als Einstellung erscheinen: als Entwurf anlegen und dort unter „KI-Richtlinien für Lernende festlegen“ wählen.</p>
@@ -9448,6 +9456,67 @@ function pnKonsLa(kt, laId) {
   const doc = pnPlaene().find(x => x.doc.id === kt.planId)?.doc, pla = doc?.lernaufgaben.find(a => a.id === laId), l = pnLas(kt).find(a => a.id === laId);
   return { l, inhalte: pla?.inhalte?.length ? pla.inhalte : l?.inhalte || [], planMethode: pla?.ressourcen?.find(r => r.typ === 'Methodenbox')?.titel || '' };
 }
+/* Konsolidierungsnote → Teams: Note und optionales Feedback in der Abgabe der Lernaufgabe, von Hand eingetragen
+   (Teams-Aufgabe mit 15 Punkten = Notenpunkte, 6 = Note mit Kommastelle, 100 = Punkte). */
+const PN_SKALA_TEAMS = { 15: ['Notenpunkte', 'NP', 1], 6: ['Note', '', 0.1], 100: ['Punkte', 'P.', 1] };
+// Höchstpunktzahl der Teams-Aufgabe (null = ohne Punkte), einmal laden und merken
+function pnAufgabePunkte(kt, aid) {
+  PN.aufPunkte ||= {};
+  if (PN.quelle === 'demo') return kt.k.skala === 'note' ? 6 : 15;
+  if (aid in PN.aufPunkte) return PN.aufPunkte[aid];
+  PN.aufPunkte[aid] = undefined;
+  graph(`/education/classes/${kt.kursId}/assignments/${aid}?$select=grading`, { scopes: T_SCOPES.aufgaben })
+    .then(a => { PN.aufPunkte[aid] = a?.grading?.maxPoints ?? null; }).catch(() => { PN.aufPunkte[aid] = 'fehler'; }).finally(() => { if (PN.tab === 'kons') pnDetail(); });
+  return undefined;
+}
+function pnKonsNoteHTML(kt, x, zu) {
+  const l = pnLas(kt).find(a => a.id === x.laId), aid = l?.aufgabeId, kid = kt.id + '|' + x.laId;
+  if (!aid && PN.quelle !== 'demo') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Zu dieser Lernaufgabe gibt es keine Teams-Aufgabe – dann bleibt die Note in der Methodenbox.</small></div>`;
+  const max = pnAufgabePunkte(kt, aid);
+  if (max === undefined) return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Teams-Aufgabe wird geprüft …</small></div>`;
+  if (max === 'fehler') return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Die Teams-Aufgabe ließ sich nicht lesen.</small></div>`;
+  if (!max) return `<div class="pn-kt-note"><h4>Note in Teams</h4><small>Die Teams-Aufgabe hat keine Punkte.</small>${zu ? '' : `<span class="pn-kt-akt">${[[15, 'Notenpunkte 0–15'], [6, 'Note 1–6']].map(([v, t]) => `<button class="btn klein" data-kpunkte="${esc(aid)}" data-max="${v}">In Teams auf ${t} stellen</button>`).join('')}</span>`}</div>`;
+  const [name, einh, schritt] = PN_SKALA_TEAMS[max] || ['Punkte', 'P.', 0.1], ein = PN.konsEingabe ||= {};
+  const zeile = y => {
+    const k = kid + '|' + y.t.mail, alt = y.t.b?.konsNote?.[x.laId], ab = PN.abgaben[kt.id]?.[y.t.mail]?.[x.laId];
+    const wert = ein[k] ?? alt?.wert ?? '', fb = ein['fb|' + k] ?? alt?.feedback ?? '';
+    const info = alt ? `<span class="ok">✓ in Teams: ${String(alt.wert).replace('.', ',')}${einh ? ' ' + einh : ''}${alt.feedback ? ' + Feedback' : ''} · ${kurzDatum(alt.t)}${alt.zurueck ? ' · zurückgegeben' : ''}</span>`
+      : PN.quelle !== 'demo' && !ab?.sub ? '<span class="warn">keine Teams-Abgabe gefunden – „⟳ Teams-Abgaben“</span>'
+      : PN.quelle !== 'demo' && !ab.abgegeben ? '<span class="warn">noch nicht abgegeben</span>' : '<small>abgegeben</small>';
+    return `<div class="pn-kt-nz"><span>${esc(y.t.name)}</span><input type="number" min="${max === 6 ? 1 : 0}" max="${max}" step="${schritt}" data-knote="${esc(k)}" value="${esc(String(wert))}"${zu ? ' disabled' : ''} placeholder="${max === 6 ? '1–6' : '0–' + max}">${info}
+      <textarea rows="${fb ? 2 : 1}" data-kfb="${esc(k)}" placeholder="Feedback für ${esc(y.t.name.split(' ')[0])} (optional) – steht in Teams bei der Note"${zu ? ' disabled' : ''}>${esc(fb)}</textarea></div>`;
+  };
+  return `<div class="pn-kt-note"><h4>Note in Teams · ${name} (max. ${max})</h4>${x.mit.map(zeile).join('')}
+    ${zu ? '' : `<span class="pn-kt-akt"><label class="pk-check"><input type="checkbox" data-kzurueck="${esc(kid)}"${PN.konsZurueck === false ? '' : ' checked'}> zurückgeben – die Lernenden sehen die Note in Teams</label><button class="btn klein prim" data-kteams="${esc(x.laId + '|' + x.mit[0].t.mail)}">In Teams eintragen</button></span>`}</div>`;
+}
+// Punkte in die Teams-Abgabe schreiben, optional zurückgeben
+async function pnTeamsNoteSetzen(kt, aid, sid, punkte, zurueck, feedback = '') {
+  const sc = { scopes: T_SCOPES.aufgaben }, basis = `/education/classes/${kt.kursId}/assignments/${aid}/submissions/${sid}`;
+  const oc = await graphAlle(`${basis}/outcomes`, sc), po = oc.find(o => o['@odata.type'] === '#microsoft.graph.educationPointsOutcome');
+  if (!po) throw new Error('Die Teams-Aufgabe hat keine Punkte.');
+  await graph(`${basis}/outcomes/${po.id}`, { ...sc, method: 'PATCH', json: { '@odata.type': '#microsoft.graph.educationPointsOutcome', points: { '@odata.type': '#microsoft.graph.educationAssignmentPointsGrade', points: punkte } } });
+  const fo = feedback && oc.find(o => o['@odata.type'] === '#microsoft.graph.educationFeedbackOutcome');
+  if (fo) await graph(`${basis}/outcomes/${fo.id}`, { ...sc, method: 'PATCH', json: { '@odata.type': '#microsoft.graph.educationFeedbackOutcome', feedback: { text: { content: feedback, contentType: 'text' } } } });
+  if (zurueck) await graph(`${basis}/return`, { ...sc, method: 'POST' });
+}
+async function pnKonsNachTeams(kt, x) {
+  const l = pnLas(kt).find(a => a.id === x.laId), aid = l?.aufgabeId, max = pnAufgabePunkte(kt, aid), kid = kt.id + '|' + x.laId;
+  const zurueck = $(`[data-kzurueck="${CSS.escape(kid)}"]`)?.checked ?? true;
+  const werte = x.mit.map(y => { const k = kid + '|' + y.t.mail, f = $(`[data-knote="${CSS.escape(k)}"]`), fb = $(`[data-kfb="${CSS.escape(k)}"]`); return { y, v: f && f.value !== '' ? +f.value : null, fb: (fb?.value || '').trim() }; }).filter(w => w.v != null);
+  if (!werte.length) return toast('Trag erst eine Note ein.');
+  const falsch = werte.find(w => !Number.isFinite(w.v) || w.v < (max === 6 ? 1 : 0) || w.v > max); if (falsch) return toast(`${falsch.y.t.name}: ${max === 6 ? '1 bis 6' : '0 bis ' + max} eintragen.`);
+  if (!confirm(`${werte.map(w => `${w.y.t.name}: ${String(w.v).replace('.', ',')}${w.fb ? ' + Feedback' : ''}`).join('\n')}\n\nIn die Teams-Aufgabe „LA ${l?.nummer}“ eintragen${zurueck ? ' und zurückgeben (die Lernenden sehen die Note)' : ' (noch nicht zurückgeben)'}?`)) return;
+  let ok = 0; const fehler = [];
+  for (const { y, v, fb } of werte) {
+    try {
+      if (PN.quelle !== 'demo') { const sub = PN.abgaben[kt.id]?.[y.t.mail]?.[x.laId]?.sub; if (!sub) throw new Error('keine Teams-Abgabe gefunden'); await pnTeamsNoteSetzen(kt, aid, sub, v, zurueck, fb); }
+      await pnBewSetzen(kt, y.t, { konsNote: { ...(y.t.b?.konsNote || {}), [x.laId]: { wert: v, t: Date.now(), zurueck, ...(fb ? { feedback: fb } : {}) } } });
+      delete PN.konsEingabe?.[kid + '|' + y.t.mail]; delete PN.konsEingabe?.['fb|' + kid + '|' + y.t.mail]; ok++;
+    } catch (e) { fehler.push(`${y.t.name}: ${e?.message || e}`); }
+  }
+  pnDetail();
+  if (fehler.length) alert(`In Teams eingetragen: ${ok}. Nicht geklappt:\n${fehler.join('\n')}`); else toast(PN.quelle === 'demo' ? `Demo: ${ok} Noten gespeichert (nicht in Teams).` : `${ok} Note${ok === 1 ? '' : 'n'} in Teams eingetragen${zurueck ? ' und zurückgegeben' : ''}.`);
+}
 function pnTabKons(kt) {
   const zu = kt.status === 'abgeschlossen', nr = id => pnLas(kt).findIndex(l => l.id === id);
   const teams = pnKonsTeams(kt).sort((a, b) => (a.wann || '9999') .localeCompare(b.wann || '9999') || nr(a.laId) - nr(b.laId) || a.t - b.t);
@@ -9461,6 +9530,7 @@ function pnTabKons(kt) {
       <div class="pn-kt-wer">${x.mit.map(y => `<span title="angemeldet am ${esc(pnWann(y.r.t))}">${pnFoto(y.t)}${esc(y.t.name)}</span>`).join('')}${x.fehlen.map(n => `<span class="fehlt" title="von anderen genannt, aber nicht angemeldet">⚠ ${esc(n)}</span>`).join('')}</div>
       ${x.hinweise.length ? `<div class="pn-kt-hw">⚠ ${x.hinweise.map(esc).join(' · ')}</div>` : ''}
       <div class="pn-kt-inh">${inhalte.length ? `<b>Inhaltliche Aspekte:</b> ${inhalte.map(esc).join(' · ')}` : 'Keine inhaltlichen Aspekte – im Editor ganz unten in der Lernaufgabe ergänzen, dann kommen sie mit in die Methodenbox.'}</div>
+      ${pnKonsNoteHTML(kt, x, zu)}
       <div class="pn-kt-akt"><button class="btn klein prim" data-kmb="${key}" title="Öffnet die Methodenbox: Raster der Methode mit diesen Namen und Inhalten">🧰 In der Methodenbox bewerten ↗</button>
         ${zu ? '' : `<button class="btn klein" data-kerl="${key}">${x.erledigt ? '↺ Wieder offen' : '✓ Erledigt'}</button><button class="btn klein ghost" data-krueck="${key}" title="Anmeldung zurückgeben: Die Lernenden können sich neu anmelden">↺ Zurückgeben</button>`}</div>
     </div>`;
@@ -9755,6 +9825,14 @@ function pnEreignisse(v) {
     const tb = e.target.closest('[data-tab]'); if (tb) { PN.tab = tb.dataset.tab; return pnDetail(); }
     const so = e.target.closest('[data-sort]'); if (so) { e.preventDefault(); PN.sort = so.dataset.sort; return pnDetail(); }
     const pe = e.target.closest('[data-person]'); if (pe) { PN.person = pe.dataset.person; pnDetail(); $('#pnDetail').scrollTop = 0; return; }
+    const kp = e.target.closest('[data-kpunkte]');
+    if (kp && kt) {
+      const max = +kp.dataset.max; if (!confirm(`Die Teams-Aufgabe bekommt ${max} Punkte (${max === 15 ? 'Notenpunkte 0–15' : 'Note 1–6'}). Fortfahren?`)) return;
+      try { await graph(`/education/classes/${kt.kursId}/assignments/${kp.dataset.kpunkte}`, { method: 'PATCH', scopes: T_SCOPES.aufgaben, json: { grading: { '@odata.type': '#microsoft.graph.educationAssignmentPointsGradeType', maxPoints: max } } }); PN.aufPunkte[kp.dataset.kpunkte] = max; toast('Teams-Aufgabe hat jetzt Punkte.'); }
+      catch (err) { toast('Ging nicht – bitte in Teams unter „Punkte“ einstellen: ' + (err?.message || err)); }
+      return pnDetail();
+    }
+    const kn = e.target.closest('[data-kteams]'); if (kn && kt) { const x = pnKonsTeam(kt, kn.dataset.kteams); if (x) return pnKonsNachTeams(kt, x); return; }
     const km = e.target.closest('[data-kmb],[data-kerl],[data-krueck]');
     if (km && kt) {
       const x = pnKonsTeam(kt, km.dataset.kmb || km.dataset.kerl || km.dataset.krueck); if (!x) return;
@@ -9780,6 +9858,8 @@ function pnEreignisse(v) {
       return pnSetzen('refl', r, { Status: 'zurueckgegeben', Rueckmeldung: grund.trim() }, { status: 'zurueckgegeben', rueck: grund.trim() }, 'Zurückgegeben – die Person sieht es beim nächsten Öffnen der App.');
     }
   });
+  v.addEventListener('input', e => { const f = e.target.closest?.('[data-knote],[data-kfb]'); if (f) (PN.konsEingabe ||= {})[f.dataset.knote || 'fb|' + f.dataset.kfb] = f.value; });
+  v.addEventListener('change', e => { if (e.target.matches?.('[data-kzurueck]')) PN.konsZurueck = e.target.checked; });
   v.addEventListener('change', e => {
     const kt = pnKonto(), t = kt && PN.person ? pnTeil(kt).find(x => x.mail === PN.person) : null; if (!t) return;
     const el = e.target;
