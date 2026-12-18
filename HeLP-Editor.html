@@ -1543,6 +1543,20 @@ body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pn-ueb.neu{color:#fff;background:#7C3AED}
 .pn-ueb-zahl{font-size:12px;font-weight:700;color:#fff;background:#7C3AED;border-radius:999px;padding:2px 8px;margin-right:6px;white-space:nowrap}
 .pn-kons{margin:6px 0 2px;font-size:12.5px}
+.pn-kt{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--line,#E6E3EC);border-radius:14px;margin:10px 0;background:var(--card,#fff)}
+.pn-kt.erledigt{opacity:.62}
+.pn-kt-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pn-kt-kopf b{font-size:15px}
+.pn-kt-wann{margin-left:auto;font-weight:700;font-size:13px;color:#C8005C;background:#FDE7F1;border-radius:999px;padding:3px 10px}
+.pn-kt-wann.leer{color:#8E8A99;background:#F2F0F5}
+.pn-kt-wer{display:flex;flex-wrap:wrap;gap:8px}
+.pn-kt-wer span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#F6F4F9;border-radius:999px;padding:3px 10px 3px 3px}
+.pn-kt-wer span.fehlt{background:#FFF7E6;color:#9A6200;padding-left:10px}
+.pn-kt-wer .lp-foto{width:24px;height:24px;font-size:10px}
+.pn-kt-inh{font-size:12.5px;color:#5B5767}
+.pn-kt-hw{font-size:12.5px;color:#9A6200;background:#FFF7E6;border-radius:8px;padding:6px 10px}
+.pn-kt-akt{display:flex;gap:8px;flex-wrap:wrap}
+.pn-kons-an{font-size:12.5px;font-weight:600;color:#C8005C;margin:4px 0}
 .pn-alt summary{cursor:pointer;color:var(--ui-muted);font-weight:600}
 .pn-alt-e{border-left:3px solid #ECEAF1;padding:4px 0 4px 10px;margin-top:6px}
 .pn-alt-e small{color:var(--ui-muted)}
@@ -5252,7 +5266,7 @@ const planOffen = () => !$('#planAnsicht').classList.contains('hidden');
 function schuljahrJetzt() { const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return `${y}/${String((y + 1) % 100).padStart(2, '0')}`; }
 const nullWenn = v => (v == null || String(v).trim() === '') ? null : v;
 function neueLA(r, stufe = 0) {
-  return { id: uid(), reihenfolge: r, vertiefungsstufe: stufe, titel: '', sozialform: 'frei', input: null, auftraege: [{ operator: '', text: '', sozialform: null }], profivariante: null, ressourcen: stufe ? [] : [{ typ: 'Arbeitsblatt', titel: null, ort: 'Teams Ordner' }], arbeitszeit: { input: 0, erarbeitung: stufe ? 30 : 45, konsolidierung: stufe ? 10 : 20 }, konsolidierungsfrage: null };
+  return { id: uid(), reihenfolge: r, vertiefungsstufe: stufe, titel: '', sozialform: 'frei', input: null, auftraege: [{ operator: '', text: '', sozialform: null }], profivariante: null, ressourcen: stufe ? [] : [{ typ: 'Arbeitsblatt', titel: null, ort: 'Teams Ordner' }], arbeitszeit: { input: 0, erarbeitung: stufe ? 30 : 45, konsolidierung: stufe ? 10 : 20 }, konsolidierungsfrage: null , inhalte: [] };
 }
 /* Ein Plan aus .helpplan oder help-plan/1 → Editor-Struktur */
 function normPlan(raw = {}) {
@@ -5276,6 +5290,8 @@ function normPlan(raw = {}) {
       ressourcen: (la.ressourcen || []).map(r => ({ typ: r.typ || 'Arbeitsblatt', titel: nullWenn(r.titel), ort: nullWenn(r.ort), ...(r.link ? { link: r.link } : {}), ...(r.link && r.qr ? { qr: true } : {}), ...(r.blatt ? { blatt: r.blatt } : {}), ...(r.pdf ? { pdf: r.pdf } : {}) })),
       arbeitszeit: { input: zahl(la.arbeitszeit?.input, 0), erarbeitung: zahl(la.arbeitszeit?.erarbeitung, 0), konsolidierung: zahl(la.arbeitszeit?.konsolidierung, 0), ...(typeof la.arbeitszeit?.datum === 'string' ? { datum: /^\d{4}-\d{2}-\d{2}$/.test(la.arbeitszeit.datum) ? la.arbeitszeit.datum : '' } : {}) },
       konsolidierungsfrage: rt(la.konsolidierungsfrage),
+      // Inhaltliche Aspekte: Stichworte für die Konsolidierung – landen in der Methodenbox als „Festgelegte Inhalte“
+      inhalte: Array.isArray(la.inhalte) ? la.inhalte.map(t => String(t ?? '').trim()).filter(Boolean) : [],
     })),
     // Planmaterial: Blätter und PDFs für den ganzen Plan, an keiner Lernaufgabe – nur in HeLP Desk, nicht im Plan-PDF und nicht in der HeLP-App
     planmaterial: raw.format === 'helpplan' && Array.isArray(raw.planmaterial) ? raw.planmaterial.filter(r => r && (r.blatt || r.pdf)).map(r => ({ typ: r.pdf ? 'PDF' : r.typ === 'Infotext' ? 'Infotext' : 'Arbeitsblatt', titel: nullWenn(r.titel), ...(r.blatt ? { blatt: r.blatt } : { pdf: r.pdf }) })) : [],
@@ -5474,6 +5490,7 @@ function planPanel() {
     <div class="h3 pp-zeitkopf">Arbeitszeit <span class="pp-seg"><button class="btn klein${laHatDatum(la) ? ' ghost' : ' prim'}" data-pp="zeitMin" title="Arbeitszeit in Minuten angeben, z. B. 10/45/25">Minuten</button><button class="btn klein${laHatDatum(la) ? ' prim' : ' ghost'}" data-pp="zeitDatum" title="Stattdessen ein Datum angeben, bis zu dem erarbeitet und konsolidiert wird">Datum</button></span></div>
     ${laHatDatum(la) ? f('l.arbeitszeit.datum', 'Erarbeitung und Konsolidierung bis', la.arbeitszeit.datum, { typ: 'date', hilfe: 'Im Plan steht dann z. B. „bis Fr. 18.12.“ statt der Minuten.' }) : `<div class="row3">${f('l.arbeitszeit.input', 'Input', la.arbeitszeit.input, { typ: 'number' })}${f('l.arbeitszeit.erarbeitung', 'Erarbeitung', la.arbeitszeit.erarbeitung, { typ: 'number' })}${f('l.arbeitszeit.konsolidierung', 'Konsolidierung', la.arbeitszeit.konsolidierung, { typ: 'number' })}</div>`}
     ${rich('l.konsolidierungsfrage', 'Konsolidierungsfrage (zielt auf das Warum)', la.konsolidierungsfrage)}
+    ${f('l.inhalte', 'Inhaltliche Aspekte (ein Stichwort pro Zeile)', (la.inhalte || []).join('\n'), { zeilen: 4, ph: 'z. B.\nKategorischer Imperativ\nPrüfungsablauf\nBeispielfall', hilfe: 'Nur für dich, nicht im Plan: Was soll eine Konsolidierung dieser Lernaufgabe enthalten? HeLP Desk übernimmt die Stichworte beim Bewerten in der Methodenbox als „Festgelegte Inhalte“.' })}
     <div class="pp-akt">
       ${basis ? `<button class="btn klein" data-pp="hoch"${bi <= 0 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach oben">↑</button><button class="btn klein" data-pp="runter"${bi >= basen.length - 1 ? ' disabled' : ''} title="Lernaufgabe samt Vertiefungen nach unten">↓</button>` : ''}
       ${basis && vert.length < 2 ? `<button class="btn klein" data-pp="vertiefung">+ Vertiefung</button>` : ''}
@@ -5491,6 +5508,7 @@ function planFeldWert(inp) {
   if (inp.isContentEditable) { const h = richSauber(inp.innerHTML, inp.dataset.rich === '1'); return !richLeer(h) ? h : (k === 'p.lernsituation' || /\.text$/.test(k) ? '' : null); }
   if (inp.type === 'checkbox') return inp.checked;
   if (inp.type === 'number') return Math.max(0, Math.round(+v || 0));
+  if (k === 'l.inhalte') return v.split('\n').map(t => t.trim()).filter(Boolean);
   if (/^l\.(input|profivariante|konsolidierungsfrage)$|\.(titel|ort|sozialform|link)$/.test(k) && k !== 'l.titel') return nullWenn(v);
   return v;
 }
@@ -8950,7 +8968,7 @@ function pnKonfigAusPlan(doc, mitglieder, aufgaben = {}) {
   return {
     format: 'help-prozessnote/1', fach: doc.plan.fach || '', thema: doc.plan.planname || '', skala: n.skala,
     kompetenzen: doc.plan.kompetenzcodes.slice(), anzahlPlan: Math.min(3, doc.plan.kompetenzcodes.length),
-    lernaufgaben: doc.lernaufgaben.map(la => ({ id: la.id, nummer: laKurz(la), titel: String(la.titel || '').trim(), stufe: la.vertiefungsstufe, sozialform: la.sozialform || 'frei', aufgabeId: aufgaben[la.id]?.id || null, faellig: aufgaben[la.id]?.faellig || null })),
+    lernaufgaben: doc.lernaufgaben.map(la => ({ id: la.id, nummer: laKurz(la), titel: String(la.titel || '').trim(), stufe: la.vertiefungsstufe, sozialform: la.sozialform || 'frei', aufgabeId: aufgaben[la.id]?.id || null, faellig: aufgaben[la.id]?.faellig || null, ...(la.inhalte?.length ? { inhalte: la.inhalte.slice() } : {}) })),
     mitglieder: mitglieder.map(m => ({ name: m.name, mail: m.mail })).sort((a, b) => a.name.localeCompare(b.name, 'de')),
     regeln: { gewichte: { ...n.gewichte }, vertiefungSoll: n.vertiefungSoll, bonusJe: n.bonusJe, bonusMax: n.bonusMax, konsJe: n.konsJe, konsMax: n.konsMax, minMethoden: n.minMethoden, minSozialformen: n.minSozialformen, malus: n.malus },
   };
@@ -9089,6 +9107,16 @@ function pnDemoErzeugen() {
     }, tag(-1) + i * 6e5);
     bew.push({ id: id(), fields: { Title: l.name, ProzessnoteId: +pn.id, StudentEmail: l.mail, Bewertung: JSON.stringify(i < 2 ? { k: [2, i ? 1 : 2, 2, 1], kons: k.lernaufgaben.filter(x => !x.stufe).slice(0, 2 - i).map(x => x.id) } : {}) } });
   });
+  // Anmeldungen zur Konsolidierung (Art „kons“): ein stimmiges Paar, eine Einzelperson, eine Gruppe mit Lücke
+  const L = lernende, kons = (i, laId, inhalt, t) => r(L[i].mail, 'kons', laId, { methodeSonstiges: '', ...inhalt }, t);
+  const wunsch = n => new Date(tag(n)).toISOString().slice(0, 10);
+  kons(0, 'd4', { methode: 'Podcast', sozialform: 'PA', mitWem: [L[1].name], wann: wunsch(2) }, tag(-1));
+  kons(1, 'd4', { methode: 'Podcast', sozialform: 'PA', mitWem: [L[0].name], wann: wunsch(2) }, tag(-1) + 36e5);
+  kons(2, 'd3', { methode: 'Lernplakat', sozialform: 'EA', mitWem: [], wann: wunsch(1) }, tag(-2));
+  kons(3, 'd4', { methode: 'Erklärvideo', sozialform: 'GA', mitWem: [L[4].name, L[5].name], wann: '' }, tag(-1));
+  kons(4, 'd4', { methode: 'Erklärvideo', sozialform: 'GA', mitWem: [L[3].name, L[5].name], wann: wunsch(3) }, tag(-1) + 6e5);
+  k.lernaufgaben.forEach(la => { la.inhalte = { d3: ['Erweitern: Zähler und Nenner mit derselben Zahl multiplizieren', 'Kürzen: durch denselben Teiler dividieren', 'Wert des Bruchs bleibt gleich', 'Beispiel mit Begründung'], d4: ['Gemeinsamen Nenner finden (kgV)', 'Beide Brüche erweitern', 'Zähler addieren, Nenner bleibt', 'Ergebnis kürzen'] }[la.id]; if (!la.inhalte) delete la.inhalte; });
+  pn.fields.Konfiguration = JSON.stringify(k);
   return { n, noten: [pn], refl, bew, abgaben };
 }
 const pnDemo = {
@@ -9301,7 +9329,8 @@ function pnDetail() {
   const ziele = aus.filter(x => x.a.e.ziel).length, absch = aus.filter(x => x.a.e.abschluss).length;
   const refl = aus.reduce((s, x) => s + x.a.reflektiert, 0), bewertet = aus.filter(x => x.a.note != null);
   const schnitt = bewertet.length ? Math.round(bewertet.reduce((s, x) => s + x.a.note, 0) / bewertet.length) : null;
-  const tab = PN.tab === 'konto' ? pnTabKonto(kt) : pnTabKlasse(kt, aus);
+  const tab = PN.tab === 'konto' ? pnTabKonto(kt) : PN.tab === 'kons' ? pnTabKons(kt) : pnTabKlasse(kt, aus);
+  const konsOffen = pnKonsOffen(kt);
   const al = PN.abgabenLaden[kt.id];
   d.innerHTML = `${fehler}<button class="btn lp-zurueck" data-pn="liste">‹ Alle Prozessnoten</button>
     <section class="lp-karte-w lp-held pk-held"><span class="pk-medaille pn-medaille gross">${PN_SYMBOL}</span>
@@ -9313,7 +9342,7 @@ function pnDetail() {
         <div class="lp-kachel"><div><small>Abschlussreflexion</small><b>${absch}/${teil.length}</b><span class="unter">abgeschickt</span></div></div>
         <div class="lp-kachel"><div><small>Ø Prozessnote</small><b>${schnitt == null ? '–' : pnNoteText(schnitt, kt.k.skala)}</b><span class="unter">${bewertet.length} bewertet</span></div></div>
       </div></section>
-    <div class="lp-tabs">${[['klasse', 'Klasse'], ['konto', 'Einstellungen']].map(([k, t]) => `<button data-tab="${k}" class="${PN.tab === k ? 'an' : ''}">${t}</button>`).join('')}</div>
+    <div class="lp-tabs">${[['klasse', 'Klasse'], ['kons', `Konsolidierung${konsOffen ? ` (${konsOffen})` : ''}`], ['konto', 'Einstellungen']].map(([k, t]) => `<button data-tab="${k}" class="${PN.tab === k ? 'an' : ''}">${t}</button>`).join('')}</div>
     ${tab}`;
   lpFotosBeobachten(d);
 }
@@ -9375,6 +9404,83 @@ function pnAbschlussHTML(kt, r) {
     + `<div class="pn-block"><h5>Selbsteinschätzung</h5><span class="lp-chip">${pnSelbstText(i.selbstnote, kt.k.skala)}</span></div>`;
 }
 const pnWann = t => t ? new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+/* ---------------------------------------------------------------- Konsolidierung: Anmeldungen der Lernenden (Art „kons“ in „HeLP Reflexionen“)
+   Lernende melden sich in der HeLP-App zur Konsolidierung einer Lernaufgabe an – mit Methode, Sozialform, Team und optionalem Wunschtermin.
+   Hier werden die Anmeldungen je Lernaufgabe zu Teams zusammengeführt; von dort geht es mit Namen und Inhalten in die Methodenbox. */
+const PN_MB_URL = 'https://jaenes.github.io/help-methodenbox/';
+const PN_SOZ = { EA: 'Einzelarbeit', PA: 'Partnerarbeit', GA: 'Gruppenarbeit' };
+const pnWunsch = w => /^\d{4}-\d{2}-\d{2}$/.test(w || '') ? new Date(w + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
+// je Person und Lernaufgabe die jüngste nicht zurückgegebene Anmeldung
+function pnKonsAnmeldungen(kt) {
+  const out = {};
+  pnTeil(kt).forEach(t => {
+    const je = {};
+    PN.refl.filter(r => r.pnId === kt.id && r.mail === t.mail && r.art === 'kons' && r.status !== 'zurueckgegeben' && !pkFremd(r)).sort((a, b) => a.t - b.t).forEach(r => { je[r.laId] = r; });
+    Object.values(je).forEach(r => (out[r.laId] ||= []).push({ t, r, k: r.inhalt || {} }));
+  });
+  return out;
+}
+// Teams: wer sich nennt, gehört zusammen (auch über Ecken). Hinweise, wenn jemand fehlt oder die Angaben nicht zusammenpassen
+function pnKonsTeams(kt) {
+  const teil = pnTeil(kt), perName = new Map(teil.map(t => [t.name, t])), name = m => teil.find(t => t.mail === m)?.name || m, teams = [];
+  for (const [laId, l] of Object.entries(pnKonsAnmeldungen(kt))) {
+    const da = new Map(l.map(x => [x.t.mail, x])), el = new Map();
+    const wurzel = m => { if (!el.has(m)) el.set(m, m); while (el.get(m) !== m) m = el.get(m); return m; };
+    l.forEach(x => { wurzel(x.t.mail); (x.k.mitWem || []).forEach(n => { const p = perName.get(n); if (p) el.set(wurzel(p.mail), wurzel(x.t.mail)); }); });
+    const gruppen = new Map(); [...el.keys()].forEach(m => { const w = wurzel(m); gruppen.set(w, [...(gruppen.get(w) || []), m]); });
+    for (const mails of gruppen.values()) {
+      const mit = mails.map(m => da.get(m)).filter(Boolean); if (!mit.length) continue;
+      const alle = new Set(mails.map(name)), fehlen = mails.filter(m => !da.has(m)).map(name), hinweise = [];
+      if (fehlen.length) hinweise.push(`Noch nicht angemeldet: ${fehlen.join(', ')}`);
+      mit.forEach(x => { const eigen = new Set([x.t.name, ...(x.k.mitWem || [])]); if (eigen.size !== alle.size || [...alle].some(n => !eigen.has(n))) hinweise.push(`${x.t.name} nennt ${x.k.mitWem?.length ? x.k.mitWem.join(', ') : 'niemanden (Einzelarbeit)'}`); });
+      const methoden = [...new Set(mit.map(x => pnMethodeName(x.k)).filter(Boolean))];
+      if (methoden.length > 1) hinweise.push(`Verschiedene Methoden: ${methoden.join(' / ')}`);
+      const sozial = [...new Set(mit.map(x => x.k.sozialform).filter(Boolean))];
+      const wann = mit.map(x => x.k.wann).filter(w => pnWunsch(w)).sort()[0] || '';
+      teams.push({ laId, mit, fehlen, namen: [...mit.map(x => x.t.name), ...fehlen], hinweise, methode: mit[0].k, sozial, wann, erledigt: mit.every(x => x.t.b?.konsErledigt?.[laId]), t: Math.min(...mit.map(x => x.r.t)) });
+    }
+  }
+  return teams;
+}
+const pnKonsOffen = kt => pnKonsTeams(kt).filter(x => !x.erledigt).length;
+// Lernaufgabe im Plan (für Inhalte und die im Plan vorgegebene Methode); ohne Plan auf diesem Gerät aus der Konfiguration
+function pnKonsLa(kt, laId) {
+  const doc = pnPlaene().find(x => x.doc.id === kt.planId)?.doc, pla = doc?.lernaufgaben.find(a => a.id === laId), l = pnLas(kt).find(a => a.id === laId);
+  return { l, inhalte: pla?.inhalte?.length ? pla.inhalte : l?.inhalte || [], planMethode: pla?.ressourcen?.find(r => r.typ === 'Methodenbox')?.titel || '' };
+}
+function pnTabKons(kt) {
+  const zu = kt.status === 'abgeschlossen', nr = id => pnLas(kt).findIndex(l => l.id === id);
+  const teams = pnKonsTeams(kt).sort((a, b) => (a.wann || '9999') .localeCompare(b.wann || '9999') || nr(a.laId) - nr(b.laId) || a.t - b.t);
+  const karte = x => {
+    const { l, inhalte, planMethode } = pnKonsLa(kt, x.laId), key = esc(x.laId + '|' + x.mit[0].t.mail);
+    const m = pnMethodeName(x.methode), methode = m === 'Methode im HeLP Plan vorgegeben' && planMethode ? `${planMethode} (im Plan vorgegeben)` : m;
+    return `<div class="pn-kt${x.erledigt ? ' erledigt' : ''}">
+      <div class="pn-kt-kopf"><span class="pn-nr">${esc(l?.nummer || '?')}</span><b>${esc(l?.titel || 'Lernaufgabe nicht mehr im Plan')}</b>
+        <span class="pn-kt-wann${x.wann ? '' : ' leer'}" title="Wunschtermin der Lernenden">${x.wann ? '📅 ' + pnWunsch(x.wann) : 'ohne Wunschtermin'}</span></div>
+      <div class="lp-chips"><span class="lp-chip">🧰 ${esc(methode || '–')}</span><span class="lp-chip">${esc(x.sozial.map(s => PN_SOZ[s] || s).join(' / ') || '–')}</span>${x.erledigt ? '<span class="lp-chip">✓ erledigt</span>' : ''}</div>
+      <div class="pn-kt-wer">${x.mit.map(y => `<span title="angemeldet am ${esc(pnWann(y.r.t))}">${pnFoto(y.t)}${esc(y.t.name)}</span>`).join('')}${x.fehlen.map(n => `<span class="fehlt" title="von anderen genannt, aber nicht angemeldet">⚠ ${esc(n)}</span>`).join('')}</div>
+      ${x.hinweise.length ? `<div class="pn-kt-hw">⚠ ${x.hinweise.map(esc).join(' · ')}</div>` : ''}
+      <div class="pn-kt-inh">${inhalte.length ? `<b>Inhaltliche Aspekte:</b> ${inhalte.map(esc).join(' · ')}` : 'Keine inhaltlichen Aspekte – im Editor ganz unten in der Lernaufgabe ergänzen, dann kommen sie mit in die Methodenbox.'}</div>
+      <div class="pn-kt-akt"><button class="btn klein prim" data-kmb="${key}" title="Öffnet die Methodenbox: Raster der Methode mit diesen Namen und Inhalten">🧰 In der Methodenbox bewerten ↗</button>
+        ${zu ? '' : `<button class="btn klein" data-kerl="${key}">${x.erledigt ? '↺ Wieder offen' : '✓ Erledigt'}</button><button class="btn klein ghost" data-krueck="${key}" title="Anmeldung zurückgeben: Die Lernenden können sich neu anmelden">↺ Zurückgeben</button>`}</div>
+    </div>`;
+  };
+  const offen = teams.filter(x => !x.erledigt), fertig = teams.filter(x => x.erledigt);
+  return `<section class="lp-karte-w"><h3>Konsolidierung<small>${offen.length} offen${fertig.length ? ` · ${fertig.length} erledigt` : ''}</small></h3>
+    ${teams.length ? '' : '<p class="lp-hinweis">Noch keine Anmeldungen. In der HeLP-App kreuzen Lernende in der Reflexion zu einer Lernaufgabe „Ich will diese Lernaufgabe konsolidieren“ an und melden sich mit Methode, Sozialform, Team und Wunschtermin an.</p>'}
+    ${offen.map(karte).join('')}
+    ${fertig.length ? `<details class="pn-alt"><summary>${fertig.length} erledigte Konsolidierung${fertig.length === 1 ? '' : 'en'}</summary>${fertig.map(karte).join('')}</details>` : ''}</section>`;
+}
+const pnKonsTeam = (kt, key) => { const [laId, mail] = key.split('|'); return pnKonsTeams(kt).find(x => x.laId === laId && x.mit.some(y => y.t.mail === mail)); };
+// Übergabe an die Methodenbox im Link-Anker (#…): wird nicht an einen Server geschickt, die Methodenbox entfernt ihn sofort aus der Adresse
+function pnKonsMethodenbox(kt, x) {
+  const { l, inhalte, planMethode } = pnKonsLa(kt, x.laId), k = x.methode;
+  let methode = k.methode === 'Sonstiges' ? (k.methodeSonstiges || '') : k.methode || '';
+  if (methode === 'Methode im HeLP Plan vorgegeben') methode = planMethode;
+  const daten = { v: 1, quelle: 'HeLP Desk', methode, gruppe: `${kt.kursName} · LA ${l?.nummer || ''}`.trim(), titel: l?.titel || '', namen: x.namen, inhalte };
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(daten)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  window.open(PN_MB_URL + '#/uebernahme/' + b64, '_blank', 'noopener');
+}
 function pnZurueckHTML(e, art, laId = '', kt = null) {
   const l = e.zurueck.filter(r => r.art === art && (art !== 'la' || r.laId === laId));
   const inhalt = r => art === 'la' ? pnLaReflHTML(r) : art === 'ziel' && kt ? pnZielHTML(kt, r) : art === 'abschluss' && kt ? pnAbschlussHTML(kt, r) : '';
@@ -9386,13 +9492,16 @@ function pnPersonHTML(kt, t) {
   const ueb = r => { const u = r && a.ueberarbeitet.find(x => x.r === r); return u ? `<span class="pn-ueb${u.neu ? ' neu' : ''}" title="Nach deiner Rückgabe neu abgeschickt – die frühere Fassung steht darunter">↻ überarbeitet${u.neu ? ' · neu' : ''}</span>` : ''; };
   const karte = (titel, r, inhalt, extra = '') => `<section class="lp-karte-w pn-teil${r ? '' : ' fehlt'}"><h3>${titel}<small>${r ? pnWann(r.t) : 'noch nicht abgeschickt'}</small>${ueb(r)}${rueck(r)}</h3>${r ? inhalt() : ''}${extra}</section>`;
   pnGesehenMerken(a.ueberarbeitet.filter(u => u.neu).map(u => u.r.id));
+  const konsAn = pnKonsAnmeldungen(kt);
   const laKarte = l => {
     const r = a.e.la[l.id], ab = a.abg[l.id], ent = a.ents.has(l.id);
     const wahl = `<span class="pn-abg"><select data-abgabe="${esc(l.id)}" title="Abgabe in Teams"${zu ? ' disabled' : ''}>${[['', ab.quelle === 'teams' ? `aus Teams: ${PN_ABG[ab.st]?.[0] || '–'}` : 'Abgabe: keine Angabe'], ['puenktlich', 'pünktlich abgegeben'], ['spaet', 'zu spät abgegeben'], ['fehlt', 'nicht abgegeben']].map(([v, txt]) => `<option value="${v}"${(a.b.abgabe?.[l.id] || '') === v ? ' selected' : ''}>${txt}</option>`).join('')}</select>
       ${ab.st ? `<span class="pk-status ${PN_ABG[ab.st][1]}">${PN_ABG[ab.st][0]}${ab.t ? ' · ' + kurzDatum(ab.t) : ''}</span>` : ''}
       ${ab.sub ? `<button class="btn klein ghost" data-ansehen="${esc(l.id)}" title="Dateien der Teams-Abgabe hier ansehen">📄 Abgabe ansehen</button>` : ''}
       <label class="pk-check" title="Krank oder entschuldigt: Späte Abgabe und spätes Nachholen zählen nicht"><input type="checkbox" data-ents="${esc(l.id)}"${ent ? ' checked' : ''}${zu ? ' disabled' : ''}> entschuldigt</label></span>`;
+    const ka = konsAn[l.id]?.find(x => x.t.mail === t.mail);
     return `<section class="lp-karte-w pn-teil pn-la${l.stufe ? ' v' : ''}${r ? '' : ' fehlt'}"><h3><span class="pn-nr">${esc(l.nummer)}</span>${esc(l.titel)}<small>${l.stufe ? 'Vertiefung · ' : ''}${r ? pnWann(r.t) : 'nicht reflektiert'}</small>${ueb(r)}${rueck(r)}</h3>
+      ${ka ? `<div class="pn-kons-an">🎤 Zur Konsolidierung angemeldet · ${esc(pnMethodeName(ka.k))}${ka.k.mitWem?.length ? ' · mit ' + esc(ka.k.mitWem.join(', ')) : ''}${pnWunsch(ka.k.wann) ? ' · Wunsch ' + pnWunsch(ka.k.wann) : ''}${a.b.konsErledigt?.[l.id] ? ' · ✓ erledigt' : ''}</div>` : ''}
       ${l.stufe ? '' : wahl}<label class="pk-check pn-kons" title="Bei der Konsolidierung dieser Lernaufgabe gut mitgearbeitet – gibt einen kleinen Bonus im Arbeitsprozess"><input type="checkbox" data-kons="${esc(l.id)}"${(a.b.kons || []).includes(l.id) ? ' checked' : ''}${zu ? ' disabled' : ''}> 👍 in der Konsolidierung gut mitgearbeitet</label>${r ? pnLaReflHTML(r) : ''}${pnZurueckHTML(a.e, 'la', l.id, kt)}</section>`;
   };
   const k = a.k, kBtn = i => `<span class="lp-seg pn-k">${[0, 1, 2].map(p => `<button data-k="${i}" data-p="${p}" class="${k[i] === p ? 'an' : ''}"${zu ? ' disabled' : ''}>${p}</button>`).join('')}</span>`;
@@ -9646,6 +9755,20 @@ function pnEreignisse(v) {
     const tb = e.target.closest('[data-tab]'); if (tb) { PN.tab = tb.dataset.tab; return pnDetail(); }
     const so = e.target.closest('[data-sort]'); if (so) { e.preventDefault(); PN.sort = so.dataset.sort; return pnDetail(); }
     const pe = e.target.closest('[data-person]'); if (pe) { PN.person = pe.dataset.person; pnDetail(); $('#pnDetail').scrollTop = 0; return; }
+    const km = e.target.closest('[data-kmb],[data-kerl],[data-krueck]');
+    if (km && kt) {
+      const x = pnKonsTeam(kt, km.dataset.kmb || km.dataset.kerl || km.dataset.krueck); if (!x) return;
+      if (km.dataset.kmb) return pnKonsMethodenbox(kt, x);
+      if (km.dataset.kerl) {
+        const an = !x.erledigt;
+        for (const y of x.mit) { const ke = { ...(y.t.b?.konsErledigt || {}) }; if (an) ke[x.laId] = Date.now(); else delete ke[x.laId]; await pnBewSetzen(kt, y.t, { konsErledigt: ke }); }
+        return toast(an ? 'Konsolidierung erledigt.' : 'Wieder offen.');
+      }
+      const grund = prompt(`Anmeldung zurückgeben (${x.mit.map(y => y.t.name).join(', ')}): Die Lernenden können sich danach neu anmelden.\n\nRückmeldung (optional):`, '');
+      if (grund === null) return;
+      for (const y of x.mit) await pnSetzen('refl', y.r, { Status: 'zurueckgegeben', Rueckmeldung: grund.trim() }, { status: 'zurueckgegeben', rueck: grund.trim() });
+      return toast('Anmeldung zurückgegeben.');
+    }
     if (!kt || !t) return;
     const kb = e.target.closest('[data-k]');
     if (kb) { const kk = [0, 1, 2, 3].map(i => t.b?.k?.[i] ?? null), i = +kb.dataset.k, p = +kb.dataset.p; kk[i] = kk[i] === p ? null : p; return pnBewSetzen(kt, t, { k: kk }); }
