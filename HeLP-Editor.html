@@ -188,6 +188,23 @@ select.doc-wahl{max-width:230px;border:1px solid var(--ui-line);border-radius:8p
 .pdf-kopf{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px 12px 0 0;padding:10px 14px}
 .pdf-kopf span{color:var(--ui-muted);font-size:13px}
 .pdf-ansicht iframe{flex:1;border:0;background:#fff;border-radius:0 0 12px 12px;width:100%}
+.bw-such{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;border:1px solid var(--ui-line);border-radius:9px;margin-bottom:10px}
+.bw-such:focus{outline:none;border-color:var(--ui-pink)}
+.bw-liste{max-height:58vh;overflow:auto}
+.bw-kopf{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted);margin:12px 2px 6px}
+.bw-gruppe:first-child .bw-kopf{margin-top:0}
+.bw-e{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit;background:#fff;border:1px solid var(--ui-line);border-radius:10px;padding:9px 12px;margin-bottom:7px}
+.bw-e:hover{border-color:var(--ui-pink)}
+.bw-e .bw-txt{flex:1;min-width:0}
+.bw-e .bw-txt b{display:block}
+.bw-e .bw-txt span{color:var(--ui-muted);font-size:12px}
+.bw-typ{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:8px;padding:5px 2px;font-size:20px;line-height:1.1}
+.bw-typ small{font-size:9.5px;font-weight:700;letter-spacing:.02em}
+.bw-typ.arbeitsblatt{background:#e6f0ff;color:#1d4f9c}
+.bw-typ.infotext{background:#e5f6e8;color:#1f7a32}
+.bw-typ.praesentation{background:#fff1dc;color:#9a5a00}
+.bw-typ.pdf{background:#fde7e7;color:#b3261e}
+.bw-leer{color:var(--ui-muted);padding:8px 2px}
 .pdf-wahl{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
 .pdf-w{position:relative;text-align:left;border:1px solid var(--ui-line);border-radius:9px;background:#fff;padding:9px 60px 9px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
 .pdf-w:hover{border-color:var(--ui-pink)}
@@ -5676,10 +5693,36 @@ function pdfZeigen(r, ausPlan = false) {
 }
 const pdfMini = r => `<div class="mini mini-pdf"><span class="pdf-ecke">PDF</span><div class="m-titel">${esc(r.meta.titel || '')}</div><div class="m-z"></div><div class="m-z k"></div><div class="m-z"></div><div class="m-z"></div><div class="m-z k"></div><div class="m-z"></div><span class="pdf-seiten">${r.meta.seiten ? r.meta.seiten + ' S.' : ''}</span></div>`;
 // PDF für eine Ressource im Plan auswählen (vorhandene oder neue Datei)
+// Auswahlliste für Blätter/PDFs: Suchfeld, oben „in diesem Plan“, darunter die übrigen, Typ als Symbol
+const BW_TYP = { arbeitsblatt: ['📝', 'Arbeitsblatt'], infotext: ['📖', 'Infotext'], praesentation: ['🖥️', 'Präsentation'], pdf: ['📕', 'PDF'] };
+const bwTyp = art => { const k = BW_TYP[art] ? art : 'arbeitsblatt', [i, t] = BW_TYP[k]; return `<span class="bw-typ ${k}" title="${t}">${i}<small>${t}</small></span>`; };
+function blattAuswahl(titel, eintraege, { attr, leer, oben = 'In diesem Plan', unten = 'Weitere auf dem Schreibtisch', nach = '' }) {
+  // eintraege: [{ id, art, titel, info (HTML), plan (gehört zum Plan), such }]
+  const zeile = e => `<button class="bw-e" data-${attr}="${esc(e.id)}" data-such="${esc((e.titel + ' ' + (e.such || '') + ' ' + (BW_TYP[e.art] || BW_TYP.arbeitsblatt)[1]).toLowerCase())}">${bwTyp(e.art)}<div class="bw-txt"><b>${esc(e.titel)}</b><span>${e.info}</span></div></button>`;
+  const gr = [[oben, eintraege.filter(e => e.plan)], [unten, eintraege.filter(e => !e.plan)]].filter(([, l]) => l.length);
+  const bg = modal(titel, eintraege.length ? `<input class="bw-such" type="search" placeholder="Suchen nach Titel, LA, Plan oder Typ …" autocomplete="off">
+    <div class="bw-liste">${gr.map(([k, l]) => `<div class="bw-gruppe"><div class="bw-kopf">${esc(k)} (${l.length})</div>${l.map(zeile).join('')}</div>`).join('')}<p class="bw-leer hidden">Nichts gefunden.</p></div>${nach}` : `<p>${leer}</p>${nach}`, [['Abbrechen', '', null]]);
+  const such = $('.bw-such', bg);
+  if (such) {
+    such.oninput = () => {
+      const w = such.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+      $$('.bw-gruppe', bg).forEach(g => {
+        let z = 0; $$('.bw-e', g).forEach(b => { const ok = w.every(x => b.dataset.such.includes(x)); b.classList.toggle('hidden', !ok); z += ok; });
+        g.classList.toggle('hidden', !z); n += z;
+      });
+      $('.bw-leer', bg).classList.toggle('hidden', !!n);
+    };
+    such.onkeydown = e => { if (e.key === 'Enter') { const b = $$('.bw-e', bg).find(x => !x.classList.contains('hidden')); if (b) { e.preventDefault(); b.click(); } } };
+    setTimeout(() => such.focus(), 0);
+  }
+  return bg;
+}
+const blattTitel = r => [r.meta.la, r.meta.titel].filter(Boolean).join(' – ') || 'Ohne Titel';
 function pdfWahlDialog(ok) {
-  const pn = P.plan.plan.planname, liste = [...S.pdfs].sort((a, b) => ((b.meta.planId === P.plan.id || (pn && b.meta.plan === pn)) - (a.meta.planId === P.plan.id || (pn && a.meta.plan === pn))) || b.geaendert - a.geaendert);
-  const bg = modal('PDF verknüpfen', `${liste.length ? `<div class="pdf-wahl">${liste.map(r => `<button class="pdf-w" data-pdfw="${r.id}"><span class="pdf-ecke">PDF</span><b>${esc(r.meta.titel)}</b><small>${r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan'}${r.meta.seiten ? ' · ' + r.meta.seiten + ' S.' : ''}</small></button>`).join('')}</div>` : '<p>Auf dem Schreibtisch liegt noch keine PDF.</p>'}
-    <p style="margin-top:12px"><button class="btn prim" id="pdfNeuHoch">Neue PDF-Datei hochladen …</button></p>`, [['Abbrechen', '', null]]);
+  const pn = P.plan.plan.planname, gehoert = r => r.meta.planId === P.plan.id || (pn && r.meta.plan === pn);
+  const liste = [...S.pdfs].sort((a, b) => b.geaendert - a.geaendert);
+  const bg = blattAuswahl('PDF verknüpfen', liste.map(r => ({ id: r.id, art: 'pdf', titel: r.meta.titel || 'Ohne Titel', plan: gehoert(r), such: r.meta.plan, info: `${r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan'}${r.meta.seiten ? ' · ' + r.meta.seiten + ' S.' : ''}` })),
+    { attr: 'pdfw', leer: 'Auf dem Schreibtisch liegt noch keine PDF.', nach: '<p style="margin-top:12px"><button class="btn prim" id="pdfNeuHoch">Neue PDF-Datei hochladen …</button></p>' });
   bg.addEventListener('click', async e => {
     const b = e.target.closest('[data-pdfw]');
     if (b) { bg.remove(); const r = S.pdfs.find(x => x.id === b.dataset.pdfw); if (r && !r.meta.plan && pn) await blattPlanSetzen(r.id, pn, P.plan.id); ok(r); }
@@ -5807,8 +5850,9 @@ function planMaterialErstellen(art) {
 // Planmaterial: vorhandenes Blatt vom Schreibtisch dazunehmen (es bleibt, wo es sonst hängt)
 function planMaterialWahl() {
   const pn = P.plan.plan.planname, gehoert = r => r.meta.planId === P.plan.id || (pn && r.meta.plan === pn), schon = new Set(P.plan.planmaterial.map(r => r.blatt));
-  const liste = S.lib.filter(r => !schon.has(r.id)).sort((a, b) => (gehoert(b) - gehoert(a)) || b.geaendert - a.geaendert);
-  const bg = modal('Blatt als Planmaterial', liste.length ? `<div class="tm-liste">${liste.map(r => `<button class="opt" data-pmw="${esc(r.id)}" style="width:100%;text-align:left;cursor:pointer"><div><b>${esc([r.meta.la, r.meta.titel].filter(Boolean).join(' – ') || 'Ohne Titel')}</b><span>${r.meta.art === 'infotext' ? 'Infotext' : 'Arbeitsblatt'}${r.meta.plan ? ' · 📋 ' + esc(r.meta.plan) : ''}</span></div></button>`).join('')}</div>` : '<p>Auf dem Schreibtisch liegt kein weiteres Blatt.</p>', [['Abbrechen', '', null]]);
+  const liste = S.lib.filter(r => !schon.has(r.id)).sort((a, b) => b.geaendert - a.geaendert);
+  const bg = blattAuswahl('Blatt als Planmaterial', liste.map(r => ({ id: r.id, art: r.meta.art, titel: blattTitel(r), plan: gehoert(r), such: r.meta.plan, info: r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan' })),
+    { attr: 'pmw', leer: 'Auf dem Schreibtisch liegt kein weiteres Blatt.' });
   bg.addEventListener('click', e => {
     const b = e.target.closest('[data-pmw]'); if (!b) return;
     const r = S.lib.find(x => x.id === b.dataset.pmw); bg.remove();
@@ -5920,11 +5964,12 @@ function blattLADialog() {
 function blattWahlDialog(la, i) {
   const pn = P.plan.plan.planname, gehoert = r => r.meta.planId === P.plan.id || (pn && r.meta.plan === pn);
   const info = la.ressourcen[i]?.typ === 'Infotext', passt = r => (r.meta.art === 'infotext') === info;
-  const liste = [...S.lib].sort((a, b) => (passt(b) - passt(a)) || (gehoert(b) - gehoert(a)) || b.geaendert - a.geaendert);
-  const bg = modal('Vorhandenes Blatt verknüpfen', liste.length ? `<div class="tm-liste">${liste.map(r => {
+  const liste = [...S.lib].sort((a, b) => (passt(b) - passt(a)) || b.geaendert - a.geaendert);
+  const bg = blattAuswahl(info ? 'Vorhandenen Infotext verknüpfen' : 'Vorhandenes Blatt verknüpfen', liste.map(r => {
     const an = blattLA(r.id);
-    return `<button class="opt" data-blw="${esc(r.id)}" style="width:100%;text-align:left;cursor:pointer"><div><b>${esc([r.meta.la, r.meta.titel].filter(Boolean).join(' – ') || 'Ohne Titel')}</b><span>${an ? `hängt an LA ${laKurz(an.la)}${an.rec.id === P.plan.id ? '' : ` in „${esc(an.plan.plan.planname || 'Neuer HeLP-Plan')}“`} – wird umgehängt` : r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan'}</span></div></button>`;
-  }).join('')}</div>` : '<p>Auf dem Schreibtisch liegt noch kein Blatt.</p>', [['Abbrechen', '', null]]);
+    return { id: r.id, art: r.meta.art, titel: blattTitel(r), plan: gehoert(r) || an?.rec.id === P.plan.id, such: [r.meta.plan, an?.plan.plan.planname].join(' '),
+      info: an ? `hängt an LA ${laKurz(an.la)}${an.rec.id === P.plan.id ? '' : ` in „${esc(an.plan.plan.planname || 'Neuer HeLP-Plan')}“`} – wird umgehängt` : r.meta.plan ? '📋 ' + esc(r.meta.plan) : 'ohne Plan' };
+  }), { attr: 'blw', leer: 'Auf dem Schreibtisch liegt noch kein Blatt.' });
   bg.addEventListener('click', async e => {
     const b = e.target.closest('[data-blw]'); if (!b) return;
     bg.remove(); await blattLAZuordnen(b.dataset.blw, P.plan.id, la.id, i); planRender();
