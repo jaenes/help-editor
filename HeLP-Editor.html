@@ -5323,6 +5323,11 @@ function planNeuNummerieren(doc) {
 
 /* ---------------------------------------------------------------- Darstellung (Regeln der HeLP-App) */
 const laNummer = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertiefungsstufe}` : `${la.reihenfolge}.`;
+// Zähler am LA-Titel: gezählt wird der spätere Teams-Aufgabentitel „Nummer Titel“ (Teams erlaubt höchstens 100 Zeichen)
+function laTitelZahl(la) {
+  const n = `${laNummer(la)} ${String(la.titel || '').trim()}`.length;
+  return n > 100 ? `<b style="color:#B45309">${n}/100 Zeichen mit Nummer – zu lang für den Teams-Aufgabentitel, bitte kürzen (der Rest passt in den Input)</b>` : `${n}/100 Zeichen mit Nummer (Teams-Aufgabentitel)`;
+}
 const laKurz = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertiefungsstufe}` : `${la.reihenfolge}`;
 function laBeschreibung(la) {
   const teile = [];
@@ -5476,7 +5481,7 @@ function planPanel() {
   const basen = P.plan.lernaufgaben.filter(l => !l.vertiefungsstufe), bi = basen.indexOf(la);
   const resOpts = `<optgroup label="HeLP-App">${Object.keys(PLAN_RES).map(t => `<option>${t}</option>`).join('')}</optgroup><optgroup label="Weitere (nur im Editor)">${Object.keys(PLAN_RES_EXTRA).map(t => `<option>${t}</option>`).join('')}</optgroup>`;
   box.innerHTML = `<div class="pp-kopf"><span class="pp-badge" style="background:${st.farbe}">${st.k}</span><b>Lernaufgabe ${laKurz(la)}</b><span>${st.name}</span><button class="btn klein ghost" data-pp="zurueck" title="Zum Plankopf">Plankopf</button></div>${geAbschnitt(la.id)}
-    ${f('l.titel', 'Titel (als Frage aus Sicht des Falls, ohne Nummer)', la.titel, { zeilen: 2 })}
+    ${f('l.titel', 'Titel (als Frage aus Sicht des Falls, ohne Nummer)', la.titel, { zeilen: 2, hilfe: `<span id="plTitelZahl">${laTitelZahl(la)}</span>` })}
     ${sel('l.sozialform', 'Sozialform', la.sozialform, PLAN_SOZ)}
     ${rich('l.input', 'Input im Plenum (optional)', la.input, { ph: 'Kurzer Impuls durch die Lehrkraft' })}
     <div class="h3">Arbeitsaufträge</div>
@@ -5557,6 +5562,7 @@ $('#plPanel').addEventListener('input', e => {
   // erster Tastendruck in einem Feld = ein Rückgängig-Schritt (P.plan ist hier noch der Stand vor der Eingabe)
   if (planFeldAktiv !== inp) { P.undo.push(JSON.stringify(P.plan)); if (P.undo.length > 100) P.undo.shift(); P.redo = []; planFeldAktiv = inp; }
   planFeldSchreiben(inp); planRender({ panel: false }); planSpeichern();
+  if (inp.dataset.f === 'l.titel') { const z = $("#plTitelZahl"), la = planLA(P.sel); if (z && la) z.innerHTML = laTitelZahl(la); }
 });
 $('#plPanel').addEventListener('change', async e => {
   const inp = e.target; if (!inp.dataset?.f) return;
