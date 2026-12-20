@@ -1493,7 +1493,7 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 @media (max-width:760px){.pn-viewer{grid-template-columns:1fr}.pn-v-dateien{border-right:0;border-bottom:1px solid var(--ui-line,#e6e4ec)}}
 /* ---------------------------------------------------------------- Prozessnote (Stil wie Punktekonto) */
 #pnAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
-body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
+body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg):not(.lst-rahmen){display:none!important}
 .pk-medaille.pn-medaille{background:linear-gradient(135deg,#E3F0FF,#F3E8FF);color:#5B3FD0}
 .pk-medaille.pn-medaille.aus{background:#F1EFF5;color:#B5B0BF}
 .pk-medaille.pn-medaille.neu{background:#fff;box-shadow:inset 0 0 0 1.5px #C9B8F5}
@@ -1613,7 +1613,7 @@ body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 @media (max-width:700px){.pn-zwei,.pn-cfg-stand{grid-template-columns:1fr}.pn-zeile{grid-template-columns:auto 1fr auto}.pn-zeile .lp-foto{display:none}}
 /* ---------------------------------------------------------------- Punktekonto (Stil wie Lernprofis) */
 #pkAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
-body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){display:none!important}
+body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg):not(.lst-rahmen){display:none!important}
 .pk-demo-band{background:#FFE3F0;color:#B0005A;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px;margin-left:8px}
 .pk-demo-band.entw{background:#FFF1D6;color:#8A5300}
 .pk-listenkopf{padding-top:14px}
@@ -6676,6 +6676,104 @@ async function pdfDateiErstellen(modus, knopf) {
 }
 
 /* =====================================================================
+   Kurslisten als PDF (Punktekonto, Prozessnote): alle Lernenden in einer Tabelle, A4 quer.
+   L = { art, titel, meta: [Text], spalten: [{ t, c: 'z'|'m'|'' , b: breite }], zeilen: [[Zellen-HTML]],
+         fuss: HTML, legende: HTML, datei: Dateiname ohne Endung }
+   „PDF-Datei erstellen“ teilt zwischen den Zeilen auf Seiten (Seiten als Bilder wie beim Plan),
+   „Druckdialog öffnen“ druckt aus einem unsichtbaren Rahmen (Text bleibt markierbar).
+   ===================================================================== */
+const LISTE_CSS = `.lst{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1A1A1A;font-size:9pt;line-height:1.3;background:#fff;box-sizing:border-box}
+.lst *{box-sizing:border-box}
+.lst-kopf{display:flex;align-items:flex-end;gap:5mm;border-bottom:.6mm solid #FE0176;padding-bottom:2.5mm;margin-bottom:3mm}
+.lst-art{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:15pt;line-height:1;letter-spacing:-.2mm;white-space:nowrap}
+.lst-art small{display:block;font-family:Helvetica,Arial,sans-serif;font-weight:700;font-size:6.5pt;letter-spacing:.3mm;color:#FE0176;text-transform:uppercase;margin-bottom:.8mm}
+.lst-kopf h1{font-size:13pt;line-height:1.2;margin:0;flex:1}
+.lst-meta{color:#555;font-size:8pt;text-align:right;white-space:nowrap}
+.lst table{width:100%;border-collapse:collapse;table-layout:auto}
+.lst th{text-align:left;font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:#555;border-bottom:.35mm solid #1A1A1A;padding:1mm 1.4mm;vertical-align:bottom}
+.lst td{padding:1.2mm 1.4mm;border-bottom:.2mm solid #DDD;vertical-align:top}
+.lst tbody tr:nth-child(even) td{background:#F6F5F8}
+.lst tr{break-inside:avoid}
+.lst .z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lst .m{text-align:center;white-space:nowrap}
+.lst .nr{color:#999;width:6mm}
+.lst .nm{font-weight:600;white-space:nowrap}
+.lst .kl{font-size:7pt;color:#555}
+.lst .nt{font-weight:800;white-space:nowrap}
+.lst .gr{color:#AAA}
+.lst .wa{color:#C0123C}
+.lst-fuss{display:flex;gap:6mm;justify-content:space-between;margin-top:2.5mm;font-size:7pt;color:#777}
+.lst-fuss b{color:#1A1A1A}`;
+function listeKopfHTML(L) {
+  return `<div class="lst-kopf"><div class="lst-art"><small>HeLP Desk</small>${esc(L.art)}</div><h1>${esc(L.titel)}</h1><div class="lst-meta">${L.meta.map(esc).join('<br>')}</div></div>`;
+}
+function listeTabelleHTML(L, zeilen, ab = 0) {
+  return `<table><thead><tr>${L.spalten.map(s => `<th class="${s.c || ''}"${s.b ? ` style="width:${s.b}"` : ''}>${s.t}</th>`).join('')}</tr></thead>
+    <tbody>${zeilen.map((z, i) => `<tr><td class="nr z">${ab + i + 1}</td>${z.map((x, j) => `<td class="${L.spalten[j + 1]?.c || ''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const listeFussHTML = (L, seite, seiten) => `<div class="lst-fuss"><span>${L.fuss || ''}${L.legende ? ` · ${L.legende}` : ''}</span><span>${seiten > 1 ? `Seite ${seite} von ${seiten}` : ''}</span></div>`;
+const listeName = L => L.datei.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+// Seiten als Bilder: erst unsichtbar messen, dann zwischen den Zeilen auf A4 quer (277 × 190 mm) verteilen
+async function listePdf(L) {
+  // Gemessen wird in einem eigenen Rahmen, damit keine Stile der App mitwirken
+  const W = 277 * MM, H = 190 * MM, f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = `position:fixed;left:-30000px;top:0;width:${Math.ceil(W) + 20}px;height:800px;border:0;pointer-events:none`;
+  f.className = 'lst-rahmen';
+  document.body.appendChild(f);
+  const d = f.contentDocument;
+  d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${LISTE_CSS}html,body{margin:0}</style></head><body><div class="lst" style="width:${W}px">${listeKopfHTML(L)}${listeTabelleHTML(L, L.zeilen)}${listeFussHTML(L, 1, 2)}</div></body></html>`); d.close();
+  const box = d.body;
+  try {
+    await d.fonts.ready;
+    const hoehe = e => e.getBoundingClientRect().height;
+    const rest = H - hoehe($('.lst-kopf', box)) - 3 * MM - hoehe($('thead', box)) - hoehe($('.lst-fuss', box)) - 6 * MM;
+    const rows = $$('tbody tr', box).map(hoehe), seiten = [];
+    let von = 0, h = 0;
+    rows.forEach((r, i) => { if (h + r > rest && i > von) { seiten.push([von, i]); von = i; h = 0; } h += r; });
+    seiten.push([von, rows.length]);
+    const wpx = 297 * MM, hpx = 210 * MM, rand = 10 * MM, bilder = [];
+    for (const [i, [a, b]] of seiten.entries()) {
+      const inhalt = `<div class="lst" style="width:${W}px">${listeKopfHTML(L)}${listeTabelleHTML(L, L.zeilen.slice(a, b), a)}${listeFussHTML(L, i + 1, seiten.length)}</div>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}"><foreignObject x="${rand}" y="${rand}" width="${W}" height="${H}">`
+        + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${LISTE_CSS}]]></style>${new XMLSerializer().serializeToString(new DOMParser().parseFromString(inhalt, 'text/html').body.firstChild)}</div></foreignObject></svg>`;
+      bilder.push(await svgAlsSeite(svg, wpx, hpx, 297, 210));
+    }
+    return pdfAusBildern(bilder, `${L.art} ${L.titel}`);
+  } finally { f.remove(); }
+}
+function listeDrucken(L) {
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:fixed;left:-30000px;top:0;width:1200px;height:800px;border:0';
+  f.className = 'lst-rahmen';
+  document.body.appendChild(f);
+  const d = f.contentDocument;
+  d.open(); d.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(listeName(L))}</title><style>${LISTE_CSS}
+    @page{size:A4 landscape;margin:10mm}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head>
+    <body><div class="lst">${listeKopfHTML(L)}${listeTabelleHTML(L, L.zeilen)}${listeFussHTML(L, 1, 1)}</div></body></html>`); d.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 150);
+}
+// Dialog: Reihenfolge wählen, dann PDF-Datei oder Druckdialog. sorten: [[schluessel, Beschriftung]], bauen(schluessel) → L
+function listeDialog(art, anzahl, sorten, bauen) {
+  const wahl = bg => bauen($('input[name=lsort]:checked', bg)?.value || sorten[0][0]);
+  modal(`${art} als Liste`, `
+    <p>Alle ${anzahl} Lernenden des Kurses in einer Tabelle – A4 quer, zum Abheften oder Weitergeben.</p>
+    ${sorten.map(([k, t], i) => `<label class="opt"><input type="radio" name="lsort" value="${k}"${i ? '' : ' checked'}><div><b>${t}</b></div></label>`).join('')}
+    <p class="fe-tipp"><b>PDF-Datei erstellen</b> geht ohne Einstellungen (Seiten als Bilder, Text nicht markierbar). Im <b>Druckdialog</b> „Als PDF speichern“ wählen – Layout Querformat, Hintergrundgrafiken an, Kopf- und Fußzeilen aus.</p>`,
+    [['Abbrechen', '', null], ['Druckdialog öffnen', '', bg => { const L = wahl(bg); setTimeout(() => listeDrucken(L), 80); }],
+    ['PDF-Datei erstellen', 'prim', async bg => {
+      const knopf = $$('footer .btn', bg).find(b => b.textContent === 'PDF-Datei erstellen'); knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …';
+      try {
+        const L = wahl(bg), blob = await listePdf(L), name = listeName(L) + '.pdf';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast(`PDF erstellt: ${name}`);
+      } catch (e) { toast('PDF konnte nicht erstellt werden: ' + (e?.message || e)); knopf.disabled = false; knopf.textContent = 'PDF-Datei erstellen'; return false; }
+    }]]);
+}
+const listeStand = () => 'Stand ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+/* =====================================================================
    Microsoft 365 / Teams – optional, wird mit dem Schlüssel der Schule aktiviert.
    Ohne Schlüssel bleibt alles wie bisher: keine Anmeldung, keine Abrufe bei Microsoft.
    Der Schlüssel (HELP-T1-…) enthält nur Schulname, Anwendungs-ID und Verzeichnis-ID der
@@ -8687,7 +8785,7 @@ function pkTabKlasse(kt, teil) {
   const rows = teil.map(t => ({ t, s: pkStand(kt, t) }));
   rows.sort((a, b) => PK.sort === 'name' ? a.t.name.localeCompare(b.t.name, 'de') : b.s.summe - a.s.summe || a.t.name.localeCompare(b.t.name, 'de'));
   const skala = kt.k.skala;
-  return `<section class="lp-karte-w pk-klasse"><h3>Klasse<small><span class="lp-seg">${[['punkte', 'nach Punkten'], ['name', 'nach Namen']].map(([k, t]) => `<button data-sort="${k}" class="${PK.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
+  return `<section class="lp-karte-w pk-klasse"><h3>Klasse<small><span class="lp-seg">${[['punkte', 'nach Punkten'], ['name', 'nach Namen']].map(([k, t]) => `<button data-sort="${k}" class="${PK.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span><button class="btn klein" data-pk="pdf" title="Alle Lernenden mit Punkten, Note und Anwesenheit als PDF-Liste">⤓ PDF</button></small></h3>
     ${rows.length ? rows.map(({ t, s }) => {
       const von = s.aktuell?.min ?? 0, bis = s.naechste?.min ?? Math.max(s.summe, 1), anteil = s.naechste ? Math.max(0, Math.min(1, (s.summe - von) / Math.max(1, bis - von))) : 1, f = pkNoteFarbe(s.note, skala);
       return `<details class="pk-zeile"><summary>${pkFotoP(t)}<span class="pk-z-name"><b>${esc(t.name)}</b><small>${s.tage ? `anwesend ${s.anw}/${s.tage}${s.ents ? ` · ${s.ents} entsch.` : ''}${s.unents ? ` · <span class="pk-u">${s.unents} unentsch.</span>` : ''}${!s.bewertbar ? ` · <span class="pk-u">nicht bewertbar: unter ${Math.round(s.mind * 100)} % Anwesenheit</span>` : s.tabQuote < 1 ? ` · Tabelle ${Math.round(s.tabQuote * 100)} %` : ''}` : 'noch keine Anwesenheit'}${s.offen ? ` · <span class="pk-o">${s.offen} offen</span>` : ''}</small></span>
@@ -8723,6 +8821,7 @@ function pkTabKonto(kt, plan) {
     <section class="lp-karte-w"><h3>Verwalten</h3><div class="pk-aktionen">
       ${plan ? `<button class="btn" data-pk="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pk="ausPlan" title="Challenges, Regeln und Notentabelle aus dem Plan übernehmen – die Einreichungen bleiben">⟳ Einstellungen aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
       <button class="btn" data-pk="kursliste" title="Neue Mitglieder des Kursteams aufnehmen">👥 Kursliste abgleichen</button>
+      <button class="btn" data-pk="pdf">⤓ Als Liste exportieren (PDF)</button>
       <button class="btn" data-pk="csv">⤓ Als Tabelle exportieren (CSV)</button>
       ${kt.lehrkraft === PK.ich || PK.quelle === 'demo' ? `<button class="btn${kt.status === 'abgeschlossen' ? '' : ' gefahr'}" data-pk="abschliessen">${kt.status === 'abgeschlossen' ? 'Wieder öffnen' : 'Punktekonto abschließen'}</button>` : ''}</div>
       <p class="fe-tipp">Abgeschlossene Konten bleiben als Nachweis erhalten; die Lernenden sehen sie nur noch an.</p></section>
@@ -8776,6 +8875,25 @@ function pkCsv(kt) {
     .concat(pkTeil(kt).map(t => { const s = pkStand(kt, t); return [t.name, t.mail, s.summe, ...(skala === 'punkte' ? [] : [s.bewertbar ? s.note : 'nicht bewertbar']), s.anw, s.ents, s.unents, s.tage, s.offen]; }));
   dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Punktekonto ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
 }
+function pkListePdf(kt) {
+  const skala = kt.k.skala, mitNote = skala !== 'punkte', abc = (a, b) => a.t.name.localeCompare(b.t.name, 'de');
+  const teil = pkTeil(kt).map(t => ({ t, s: pkStand(kt, t) })), gr = v => v ? v : '<span class="gr">0</span>';
+  listeDialog('Punktekonto', teil.length, [['name', 'Nach Namen (alphabetisch)'], ['punkte', 'Nach Punkten (höchste zuerst)']], sort => {
+    const rows = [...teil].sort(sort === 'punkte' ? (a, b) => b.s.summe - a.s.summe || abc(a, b) : abc);
+    const mitN = teil.filter(x => x.s.bewertbar && x.s.note != null).length;
+    return {
+      art: 'Punktekonto', titel: [kt.k.fach, kt.k.thema || kt.titel].filter(Boolean).join(' · '), datei: `Punktekonto ${kt.k.thema || ''} ${kt.kursName}`,
+      meta: [kt.kursName, `${pkDatumLang(kt.beginn)} – ${pkDatumLang(kt.ende)}${kt.status === 'abgeschlossen' ? ' · abgeschlossen' : ''}`, listeStand()],
+      spalten: [{ t: 'Nr.', c: 'z' }, { t: 'Name' }, { t: 'Punkte', c: 'z' }, ...(mitNote ? [{ t: PK_SKALEN[skala]?.kurz || 'Note', c: 'm' }] : []), { t: 'Anwesend', c: 'z' }, { t: 'Entschuldigt', c: 'z' }, { t: 'Unentschuldigt', c: 'z' }, { t: 'Offen', c: 'z' }, { t: 'Bemerkung', b: '34%' }],
+      zeilen: rows.map(({ t, s }) => [`<span class="nm">${esc(t.name)}</span>`, `<b>${s.summe}</b>`,
+        ...(mitNote ? [s.bewertbar ? `<span class="nt">${esc(pkNoteText(s.note, skala))}</span>` : '<span class="wa">n. b.</span>'] : []),
+        s.tage ? `${s.anw}/${s.tage}` : '<span class="gr">–</span>', gr(s.ents), s.unents ? `<span class="wa">${s.unents}</span>` : gr(0), gr(s.offen),
+        `<span class="kl">${[mitNote && !s.bewertbar && `unter ${Math.round(s.mind * 100)} % Anwesenheit – keine Note`, mitNote && s.bewertbar && s.tabQuote < 1 && `Notentabelle auf ${Math.round(s.tabQuote * 100)} % gesenkt`, s.unents && `unentschuldigt: ${s.unentsTage.map(d => pkDatum(d)).join(', ')}`, s.offen && `${s.offen} Einreichung${s.offen === 1 ? '' : 'en'} noch nicht bestätigt`].filter(Boolean).map(esc).join('; ')}</span>`]),
+      fuss: `<b>${teil.length}</b> Lernende · Ø <b>${teil.length ? pnKomma(teil.reduce((x, y) => x + y.s.summe, 0) / teil.length) : '–'}</b> Punkte${mitNote ? ` · <b>${mitN}</b> mit Note` : ''}`,
+      legende: `Anwesend = anwesend / erfasste Termine · Offen = Einreichungen ohne Bestätigung${mitNote ? ' · n. b. = nicht bewertbar' : ''}`
+    };
+  });
+}
 async function pkPlanOeffnen(planId, einstellungen) {
   const rec = S.plaene.find(r => r.id === planId);
   pkSchliessen();
@@ -8803,6 +8921,7 @@ function pkEreignisse(v) {
     }
     if (a === 'kursliste' && kt) return pkKurslisteAbgleichen(kt);
     if (a === 'csv' && kt) return pkCsv(kt);
+    if (a === 'pdf' && kt) return pkListePdf(kt);
     if (a === 'abschliessen' && kt) {
       const zu = kt.status !== 'abgeschlossen';
       if (zu && pkOffen(kt).length && !confirm(`Es gibt noch ${pkOffen(kt).length} offene Einreichungen. Trotzdem abschließen?`)) return;
@@ -9471,7 +9590,7 @@ const PN_ABG = { puenktlich: ['pünktlich', 'ja'], spaet: ['zu spät', 'spaet'],
 function pnTabKlasse(kt, aus) {
   const las = pnLas(kt), skala = kt.k.skala;
   const rows = [...aus].sort((a, b) => PN.sort === 'note' ? (b.a.note ?? -1) - (a.a.note ?? -1) || a.t.name.localeCompare(b.t.name, 'de') : a.t.name.localeCompare(b.t.name, 'de'));
-  return `<section class="lp-karte-w pn-klasse"><h3>Klasse<small><span class="lp-seg">${[['name', 'nach Namen'], ['note', 'nach Note']].map(([k, t]) => `<button data-sort="${k}" class="${PN.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span></small></h3>
+  return `<section class="lp-karte-w pn-klasse"><h3>Klasse<small><span class="lp-seg">${[['name', 'nach Namen'], ['note', 'nach Note']].map(([k, t]) => `<button data-sort="${k}" class="${PN.sort === k ? 'an' : ''}">${t}</button>`).join('')}</span><button class="btn klein" data-pn="pdf" title="Alle Lernenden mit Reflexionen, Abgaben und Prozessnote als PDF-Liste">⤓ PDF</button></small></h3>
     <div class="pn-legende"><span><i class="pn-punkt ja"></i>reflektiert</span><span><i class="pn-punkt"></i>offen</span><span><i class="pn-punkt v ja"></i>Vertiefung</span><span><i class="pn-strich spaet"></i>Abgabe zu spät</span><span><i class="pn-strich nein"></i>Abgabe fehlt</span></div>
     ${rows.length ? rows.map(({ t, a }) => {
       const f = pnFarbe(a.note);
@@ -9496,6 +9615,7 @@ function pnTabKonto(kt) {
       ${plan ? `<button class="btn" data-pn="planOeffnen">📋 Plan öffnen</button><button class="btn" data-pn="ausPlan" title="Lernaufgaben, Kompetenzcodes und Rechnung aus dem Plan übernehmen – Reflexionen und Bewertungen bleiben">⟳ Aus dem Plan übernehmen</button>` : '<p class="lp-hinweis">Der Plan liegt nicht auf diesem Gerät – Einstellungen lassen sich nur dort ändern, wo er liegt.</p>'}
       <button class="btn" data-pn="kursliste" title="Neue Mitglieder des Kursteams aufnehmen">👥 Kursliste abgleichen</button>
       <button class="btn" data-pn="prompt" title="Den Prompt für die KI-Auswertung kopieren">✦ KI-Prompt kopieren</button>
+      <button class="btn" data-pn="pdf">⤓ Als Liste exportieren (PDF)</button>
       <button class="btn" data-pn="csv">⤓ Als Tabelle exportieren (CSV)</button>
       ${kt.lehrkraft === PN.ich || PN.quelle === 'demo' ? `<button class="btn${kt.status === 'abgeschlossen' ? '' : ' gefahr'}" data-pn="abschliessen">${kt.status === 'abgeschlossen' ? 'Wieder öffnen' : 'Prozessnote abschließen'}</button>` : ''}</div>
       <p class="fe-tipp">Abgeschlossene Prozessnoten bleiben als Nachweis erhalten; die Lernenden sehen sie nur noch an.</p></section>
@@ -9890,6 +10010,31 @@ function pnCsv(kt) {
     .concat(pnTeil(kt).map(t => { const a = pnAuswertung(kt, t); return [t.name, t.mail, a.e.ziel ? 'ja' : 'nein', `${a.reflektiert}/${a.pflicht.length}`, `${a.abgegeben}/${a.pflicht.length}`, a.puenktlich, a.vertiefungen, a.kons, a.methoden.length, a.sozial.join(' '), r(a.ap), ...a.k.map(x => x ?? ''), r(a.rq), r(a.pct), a.note ?? '', ...(skala === 'note' ? [a.note == null ? '' : PN_FEIN[a.note]] : []), a.b.note != null && a.b.note !== '' ? 'ja' : '', a.e.abschluss ? pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala) : '', a.hinweise.map(h => h.text).join(' | '), a.b.notiz || '']; }));
   dateiAusgeben('﻿' + zeilen.map(r => r.map(z).join(';')).join('\r\n'), `Prozessnote ${kt.k.thema || ''} ${kt.kursName}.csv`.replace(/[\\/:*?"<>|]+/g, ' '), 'Tabelle (CSV)', '.csv');
 }
+function pnListePdf(kt) {
+  const skala = kt.k.skala, las = pnLas(kt), pflicht = las.filter(l => !l.stufe), n = pflicht.length, abc = (a, b) => a.t.name.localeCompare(b.t.name, 'de');
+  const aus = pnTeil(kt).map(t => ({ t, a: pnAuswertung(kt, t) })), gr = v => v ? v : '<span class="gr">0</span>';
+  listeDialog('Prozessnote', aus.length, [['name', 'Nach Namen (alphabetisch)'], ['note', 'Nach Note (beste zuerst)']], sort => {
+    const rows = [...aus].sort(sort === 'note' ? (x, y) => (y.a.note ?? -1) - (x.a.note ?? -1) || abc(x, y) : abc);
+    const bew = aus.filter(x => x.a.note != null), schnitt = bew.length ? Math.round(bew.reduce((s, x) => s + x.a.note, 0) / bew.length) : null;
+    return {
+      art: 'Prozessnote', titel: [kt.k.fach, kt.k.thema || kt.titel].filter(Boolean).join(' · '), datei: `Prozessnote ${kt.k.thema || ''} ${kt.kursName}`,
+      meta: [kt.kursName, `${n} Lernaufgaben${las.length > n ? ` + ${las.length - n} Vertiefungen` : ''} · ${PN_SKALEN[skala]?.name || ''}${kt.status === 'abgeschlossen' ? ' · abgeschlossen' : ''}`, listeStand()],
+      spalten: [{ t: 'Nr.', c: 'z' }, { t: 'Name' }, { t: 'Ziel', c: 'm' }, { t: 'Reflexionen', c: 'z' }, ...(las.length > n ? [{ t: 'Vertief.', c: 'z' }] : []), { t: 'Abgaben', c: 'z' }, { t: 'pünktlich', c: 'z' }, { t: 'Kons.', c: 'z' }, { t: 'Methoden', c: 'z' }, { t: 'Sozialformen' }, { t: 'AP', c: 'z' }, { t: 'RQ', c: 'z' }, { t: 'Prozessnote', c: 'm' }, { t: 'Selbst', c: 'm' }, { t: 'Hinweise', b: '26%' }],
+      zeilen: rows.map(({ t, a }) => {
+        const hand = a.b.note != null && a.b.note !== '';
+        return [`<span class="nm">${esc(t.name)}</span>`, a.e.ziel ? '✓' : '<span class="wa">fehlt</span>',
+          `${a.reflektiert}/${n}${a.e.abschluss ? '' : ' <span class="kl">ohne Abschluss</span>'}`, ...(las.length > n ? [gr(a.vertiefungen)] : []),
+          `${a.abgegeben}/${n}${a.unbekannt ? ` <span class="kl">(${a.unbekannt} ?)</span>` : ''}`, a.abgegeben ? a.puenktlich : '<span class="gr">–</span>', gr(a.kons),
+          gr(a.methoden.length), `<span class="kl">${a.sozial.join(' ') || '–'}</span>`, pnProz(a.ap), a.rq == null ? '<span class="gr">–</span>' : pnProz(a.rq),
+          a.note == null ? '<span class="gr">offen</span>' : `<span class="nt">${esc(pnNoteText(a.note, skala))}</span>${hand ? ' ✎' : ''}`,
+          a.e.abschluss ? esc(pnSelbstText(a.e.abschluss.inhalt.selbstnote, skala)) : '<span class="gr">–</span>',
+          `<span class="kl">${a.hinweise.map(h => esc(h.text)).join('; ')}</span>`];
+      }),
+      fuss: `<b>${aus.length}</b> Lernende · <b>${bew.length}</b> bewertet · Ø <b>${schnitt == null ? '–' : esc(pnNoteText(schnitt, skala))}</b>`,
+      legende: 'AP = Arbeitsprozess · RQ = Reflexionsqualität · Selbst = Selbsteinschätzung in der Abschlussreflexion · ✎ = von Hand gesetzt · (n ?) = Abgaben ohne Angabe'
+    };
+  });
+}
 async function pnPlanOeffnen(planId, einstellungen) {
   const rec = S.plaene.find(r => r.id === planId);
   pnSchliessen();
@@ -9921,6 +10066,7 @@ function pnEreignisse(v) {
     }
     if (a === 'kursliste' && kt) return pnKurslisteAbgleichen(kt);
     if (a === 'csv' && kt) return pnCsv(kt);
+    if (a === 'pdf' && kt) return pnListePdf(kt);
     if (a === 'abschliessen' && kt) {
       const zu = kt.status !== 'abgeschlossen';
       if (zu && !confirm('Prozessnote abschließen? Die Lernenden können danach nichts mehr abschicken, nur noch ansehen.')) return;
