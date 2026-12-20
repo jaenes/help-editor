@@ -5341,9 +5341,9 @@ function laTitelZahl(la) {
   return n > 100 ? `<b style="color:#B45309">${n}/100 Zeichen mit Nummer – zu lang für den Teams-Aufgabentitel, bitte kürzen (der Rest passt in den Input)</b>` : `${n}/100 Zeichen mit Nummer (Teams-Aufgabentitel)`;
 }
 const laKurz = la => la.vertiefungsstufe > 0 ? `${la.reihenfolge}.${la.vertiefungsstufe}` : `${la.reihenfolge}`;
-function laBeschreibung(la) {
+function laBeschreibung(la, mitInput = true) {
   const teile = [];
-  if (la.input) teile.push(`🖊 INPUT: <span data-fk="l.input">${la.input}</span><br><br>`);
+  if (la.input && mitInput) teile.push(`🖊 INPUT: <span data-fk="l.input">${la.input}</span><br><br>`);
   teile.push(la.auftraege.map((a, i) => [a, i]).filter(([a]) => a.operator || !richLeer(a.text)).map(([a, i]) => `<b data-fk="l.auftraege.${i}.operator">${esc(a.operator)}</b> <span data-fk="l.auftraege.${i}.text">${a.text}</span>${a.sozialform ? ` <span data-fk="l.auftraege.${i}.sozialform">(${esc(a.sozialform)})</span>` : ''}`).join('<br><br>'));
   if (la.profivariante) teile.push(`<br><br><i>Profi-Variante: <span data-fk="l.profivariante">${la.profivariante}</span></i>`);
   return teile.join('').replace(/(<\/[uo]l>)(<\/span>)?<br>/g, '$1$2');
@@ -5367,11 +5367,12 @@ function laZeit(la) {
   const z = la.arbeitszeit; return `${z.input > 0 ? z.input + '/' : ''}${z.erarbeitung}/${z.konsolidierung}`;
 }
 
-function planBlattHTML(doc, { bearbeiten = true } = {}) {
+// mitInput: false = Schülerversion – der Input im Plenum ist eine Notiz für die Lehrkraft
+function planBlattHTML(doc, { bearbeiten = true, mitInput = true } = {}) {
   const p = doc.plan, sel = bearbeiten ? P.sel : null;
   const zeilen = doc.lernaufgaben.map(la => `<tr class="pl-st${la.vertiefungsstufe}${sel === la.id ? ' sel' : ''}" data-la="${la.id}">
       <td class="pl-la" data-fk="l.titel"><b>${laNummer(la)} <span data-fk="l.titel">${esc(la.titel)}</span>${la.titel ? '' : bearbeiten ? '<span class="pl-leer">Titel der Lernaufgabe …</span>' : ''}</b>${bearbeiten ? geChip(la.id, sel === la.id) : ''}</td>
-      <td data-fk="${la.auftraege.length ? 'l.auftraege.0.text' : 'l.input'}">${laBeschreibung(la)}</td><td data-fk="l.sozialform">${esc(la.sozialform)}</td><td data-fk="${la.ressourcen.length ? 'l.ressourcen.0.titel' : 'resNeu'}">${laRessourcen(la)}</td><td data-fk="l.arbeitszeit.erarbeitung">${laZeit(la)}</td></tr>`).join('');
+      <td data-fk="${la.auftraege.length ? 'l.auftraege.0.text' : 'l.input'}">${laBeschreibung(la, mitInput)}</td><td data-fk="l.sozialform">${esc(la.sozialform)}</td><td data-fk="${la.ressourcen.length ? 'l.ressourcen.0.titel' : 'resNeu'}">${laRessourcen(la)}</td><td data-fk="l.arbeitszeit.erarbeitung">${laZeit(la)}</td></tr>`).join('');
   const leer = !doc.lernaufgaben.length ? `<tr><td colspan="5" class="pl-leerzeile">Noch keine Lernaufgaben. Lege mit „+ Lernaufgabe“ die erste an – oder füge einen Plan aus der KI ein.</td></tr>` : '';
   const kfr = doc.lernaufgaben.filter(l => l.konsolidierungsfrage);
   return `<div class="pl-kopf${sel === 'kopf' ? ' sel' : ''}" data-pl="kopf"><div class="pl-kl">
@@ -6274,12 +6275,39 @@ function planExportDialog() {
   $('#peKopie', bg).onclick = () => kopieren(txt, 'JSON für die HeLP-App kopiert.');
   $('#peJson', bg).onclick = () => dateiAusgeben(txt, planDateiname('.json'), 'help-plan/1', '.json');
 }
-function planDrucken() {
+// Plan drucken – modus: schueler (ohne Input) | lehrkraft (mit Input)
+const planInputs = (plan = P.plan) => plan.lernaufgaben.filter(la => la.input && !richLeer(la.input)).length;
+const planDruckName = modus => planDateiname(modus === 'lehrkraft' ? '_Lehrkraft' : '');
+function planDruckDialog() {
+  if (!P.plan) return;
+  const nI = planInputs();
+  modal('PDF erzeugen / Drucken', `
+    <label class="opt"><input type="radio" name="pdm" value="schueler" checked><div><b>Schülerversion</b><span>Der Plan ohne die Input-Notizen – für die Lernenden und für Teams.</span></div></label>
+    <label class="opt"><input type="radio" name="pdm" value="lehrkraft"${nI ? '' : ' disabled'}><div><b>Lehrkraftversion</b><span>Mit den Inputs im Plenum (🖊 INPUT)${nI ? ` – bei ${nI === 1 ? 'einer Lernaufgabe' : nI + ' Lernaufgaben'}` : ' – keine vorhanden'}.</span></div></label>
+    <div class="druck-tipp"><b>Im Druckdialog einstellen</b>, sonst verschiebt der Browser die Geometrie:
+      <ul><li>Ziel: <b>Als PDF speichern</b> (oder Drucker)</li><li>Layout: <b>Querformat</b> (ist vorgegeben)</li><li>Ränder: <b>Standard</b></li><li>Skalierung: <b>100 %</b> / Standard</li><li>Hintergrundgrafiken: <b>an</b></li><li>Kopf- und Fußzeilen des Browsers: <b>aus</b></li></ul></div>
+    <p class="fe-tipp"><b>PDF-Datei erstellen</b> geht ohne Druckdialog und ohne Einstellungen – die Seiten werden dabei zu Bildern (Text nicht markierbar), umbrochen wird nur zwischen den Zeilen. Für bestes Druckbild: Druckdialog.</p>`,
+    [['Abbrechen', '', null], ['PDF-Datei erstellen', '', async bg => { const knopf = $$('footer .btn', bg).find(b => b.textContent === 'PDF-Datei erstellen'); return (await planPdfDateiErstellen($('input[name=pdm]:checked', bg).value, knopf)) ? undefined : false; }], ['Druckdialog öffnen', 'prim', bg => { const m = $('input[name=pdm]:checked', bg).value; setTimeout(() => planDrucken(m), 80); }]]);
+}
+async function planPdfDateiErstellen(modus, knopf) {
+  if (!P.plan || !DB.db) return toast('Der Speicher ist in diesem Browser nicht verfügbar – bitte „Druckdialog öffnen“ verwenden.');
+  const alt = knopf?.textContent; if (knopf) { knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …'; }
+  try {
+    await planSpeichernJetzt(); await ladeLib();
+    const blob = await planAlsPdf(P.plan.id, modus), name = planDruckName(modus) + '.pdf';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`PDF erstellt: ${name} (${Math.max(1, Math.round(blob.size / 1e3))} KB)`);
+    return true;
+  } catch (e) { toast('PDF konnte nicht erstellt werden: ' + (e?.message || e)); return false; }
+  finally { if (knopf) { knopf.disabled = false; knopf.textContent = alt; } }
+}
+function planDrucken(modus = 'schueler') {
   if (!P.plan) return;
   const vorher = P.sel; P.sel = null; planRender({ panel: false });
+  if (modus !== 'lehrkraft') $('#plBlatt').innerHTML = planBlattHTML(P.plan, { mitInput: false });
   document.body.classList.add('druck-plan');
   const st = document.createElement('style'); st.id = 'planSeite'; st.textContent = '@page{size:A4 landscape;margin:10mm}'; document.head.appendChild(st);
-  const alt = document.title; document.title = planDateiname('');
+  const alt = document.title; document.title = planDruckName(modus);
   window.print();
   document.title = alt; st.remove(); document.body.classList.remove('druck-plan');
   P.sel = vorher; planRender({ panel: false });
@@ -6292,7 +6320,7 @@ $('#plRedo').onclick = () => planUndo(false);
 $('#plImport').onclick = () => planImportDialog();
 $('#plExport').onclick = planExportDialog;
 $('#plSpeichern').onclick = () => planDatei();
-$('#plDruck').onclick = planDrucken;
+$('#plDruck').onclick = planDruckDialog;
 $('#plFeedback').onclick = () => feedbackDialog();
 $('#btnZumPlan').onclick = zumPlan;
 $('#btnLA').onclick = blattLADialog;
@@ -6300,7 +6328,7 @@ $('#saPlan').onclick = () => planNeu();
 $('#saPlanKI').onclick = () => planImportDialog();
 function planTaste(e) {
   const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), inFeld = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
-  if (mod && k === 'p') { e.preventDefault(); planDrucken(); return; }
+  if (mod && k === 'p') { e.preventDefault(); if (!$('.modal-bg')) planDruckDialog(); return; }
   if (mod && k === 's') { e.preventDefault(); planDatei(); return; }
   if ($('.modal-bg') || inFeld) return;
   if (mod && k === 'z') { e.preventDefault(); planUndo(!e.shiftKey); return; }
@@ -6574,7 +6602,7 @@ async function pdfRahmenModus(id, modus) {
   } catch (e) { antwort({ ok: false, fehler: e?.message || String(e) }); }
 }
 // Im unsichtbaren Rahmen: Plan wie beim Drucken (A4 quer) darstellen und zwischen den Zeilen auf Seiten verteilen
-async function planPdfRahmenModus(id) {
+async function planPdfRahmenModus(id, modus = 'schueler') {
   DB.put = async () => { };
   const antwort = d => parent.postMessage({ typ: 'help-pdf', id, ...d }, location.origin === 'null' ? '*' : location.origin);
   try {
@@ -6584,7 +6612,7 @@ async function planPdfRahmenModus(id) {
     P.plan = doc; P.sel = null;
     const css = druckCSS(), st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     document.body.classList.add('druck-plan');
-    const blatt = $('#plBlatt'); blatt.innerHTML = planBlattHTML(doc); blatt.style.width = '277mm';
+    const blatt = $('#plBlatt'); blatt.innerHTML = planBlattHTML(doc, { mitInput: modus === 'lehrkraft' }); blatt.style.width = '277mm';
     await document.fonts.ready;
     await Promise.all($$('img', blatt).map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })));
     const B = blatt.getBoundingClientRect(), W = B.width, H = Math.ceil(blatt.scrollHeight), seiteH = 190 * MM;
@@ -6613,7 +6641,8 @@ function blattAlsPdf(id, modus = 'material') {
   return rahmenPdf(`${id}:${S.lib.find(x => x.id === id)?.geaendert || 0}:${modus}`, '#pdfblatt=' + encodeURIComponent(id) + '&modus=' + modus);
 }
 // PDF des gespeicherten Plans (vorher planSpeichernJetzt) – A4 quer, Seitenumbruch zwischen den Zeilen
-const planAlsPdf = id => rahmenPdf(`plan:${id}:${S.plaene?.find(x => x.id === id)?.geaendert || Date.now()}`, '#pdfplan=' + encodeURIComponent(id));
+// modus: schueler (ohne Input, auch für Teams) | lehrkraft
+const planAlsPdf = (id, modus = 'schueler') => rahmenPdf(`plan:${id}:${S.plaene?.find(x => x.id === id)?.geaendert || Date.now()}:${modus}`, '#pdfplan=' + encodeURIComponent(id) + '&modus=' + modus);
 function rahmenPdf(key, hash) {
   if (pdfMerker.has(key)) return pdfMerker.get(key);
   const p = new Promise((ok, fehler) => {
@@ -7066,7 +7095,7 @@ const materialText = m => [m.pdfs.length && `${m.pdfs.length} PDF`, m.blaetter.l
 // Text der Teams-Aufgabe aus der Lernaufgabe (wie in der Plan-Tabelle, ohne Bearbeitungs-Markierungen)
 function laAnleitungHTML(la) {
   const ohne = h => String(h || '').replace(/\sdata-[\w-]+="[^"]*"/g, '');
-  let h = `<div>${ohne(laBeschreibung(la))}</div>`;
+  let h = `<div>${ohne(laBeschreibung(la, false))}</div>`; // ohne Input: Notiz für die Lehrkraft
   const res = la.ressourcen.filter(r => r.titel || r.link).map(r => `<li>${esc(r.typ)}${r.titel ? ': ' + esc(r.titel) : ''}${r.link ? ` – <a href="${esc(r.link)}">${esc(r.link)}</a>` : ''}</li>`).join('');
   if (res) h += `<p><b>Materialien</b></p><ul>${res}</ul>`;
   const z = la.arbeitszeit, zeit = laHatDatum(la) ? [z.datum && `bis ${laDatum(la, { weekday: 'long', day: 'numeric', month: 'long' })}`].filter(Boolean) : [z.input && `${z.input} Min. Input`, z.erarbeitung && `${z.erarbeitung} Min. Erarbeitung`, z.konsolidierung && `${z.konsolidierung} Min. Konsolidierung`].filter(Boolean);
@@ -10837,7 +10866,7 @@ $('#saPdb').onclick = pdbDialog;
   const laden = h.match(/laden=([^&]+)/), planL = h.match(/plan=([^&]+)/), pdfB = h.match(/pdfblatt=([^&]+)/);
   // Unsichtbarer Rahmen für „PDF ohne Druckdialog“
   const pdfP = h.match(/pdfplan=([^&]+)/);
-  if (pdfP && window.parent !== window) { await planPdfRahmenModus(decodeURIComponent(pdfP[1])); return; }
+  if (pdfP && window.parent !== window) { await planPdfRahmenModus(decodeURIComponent(pdfP[1]), (h.match(/modus=(\w+)/) || [])[1] || 'schueler'); return; }
   if (pdfB && window.parent !== window) { await pdfRahmenModus(decodeURIComponent(pdfB[1]), (h.match(/modus=(\w+)/) || [])[1] || 'material'); return; }
   if (planL) {
     const raw = jsonAusText(await (await fetch(decodeURIComponent(planL[1]))).text());
