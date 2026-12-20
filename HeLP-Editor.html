@@ -1166,6 +1166,18 @@ a.tm-pill:hover{filter:brightness(.96)}
 .wo-karte.wo-t-abgabe .wo-la{font-weight:500}
 .wo-akt{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .wo-akt .btn{padding:2px 7px;font-size:11px}
+.wo-anm{margin-top:5px;font-size:11.5px}
+.wo-anm summary{cursor:pointer;font-weight:600;color:#7B3FC4;list-style:none}
+.wo-anm summary::-webkit-details-marker{display:none}
+.wo-anm ul{margin:4px 0 0;padding-left:14px;color:var(--ui-text)}
+.wo-anm li{margin-bottom:3px;line-height:1.3}
+.wo-anm li small{display:block;color:var(--ui-muted)}
+.wo-anm li.erl{opacity:.6}
+.wo-anm .btn{margin-top:3px}
+.wo-wunsch{border:1px dashed #C9B3EC;background:#FBF8FF;border-radius:8px;padding:6px 8px;margin-bottom:7px;font-size:11.5px;line-height:1.35}
+.wo-wunsch b{color:#7B3FC4}
+.wo-wunsch .btn{margin-top:4px;padding:2px 7px;font-size:11px;white-space:normal;max-width:100%}
+.wo-anm .btn{white-space:normal;max-width:100%;text-align:left}
 /* Lernprofis (Check-Ins, Strikes, Ordnungsdienste) */
 #lpAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 /* Darunterliegendes ausblenden – sonst ist die Seite auf dem Handy breiter als der Bildschirm */
@@ -7582,8 +7594,15 @@ function wochenJson(ab) {
     tage,
   };
 }
+/* Anmeldungen zur Konsolidierung aus der Prozessnote (HeLP-App) zu einem Eintrag der Woche:
+   gleicher Plan, gleicher Kurs, gleiche Lernaufgabe. Ohne geladene Prozessnote: leer. */
+function wochenAnmeldungen(e) {
+  if (PN.status !== 'ok' && !PN.noten.length) return [];
+  return PN.noten.filter(k => (k.planId === e.doc.id || k.planId === e.planId) && k.kursId === e.z.klasse.id)
+    .flatMap(kt => pnKonsTeams(kt).filter(x => x.laId === e.la.id).map(x => ({ ...x, kt })));
+}
 function wochenDialog() {
-  let ab = wocheStart(new Date()), liste = [], abgleich = '';
+  let ab = wocheStart(new Date()), liste = [], abgleich = '', anm = [];
   const bg = modal('HeLP-Week', '<div id="woInhalt"></div>', [['Schließen', '', null]]);
   $('.modal', bg).classList.add('breit');
   // typ: beides (Abgabe und Konsolidierung zur selben Zeit) | abgabe | kons
@@ -7599,15 +7618,27 @@ function wochenDialog() {
       <div class="wo-meta">${esc(e.doc.plan.planname || 'HeLP-Plan')}<br>${wann}${abg ? ` · ${e.a.webUrl ? `<a href="${esc(e.a.webUrl)}" target="_blank" rel="noopener" title="In Teams öffnen">${st}</a>` : st}` : ''}
         ${typ === 'kons' ? `<br>Abgabe war ${kurzDatum(e.a.faellig)}, ${zeitText(new Date(e.a.faellig))}` : typ === 'abgabe' ? `<br>Konsolidierung ${kurzDatum(e.konsZeit)}, ${zeitText(new Date(e.konsZeit))}` : ''}</div>
       ${kon ? `<label class="wo-kons"><input type="checkbox" data-kons="${i}"${e.kons ? ' checked' : ''}> konsolidiert${e.kons ? ` <span>am ${kurzDatum(e.kons)}</span>` : ''}</label>` : ''}
+      ${kon ? anmHTML(i) : ''}
       <div class="wo-akt">${abg ? `<button class="btn klein ghost" data-abgabe="${i}" title="Fälligkeit in Teams verlängern oder verschieben">⏱ Abgabe</button>` : ''}${kon && !e.kons ? `<button class="btn klein ghost" data-konsv="${i}" title="Konsolidierung auf einen anderen Tag oder eine andere Stunde legen">📅 Konsolidierung</button>` : ''}</div></div>`;
+  };
+  // Angemeldete Teams je Karte: aufklappbar mit Namen, Methode, Sozialform und Wunschtermin
+  const anmHTML = i => {
+    const l = anm[i] || []; if (!l.length) return '';
+    const n = l.reduce((s, x) => s + x.mit.length, 0), offen = l.filter(x => !x.erledigt).length;
+    return `<details class="wo-anm"><summary>🎤 ${n} angemeldet${l.length > 1 ? ` · ${l.length} Teams` : ''}${offen < l.length ? ` · ${l.length - offen} erledigt` : ''}</summary><ul>${l.map(x =>
+      `<li${x.erledigt ? ' class="erl"' : ''}>${esc(x.namen.join(', '))}${x.erledigt ? ' ✓' : ''}<small>${esc(pnMethodeName(x.methode) || 'ohne Methode')}${x.sozial.length ? ' · ' + x.sozial.map(z => PN_SOZ[z] || z).join(' / ') : ''}${pnWunsch(x.wann) ? ' · Wunsch: ' + pnWunsch(x.wann) : ''}${x.hinweise.length ? ' · ⚠ ' + esc(x.hinweise[0]) : ''}</small></li>`).join('')}</ul>
+      <button class="btn klein ghost" data-anmpn="${i}" title="Anmeldungen in der Prozessnote öffnen">Zur Konsolidierung in der Prozessnote</button></details>`;
   };
   const zeigen = () => {
     liste = wochenEintraege();
+    anm = liste.map(e => e.kons ? [] : wochenAnmeldungen(e));
+    // Wunschtermine der Lernenden je Tag (nur noch nicht konsolidierte Lernaufgaben)
+    const wuensche = liste.flatMap((e, i) => (anm[i] || []).filter(x => !x.erledigt && pnWunsch(x.wann)).map(x => ({ e, i, x, tag: new Date(x.wann + 'T12:00').toDateString() })));
     const bis = new Date(ab); bis.setDate(bis.getDate() + 7);
     const termine = liste.flatMap((e, i) => e.eigen ? [[e, i, 'abgabe', e.a.faellig], [e, i, 'kons', e.konsZeit]] : [[e, i, 'beides', e.a.faellig]])
       .filter(([, , , t]) => t >= ab && t < bis).sort((x, y) => x[3] - y[3]);
     const tage = [...Array(7)].map((_, t) => { const d = new Date(ab); d.setDate(d.getDate() + t); return d; })
-      .filter((d, t) => t < 5 || termine.some(x => new Date(x[3]).toDateString() === d.toDateString()));
+      .filter((d, t) => t < 5 || termine.some(x => new Date(x[3]).toDateString() === d.toDateString()) || wuensche.some(x => x.tag === d.toDateString()));
     const heute = new Date().toDateString(), letzter = new Date(bis); letzter.setDate(letzter.getDate() - 1);
     const offen = liste.map((e, i) => [e, i]).filter(([e]) => !e.kons && e.konsZeit < Date.now()).sort((x, y) => x[0].konsZeit - y[0].konsZeit);
     $('#woInhalt', bg).innerHTML = `
@@ -7615,14 +7646,18 @@ function wochenDialog() {
       <div class="wo-haupt">
         <div class="wo-gitter" style="grid-template-columns:repeat(${tage.length},minmax(0,1fr))">${tage.map(d => {
           const k = termine.filter(x => new Date(x[3]).toDateString() === d.toDateString());
-          return `<div class="wo-tag${d.toDateString() === heute ? ' heute' : ''}"><h4>${WO_TAGE[(d.getDay() + 6) % 7]} <span>${kurzDatum(d)}</span></h4>${k.map(([e, i, typ]) => karte(e, i, typ)).join('') || '<div class="wo-leer">–</div>'}</div>`;
+          const w = wuensche.filter(x => x.tag === d.toDateString());
+          return `<div class="wo-tag${d.toDateString() === heute ? ' heute' : ''}"><h4>${WO_TAGE[(d.getDay() + 6) % 7]} <span>${kurzDatum(d)}</span></h4>${k.map(([e, i, typ]) => karte(e, i, typ)).join('')}${w.map(({ e, i, x }) => {
+            const schon = new Date(e.konsZeit).toDateString() === d.toDateString();
+            return `<div class="wo-wunsch" style="border-left:4px solid ${kursFarbe(e.z.klasse.id)}"><b>🎤 Wunschtermin</b> · ${esc(e.z.klasse.name)}<br>${laKurz(e.la)} ${esc(e.la.titel || 'Ohne Titel')}<br>${esc(x.namen.join(', '))} – ${esc(pnMethodeName(x.methode) || 'ohne Methode')}${schon ? '<br><span class="wo-ok">✓ Konsolidierung ist an diesem Tag geplant</span>' : `<br><button class="btn klein ghost" data-wunsch="${i}" data-tag="${esc(x.wann)}" title="Konsolidierung dieser Lernaufgabe auf diesen Tag legen (Uhrzeit wie bisher)">📅 Übernehmen</button>`}</div>`;
+          }).join('')}${k.length || w.length ? '' : '<div class="wo-leer">–</div>'}</div>`;
         }).join('')}</div>
         <aside class="wo-offen"><h4>Noch zu konsolidieren <span class="wo-zahl">${offen.length}</span></h4>
           ${offen.length ? offen.map(([e, i]) => karte(e, i, e.eigen ? 'kons' : 'beides', true)).join('') : `<p class="wo-hinweis">${liste.length ? 'Nichts überfällig.' : ''}</p>`}
         </aside>
       </div>
       ${liste.length ? '' : '<p class="wo-hinweis">Noch keine Teams-Aufgaben. Lege im Plan über den Teams-Knopf Lernaufgaben als Aufgaben an – sie erscheinen hier an ihrem Fälligkeitstag.</p>'}
-      <p class="wo-hinweis"><b>Konsolidiert</b> heißt: Die Lernenden haben ihr Handlungsprodukt präsentiert, und du hast das Ergebnis mit der Klasse fachlich und methodisch geklärt. Rechts steht, was nach seinem Konsolidierungstermin noch nicht abgehakt ist. <b>⏱ Abgabe</b> verschiebt die Fälligkeit in Teams, <b>📅 Konsolidierung</b> nur deine Planung hier.</p>`;
+      <p class="wo-hinweis"><b>Konsolidiert</b> heißt: Die Lernenden haben ihr Handlungsprodukt präsentiert, und du hast das Ergebnis mit der Klasse fachlich und methodisch geklärt. Rechts steht, was nach seinem Konsolidierungstermin noch nicht abgehakt ist. <b>⏱ Abgabe</b> verschiebt die Fälligkeit in Teams, <b>📅 Konsolidierung</b> nur deine Planung hier. <b>🎤</b> zeigt, wer sich in der HeLP-App zur Konsolidierung angemeldet hat, und die Wunschtermine der Lernenden.</p>`;
   };
   const name = x => `${laKurz(x.la)} ${x.la.titel || 'Ohne Titel'} (${x.z.klasse.name})`;
   bg.addEventListener('click', e => {
@@ -7636,6 +7671,17 @@ function wochenDialog() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' }));
       a.download = `HeLP-Week_KW${String(j.kalenderwoche).padStart(2, '0')}_${ab.getFullYear()}_WebUntis.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       return toast(`JSON für KW ${j.kalenderwoche} gespeichert – ${j.tage.length} Tag${j.tage.length === 1 ? '' : 'e'} mit Einträgen.`);
+    }
+    const ap = e.target.closest('[data-anmpn]');
+    if (ap) { const x = anm[+ap.dataset.anmpn]?.[0]; if (!x) return; bg.remove(); PN.sel = x.kt.id; PN.person = null; PN.tab = 'kons'; return pnOeffnen(); }
+    const wu = e.target.closest('[data-wunsch]');
+    if (wu) {
+      const x = liste[+wu.dataset.wunsch], alt = new Date(x.konsZeit), d = new Date(wu.dataset.tag + 'T12:00');
+      d.setHours(alt.getHours(), alt.getMinutes(), 0, 0);
+      if (d.getTime() < x.a.faellig && !confirm('Der Wunschtermin liegt vor der Abgabe. Trotzdem so planen?')) return;
+      konsTerminSetzen(x.planId, x.z.klasse.id, x.la.id, d.getTime());
+      toast(`Konsolidierung geplant: ${d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })}, ${zeitText(d)}.`);
+      return zeigen();
     }
     const ag = e.target.closest('[data-abgabe]');
     if (ag) {
@@ -7667,6 +7713,11 @@ function wochenDialog() {
     zeigen();
   });
   zeigen();
+  // Anmeldungen zur Konsolidierung aus der Prozessnote (SharePoint) nachladen, wenn noch nicht oder vor über 5 Minuten geladen
+  if (M.konto && PN.quelle !== 'demo' && PN.status !== 'laden' && (!PN.stand || Date.now() - PN.stand > 5 * 6e4) && S.plaene.some(r => pkJson(r.json, null)?.prozessnote?.aktiv)) {
+    PN.quelle = 'sp';
+    pnNeuLaden().then(() => { if (bg.isConnected) zeigen(); });
+  }
   // Status und Fälligkeit aus Teams nachholen (in Teams verschobene oder gelöschte Aufgaben)
   if (M.konto) {
     const auftraege = Object.entries(teamsDaten()).flatMap(([planId, zs]) => zs.filter(z => z.kurs && z.aufgaben && Object.keys(z.aufgaben).length).map(z => [planId, z]));
