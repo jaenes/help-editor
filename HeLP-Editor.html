@@ -1491,6 +1491,17 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 .pn-v-bild iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}
 .pn-v-oeffnen{margin:0 0 8px;text-align:right;font-size:13px}
 @media (max-width:760px){.pn-viewer{grid-template-columns:1fr}.pn-v-dateien{border-right:0;border-bottom:1px solid var(--ui-line,#e6e4ec)}}
+/* Prozessnote: Abgabeverlauf */
+.pn-verlauf{padding:4px 2px}
+.pn-vl-stand{font-size:14px;margin:0 0 12px}
+.pn-vl{list-style:none;margin:0 0 12px;padding:0 0 0 18px;border-left:2px solid #E6E4EC}
+.pn-vl li{position:relative;padding:6px 0 8px 10px;display:grid;grid-template-columns:minmax(190px,auto) 1fr;column-gap:12px;font-size:13px}
+.pn-vl li::before{content:'';position:absolute;left:-25px;top:10px;width:10px;height:10px;border-radius:50%;background:#CFCBD9;border:2px solid #fff}
+.pn-vl li.vl-ab::before{background:#1F7A3A}.pn-vl li.vl-lk::before{background:#7C3AED}.pn-vl li.vl-faellig::before{background:#5E5A6B}.pn-vl li.vl-app::before{background:#2563EB}.pn-vl li.vl-warn::before,.pn-vl li.vl-nach::before{background:#D97706}
+.pn-vl time{color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.pn-vl small{grid-column:2;color:var(--ui-muted);font-size:12px}
+.pn-vl li.vl-faellig b{color:#5E5A6B}.pn-vl li.vl-nach small{color:#8A5300}
+@media (max-width:640px){.pn-vl li{grid-template-columns:1fr}.pn-vl small{grid-column:1}}
 /* ---------------------------------------------------------------- Prozessnote (Stil wie Punktekonto) */
 #pnAnsicht{position:fixed;inset:0;z-index:32;background:var(--ui-bg);display:flex;flex-direction:column}
 body.pn-offen>*:not(#pnAnsicht):not(.toast):not(.modal-bg):not(script):not(svg):not(.lst-rahmen){display:none!important}
@@ -9851,6 +9862,7 @@ function pnPersonHTML(kt, t) {
     const wahl = `<span class="pn-abg"><select data-abgabe="${esc(l.id)}" title="Abgabe in Teams"${zu ? ' disabled' : ''}>${[['', ab.quelle === 'teams' ? `aus Teams: ${PN_ABG[ab.st]?.[0] || '–'}` : 'Abgabe: keine Angabe'], ['puenktlich', 'pünktlich abgegeben'], ['spaet', 'zu spät abgegeben'], ['fehlt', 'nicht abgegeben']].map(([v, txt]) => `<option value="${v}"${(a.b.abgabe?.[l.id] || '') === v ? ' selected' : ''}>${txt}</option>`).join('')}</select>
       ${ab.st ? `<span class="pk-status ${PN_ABG[ab.st][1]}">${PN_ABG[ab.st][0]}${ab.t ? ' · ' + kurzDatum(ab.t) : ''}</span>` : ''}
       ${ab.sub ? `<button class="btn klein ghost" data-ansehen="${esc(l.id)}" title="Dateien der Teams-Abgabe hier ansehen">📄 Abgabe ansehen</button>` : ''}
+      ${PN.abgaben[kt.id]?.[t.mail]?.[l.id] && (PN.quelle === 'demo' || PN.abgaben[kt.id][t.mail][l.id].sub) ? `<button class="btn klein ghost" data-verlauf="${esc(l.id)}" title="Wann zugewiesen, bearbeitet, abgegeben, zurückgegeben – alle Zeitstempel aus Teams">🕓 Verlauf</button>` : ''}
       <label class="pk-check" title="Krank oder entschuldigt: Späte Abgabe und spätes Nachholen zählen nicht"><input type="checkbox" data-ents="${esc(l.id)}"${ent ? ' checked' : ''}${zu ? ' disabled' : ''}> entschuldigt</label></span>`;
     const ka = konsAn[l.id]?.find(x => x.t.mail === t.mail);
     return `<section class="lp-karte-w pn-teil pn-la${l.stufe ? ' v' : ''}${r ? '' : ' fehlt'}"><h3><span class="pn-nr">${esc(l.nummer)}</span>${esc(l.titel)}<small>${l.stufe ? 'Vertiefung · ' : ''}${r ? pnWann(r.t) : 'nicht reflektiert'}</small>${ueb(r)}${rueck(r)}</h3>
@@ -10037,6 +10049,90 @@ async function pnAbgabeZeigen(kt, t, laId) {
   nav.addEventListener('click', e => { const b = e.target.closest('.pn-v-datei'); if (b) zeigen(+b.dataset.i); });
   zeigen(0);
 }
+/* Abgabeverlauf: alle Zeitstempel zu einer Teams-Abgabe auf einer Zeitleiste – Aufgabe (zugewiesen, fällig), Abgabe (abgegeben,
+   zurückgezogen, zurückgegeben, erneut zugewiesen), Bewertung, Dateien (hinzugefügt, jede gespeicherte Version) und die
+   Reflexionen aus der HeLP-App. „Angesehen“ gibt Microsoft Graph nicht heraus – das steht nur im Purview-Überwachungsprotokoll. */
+const pnGenau = t => new Date(t).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+async function pnVerlaufDaten(kt, t, laId) {
+  const ab = PN.abgaben[kt.id]?.[t.mail]?.[laId] || {}, ev = [], luecken = [];
+  const dazu = (zeit, titel, info = '', art = '') => { const z = typeof zeit === 'number' ? zeit : Date.parse(zeit || ''); if (Number.isFinite(z) && z > 0) ev.push({ t: z, titel, info, art }); };
+  let faellig = ab.faellig || null, schueler = null;
+  // Reflexionen aus der HeLP-App (auch zurückgegebene Fassungen)
+  pnEintraege(kt, t.mail).alle.filter(r => r.art === 'la' && r.laId === laId)
+    .forEach(r => dazu(r.t, 'Reflexion in der HeLP-App abgeschickt', r.status === 'zurueckgegeben' ? 'später von dir zurückgegeben' : '', 'app'));
+  if (PN.quelle === 'demo') {
+    if (faellig) { dazu(faellig - 7 * 864e5, 'Zugewiesen', '', 'lk'); dazu(faellig, 'Fällig', '', 'faellig'); }
+    if (ab.t) { dazu(ab.t - 5 * 36e5, 'Datei hinzugefügt: Lösung.docx', `von ${t.name}`, 'datei'); dazu(ab.t - 2 * 36e5, 'Datei gespeichert: Lösung.docx (Version 2.0)', `von ${t.name}`, 'datei'); dazu(ab.t, 'Abgegeben', `von ${t.name}`, 'ab'); }
+    return { ev: ev.sort((a, b) => a.t - b.t), faellig, status: ab.t ? 'submitted' : 'working', luecken: ['Demo: ausgedachte Zeitstempel.'] };
+  }
+  if (!ab.sub) throw new Error('Zu dieser Lernaufgabe gibt es keine Teams-Abgabe – erst „⟳ Teams-Abgaben“.');
+  const sc = { scopes: T_SCOPES.aufgaben }, basis = `/education/classes/${kt.kursId}/assignments/${ab.aufgabe}/submissions/${ab.sub}`, ich = M.konto?.localAccountId || '';
+  const wer = id => { const u = id?.user; if (!u) return ''; if (schueler && u.id === schueler) return t.name; if (ich && u.id === ich) return 'dir'; return u.displayName || 'einer anderen Person'; };
+  const von = id => { const w = wer(id); return w ? 'von ' + w : ''; };
+  const [aufg, sub, oc, res, subRes] = await Promise.allSettled([
+    graph(`/education/classes/${kt.kursId}/assignments/${ab.aufgabe}?$select=displayName,createdDateTime,assignedDateTime,dueDateTime,closeDateTime,createdBy`, sc),
+    graph(basis, sc), graphAlle(`${basis}/outcomes`, sc), graphAlle(`${basis}/resources`, sc), graphAlle(`${basis}/submittedResources`, sc),
+  ]);
+  if (sub.status === 'rejected') throw sub.reason;
+  const s = sub.value; schueler = s.recipient?.userId || null;
+  if (aufg.status === 'fulfilled') {
+    const a = aufg.value; if (a.dueDateTime) faellig = Date.parse(a.dueDateTime);
+    dazu(a.assignedDateTime || a.createdDateTime, 'Zugewiesen', a.displayName || '', 'lk');
+    dazu(a.dueDateTime, 'Fällig', '', 'faellig');
+    dazu(a.closeDateTime, 'Annahme geschlossen', 'danach keine Abgabe mehr möglich', 'faellig');
+  } else luecken.push('Aufgabe nicht lesbar: ' + aufg.reason?.message);
+  dazu(s.submittedDateTime, 'Abgegeben', von(s.submittedBy), 'ab');
+  dazu(s.unsubmittedDateTime, 'Abgabe zurückgezogen', von(s.unsubmittedBy), 'warn');
+  dazu(s.returnedDateTime, 'Zurückgegeben', von(s.returnedBy), 'lk');
+  dazu(s.reassignedDateTime, 'Erneut zugewiesen', von(s.reassignedBy), 'lk');
+  dazu(s.excusedDateTime, 'Entschuldigt', von(s.excusedBy), 'lk');
+  if (oc.status === 'fulfilled') oc.value.forEach(o => {
+    const typ = o['@odata.type'] || '';
+    if (typ.endsWith('PointsOutcome') && o.points?.points != null) dazu(o.lastModifiedDateTime, `Punkte eingetragen: ${String(o.points.points).replace('.', ',')}`, von(o.lastModifiedBy), 'lk');
+    else if (typ.endsWith('FeedbackOutcome') && o.feedback?.text?.content) dazu(o.lastModifiedDateTime, 'Feedback geschrieben', von(o.lastModifiedBy), 'lk');
+    else if (typ.endsWith('RubricOutcome') && o.rubricQualitySelectedLevels?.length) dazu(o.lastModifiedDateTime, 'Bewertungsschema ausgefüllt', von(o.lastModifiedBy), 'lk');
+  }); else luecken.push('Bewertung nicht lesbar: ' + oc.reason?.message);
+  // Dateien und Links: wann hinzugefügt, dazu jede gespeicherte Version der Datei
+  const alle = [...(res.status === 'fulfilled' ? res.value : []), ...(subRes.status === 'fulfilled' ? subRes.value : [])], dateien = new Map();
+  alle.forEach(x => { const r = x.resource || {}, key = r.fileUrl || r.link || r.displayName; if (key && !dateien.has(key)) dateien.set(key, r); });
+  if (res.status === 'rejected') luecken.push('Arbeitsdateien nicht lesbar: ' + res.reason?.message);
+  await Promise.all([...dateien.values()].map(async r => {
+    const name = r.displayName || r.link || 'Datei';
+    dazu(r.createdDateTime, `${r.fileUrl ? 'Datei' : 'Link'} hinzugefügt: ${name}`, von(r.createdBy), 'datei');
+    if (!r.fileUrl) return;
+    const pfad = r.fileUrl.replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/, '');
+    try {
+      const v = await graphAlle(`${pfad}/versions`, { scopes: T_SCOPES.dateien });
+      v.forEach(x => dazu(x.lastModifiedDateTime, `Datei gespeichert: ${name}`, [`Version ${x.id}`, von(x.lastModifiedBy)].filter(Boolean).join(' · '), 'datei'));
+    } catch (e) {
+      try { const d = await graph(`${pfad}?$select=lastModifiedDateTime,lastModifiedBy`, { scopes: T_SCOPES.dateien }); dazu(d.lastModifiedDateTime, `Datei zuletzt geändert: ${name}`, von(d.lastModifiedBy), 'datei'); }
+      catch { luecken.push(`${name}: Versionen nicht lesbar (${e.message})`); }
+    }
+  }));
+  // gleiche Ereignisse (z. B. Version und „hinzugefügt“ in derselben Sekunde) nur einmal
+  const gesehen = new Set(), ev2 = ev.sort((a, b) => a.t - b.t).filter(e => { const k = e.titel + '|' + Math.round(e.t / 1000); if (gesehen.has(k)) return false; gesehen.add(k); return true; });
+  return { ev: ev2, faellig, status: s.status, luecken };
+}
+const PN_SUB_STATUS = { working: 'in Bearbeitung – nicht abgegeben', submitted: 'abgegeben', returned: 'zurückgegeben', reassigned: 'erneut zugewiesen', excused: 'entschuldigt' };
+async function pnVerlaufZeigen(kt, t, laId) {
+  const la = pnLas(kt).find(l => l.id === laId), kopf = `${t.name} · LA ${la?.nummer || ''}`;
+  let text = '';
+  const bg = modal(`🕓 Abgabeverlauf · ${esc(kopf)}`, `<div class="pn-verlauf"><p class="fe-tipp">Wird geladen …</p></div>`, [['Als Text kopieren', 'ghost', () => { if (text) kopieren(text, 'Verlauf kopiert.'); return false; }], ['Schließen', '']]);
+  $('.modal', bg).classList.add('breit');
+  const box = $('.pn-verlauf', bg);
+  try {
+    const d = await pnVerlaufDaten(kt, t, laId);
+    const nach = e => d.faellig && e.t > d.faellig + 59e3 && ['ab', 'datei', 'app', 'warn'].includes(e.art);
+    const abg = d.ev.filter(e => e.art === 'ab'), letzte = abg.at(-1);
+    const stand = letzte ? `Abgegeben ${pnGenau(letzte.t)}${d.faellig ? (letzte.t > d.faellig + 59e3 ? ' – <b>nach</b> der Fälligkeit' : ' – vor der Fälligkeit') : ''}`
+      : `Kein Abgabe-Zeitpunkt in Teams${d.status ? ` (Status: ${PN_SUB_STATUS[d.status] || d.status})` : ''}`;
+    box.innerHTML = `<p class="pn-vl-stand">${stand}</p>
+      <ol class="pn-vl">${d.ev.map(e => `<li class="vl-${e.art}${nach(e) ? ' vl-nach' : ''}"><time>${pnGenau(e.t)}</time><b>${esc(e.titel)}</b>${e.info || nach(e) ? `<small>${[e.info, nach(e) ? 'nach Fälligkeit' : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</li>`).join('') || '<li><b>Keine Zeitstempel gefunden.</b></li>'}</ol>
+      ${d.luecken.length ? `<p class="fe-tipp">${d.luecken.map(esc).join('<br>')}</p>` : ''}
+      <p class="fe-tipp">Microsoft Graph speichert je Schritt nur den <b>letzten</b> Zeitpunkt: Wer zweimal abgibt, erscheint hier mit der zweiten Abgabe. Wann die Aufgabe <b>angesehen</b> wurde, gibt Teams nicht heraus – dafür im Purview-Überwachungsprotokoll (purview.microsoft.com › Überwachung) nach der Person und <code>FileAccessed</code> suchen.</p>`;
+    text = [`Abgabeverlauf ${kopf} – ${kt.kursName}`, la?.titel || '', stand.replace(/<[^>]+>/g, ''), '', ...d.ev.map(e => `${pnGenau(e.t)}  ${e.titel}${e.info ? ' (' + e.info + ')' : ''}${nach(e) ? ' [nach Fälligkeit]' : ''}`), '', `Erstellt mit HeLP Desk am ${pnGenau(Date.now())}`].join('\n');
+  } catch (e) { box.innerHTML = `<p class="lp-fehler">Verlauf nicht lesbar: ${esc(e?.message || e)}</p>`; }
+}
 async function pnKurslisteAbgleichen(kt) {
   try {
     const alle = await pnQ().mitglieder(kt.kursId), im = new Set(alle.map(m => m.mail)), da = new Set(pnTeil(kt).map(t => t.mail));
@@ -10103,6 +10199,7 @@ function pnEreignisse(v) {
     if (a === 'anmelden') { try { await m365Anmelden(); } catch (err) { toast(err.message); } if (M.konto) { PN.quelle = 'sp'; pnNeuLaden(); } return; }
     if (a === 'abgaben' && kt) return pnAbgabenHolen(kt, false);
     const ans = e.target.closest('[data-ansehen]'); if (ans && kt && t) return pnAbgabeZeigen(kt, t, ans.dataset.ansehen);
+    const vl = e.target.closest('[data-verlauf]'); if (vl && kt && t) return pnVerlaufZeigen(kt, t, vl.dataset.verlauf);
     if (a === 'planOeffnen' && kt) return pnPlanOeffnen(kt.planId, false);
     if (a === 'prompt') return kopieren(PN_KI_PROMPT, 'KI-Prompt kopiert.');
     if (a === 'ausPlan' && kt) {
