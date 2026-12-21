@@ -1751,6 +1751,16 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg):
 .pk-intro p{margin:0 0 8px;font-size:14px}
 .pk-intro-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .pk-ch-vorlagen{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:400;color:var(--ui-muted)}
+.pk-cfg-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pk-cfg-kopf .pk-schalter{margin-right:auto}
+.pk-eigen{display:inline-flex;align-items:center}
+.pk-eigen .btn{border-top-right-radius:0;border-bottom-right-radius:0}
+.pk-eigen-weg{border:0;background:none;color:var(--ui-muted);cursor:pointer;font-size:11px;padding:2px 5px;border-radius:6px}
+.pk-eigen-weg:hover{color:var(--ui-pink);background:#FFE6F1}
+.pk-intro-knoepfe .pk-eigen{position:relative}
+.pk-intro-knoepfe .pk-eigen .btn{border-radius:13px;padding-right:28px}
+.pk-intro-knoepfe .pk-eigen-weg{position:absolute;top:6px;right:6px;color:#fff;opacity:.8;font-size:13px}
+.pk-intro-knoepfe .pk-eigen-weg:hover{opacity:1;color:#fff;background:rgba(255,255,255,.22)}
 .pk-dank{text-align:center;color:var(--ui-muted);font-size:13px;margin:18px 0 2px}
 .pk-intro-knoepfe .btn{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;padding:12px 16px;border-radius:13px;max-width:290px;font-size:14px}
 .pk-intro-knoepfe .btn small{font-weight:400;font-size:12px;opacity:.85}
@@ -6379,7 +6389,7 @@ const PLAN_PROMPT_JSON = "HeLP-PLAN → JSON FÜR DEN APP-IMPORT\n\nDu wandelst 
    Sicherung: dauerhafter Speicher, alles in eine Datei, Wiederherstellen, Erinnerung
    ===================================================================== */
 const SICHERUNG_FORMAT = 'helpdesk-sicherung', SICHERUNG_TAGE = 14;
-const SICHERUNG_LS = ['help-stapel', 'help-vorgaben', 'help-bausteine-aus', 'help-teams'];
+const SICHERUNG_LS = ['help-stapel', 'help-vorgaben', 'help-bausteine-aus', 'help-teams', 'help-punktekonto-vorlagen'];
 const letzteSicherung = () => +localStorage.getItem(LS('help-letzte-sicherung')) || 0;
 const tageSeit = t => Math.floor((Date.now() - t) / 864e5);
 const datumLang = t => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -6459,6 +6469,13 @@ async function sicherungEinspielen(d, modus) {
       const gesichert = JSON.parse(st['help-stapel']);
       if (modus === 'ersetzen') stapelSpeichern(gesichert);
       else { const l = stapelListe(), ids = new Set(l.map(x => x.id)); gesichert.forEach(x => { if (!ids.has(x.id)) l.push(x); }); stapelSpeichern(l); }
+    } catch { }
+  }
+  if (st['help-punktekonto-vorlagen']) {
+    try {
+      const gesichert = JSON.parse(st['help-punktekonto-vorlagen']), l = modus === 'ersetzen' ? [] : pkEigene();
+      gesichert.forEach(v => { const i = l.findIndex(x => x.id === v.id); if (i < 0) l.push(v); else if ((v.geaendert || 0) > (l[i].geaendert || 0)) l[i] = v; });
+      pkEigeneSpeichern(l);
     } catch { }
   }
   for (const k of ['help-vorgaben', 'help-bausteine-aus', 'help-teams']) if (st[k] && (modus === 'ersetzen' || !localStorage.getItem(LS(k)))) localStorage.setItem(LS(k), st[k]);
@@ -8368,6 +8385,15 @@ const PK_VORLAGE = (art = 'sport') => ({
   challenges: pkChVorlage(art),
   notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })),
 });
+// Eigene Vorlagen der Lehrkraft: Regeln, Challenges und Notentabelle – ohne Zeitraum, Unterrichtstage und freie Tage (die gehören zum Kurs)
+const PK_EIGENE_LS = LS('help-punktekonto-vorlagen');
+const pkEigene = () => { try { const l = JSON.parse(localStorage.getItem(PK_EIGENE_LS) || '[]'); return Array.isArray(l) ? l.filter(v => v?.id && v.k) : []; } catch { return []; } };
+const pkEigeneSpeichern = l => localStorage.setItem(PK_EIGENE_LS, JSON.stringify(l));
+const pkEigenAus = e => ({ skala: e.skala, wochenlimit: e.wochenlimit, anwesenheitPflicht: e.anwesenheitPflicht, mindestAnwesenheit: e.mindestAnwesenheit, ideeMaxEp: e.ideeMaxEp,
+  challenges: e.challenges.map(c => ({ ...c, lernaufgabeId: null })), notentabelle: e.notentabelle.map(g => ({ ...g })) });
+// Vorlage auf Einstellungen anwenden: Zeitraum, Unterrichtstage und freie Tage bleiben; Challenges bekommen neue Ids
+const pkEigenAnwenden = (e, v) => { const n = pkNorm({ ...e, ...JSON.parse(JSON.stringify(v.k)), aktiv: e.aktiv }); n.challenges.forEach(c => { c.id = uid(); }); return n; };
+const pkEigenInfo = v => `${v.k.challenges?.length || 0} Challenges · ${PK_SKALEN[v.k.skala]?.name || ''}`;
 // Schulferien Rheinland-Pfalz – bei Bedarf um weitere Schuljahre ergänzen
 const PK_FERIEN = [
   ['2025-10-13', '2025-10-24', 'Herbstferien'], ['2025-12-22', '2026-01-07', 'Weihnachtsferien'], ['2026-03-30', '2026-04-10', 'Osterferien'], ['2026-06-29', '2026-08-07', 'Sommerferien'],
@@ -9013,11 +9039,13 @@ function pkEinstellungen() {
       box.innerHTML = `<div class="pk-intro"><span class="pk-medaille gross">${PK_SYMBOL}</span><div><h3>Punktekonto für diesen Plan</h3>
         <p>Die Lernenden sammeln Punkte für Challenges – etwa <i>Mitarbeit</i>, <i>Aufwärmprogramm anleiten</i> oder eine eigene Idee. Sie reichen in der HeLP-App ein, du bestätigst in HeLP Desk. Die Punkte ergeben über eine Notentabelle eine Note.</p>
         <p class="fe-tipp">Die Einstellungen gehören zum Plan und gehen mit, wenn du ihn weitergibst. Gestartet wird später je Kursteam.</p>
-        <div class="pk-intro-knoepfe">${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn prim" data-c="vorlage" data-art="${art}">Vorlage ${v.name}<small>${esc(v.info)}: Mitarbeit, Rollen und ${v.liste.filter(x => x[1] === 'wildcard').map(x => x[3]).join(', ')}</small></button>`).join('')}<button class="btn" data-c="leer">Leer beginnen<small>Eigene Challenges und Notentabelle</small></button></div></div></div>`;
+        <div class="pk-intro-knoepfe">${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn prim" data-c="vorlage" data-art="${art}">Vorlage ${v.name}<small>${esc(v.info)}: Mitarbeit, Rollen und ${v.liste.filter(x => x[1] === 'wildcard').map(x => x[3]).join(', ')}</small></button>`).join('')}${pkEigene().map(v => `<span class="pk-eigen"><button class="btn prim" data-c="eigen" data-v="${esc(v.id)}">${esc(v.name)}<small>Eigene Vorlage: ${esc(pkEigenInfo(v))}</small></button><button class="pk-eigen-weg" data-c="eigenWeg" data-v="${esc(v.id)}" title="Eigene Vorlage „${esc(v.name)}“ löschen">✕</button></span>`).join('')}<button class="btn" data-c="leer">Leer beginnen<small>Eigene Challenges und Notentabelle</small></button></div>
+        <p class="fe-tipp">Eigene Vorlagen legst du an, indem du ein fertig eingerichtetes Punktekonto mit „☆ Als Vorlage speichern“ sicherst.</p></div></div>`;
       return;
     }
     const nm = (k, w, ph = '', typ = 'text', extra = '') => `<input type="${typ}" data-c-f="${k}" value="${esc(w ?? '')}" placeholder="${esc(ph)}" ${extra}>`;
-    box.innerHTML = `<label class="pk-schalter"><input type="checkbox" data-c-f="aktiv"${e.aktiv ? ' checked' : ''}><span></span><b>Punktekonto für diesen Plan eingeschaltet</b></label>
+    box.innerHTML = `<div class="pk-cfg-kopf"><label class="pk-schalter"><input type="checkbox" data-c-f="aktiv"${e.aktiv ? ' checked' : ''}><span></span><b>Punktekonto für diesen Plan eingeschaltet</b></label>
+      <button class="btn klein" data-c="eigenSpeichern" title="Regeln, Challenges und Notentabelle als eigene Vorlage sichern – für weitere Pläne">☆ Als Vorlage speichern</button></div>
       <div class="pk-cfg-raster">
         <section class="pk-abschnitt"><h4>Zeitraum &amp; Regeln</h4>
           <div class="row2"><label class="f"><span>Beginn</span>${nm('beginn', e.beginn, '', 'date')}</label><label class="f"><span>Ende</span>${nm('ende', e.ende, '', 'date')}</label></div>
@@ -9034,7 +9062,7 @@ function pkEinstellungen() {
           <p class="fe-tipp pk-termine-info">${termineInfo()}</p><p class="fe-tipp">Ferien in Rheinland-Pfalz sind schon berücksichtigt.</p>
         </section>
       </div>
-      <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small><span class="pk-ch-vorlagen">Vorlage einsetzen: ${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn klein ghost" data-c="chVorlage" data-art="${art}" title="${esc(v.info)}">${v.name}</button>`).join('')}</span></h4>
+      <section class="pk-abschnitt"><h4>Challenges<small>${e.challenges.length}</small><span class="pk-ch-vorlagen">Vorlage einsetzen: ${Object.entries(PK_CH_VORLAGEN).map(([art, v]) => `<button class="btn klein ghost" data-c="chVorlage" data-art="${art}" title="${esc(v.info)}">${v.name}</button>`).join('')}${pkEigene().map(v => `<span class="pk-eigen"><button class="btn klein ghost" data-c="eigen" data-v="${esc(v.id)}" title="Eigene Vorlage: ${esc(pkEigenInfo(v))} – ersetzt Regeln, Challenges und Notentabelle">☆ ${esc(v.name)}</button><button class="pk-eigen-weg" data-c="eigenWeg" data-v="${esc(v.id)}" title="Eigene Vorlage „${esc(v.name)}“ löschen">✕</button></span>`).join('')}</span></h4>
         ${Object.entries(PK_KAT).map(([kat, info]) => `<div class="pk-kat" style="--k:${info.farbe}">${info.name}<small>${info.info}</small></div>
           <div class="pk-ch-liste">${e.challenges.map((c, i) => c.kategorie !== kat ? '' : `<div class="pk-ch" data-i="${i}" style="--k:${info.farbe}">
             <button type="button" class="pk-ch-icon" data-c="icon" title="Symbol wählen">${esc(c.icon)}</button>
@@ -9060,6 +9088,27 @@ function pkEinstellungen() {
     if (c === 'vorlage') { e = PK_VORLAGE(ev.target.closest('[data-art]')?.dataset.art); e.beginn = ''; return zeichnen(); }
     if (c === 'chVorlage') { const v = PK_CH_VORLAGEN[ev.target.closest('[data-art]').dataset.art]; if (e.challenges.length && !confirm(`Alle Challenges durch die Vorlage „${v.name}“ ersetzen?\n\nZeitraum, Unterrichtstage und Notentabelle bleiben.`)) return; e.challenges = pkChVorlage(ev.target.closest('[data-art]').dataset.art); return zeichnen(); }
     if (c === 'leer') { e = { ...PK_VORLAGE(), challenges: [], notentabelle: PK_TABELLE_MSS.map(g => ({ ...g })) }; return zeichnen(); }
+    if (c === 'eigen') {
+      const v = pkEigene().find(x => x.id === ev.target.closest('[data-v]').dataset.v); if (!v) return zeichnen();
+      if (e?.challenges.length && !confirm(`Regeln, Challenges und Notentabelle durch die Vorlage „${v.name}“ ersetzen?\n\nZeitraum, Unterrichtstage und freie Tage bleiben.`)) return;
+      e = pkEigenAnwenden(e || { ...PK_VORLAGE(), beginn: '' }, v); return zeichnen();
+    }
+    if (c === 'eigenWeg') {
+      const l = pkEigene(), v = l.find(x => x.id === ev.target.closest('[data-v]').dataset.v); if (!v) return;
+      if (!confirm(`Eigene Vorlage „${v.name}“ löschen?\n\nPläne, die damit eingerichtet wurden, behalten ihre Einstellungen.`)) return;
+      pkEigeneSpeichern(l.filter(x => x !== v)); toast(`Vorlage „${v.name}“ gelöscht.`); return zeichnen();
+    }
+    if (c === 'eigenSpeichern') {
+      if (!e.challenges.length) return toast('Leg zuerst mindestens eine Challenge an.');
+      if (e.challenges.some(x => !x.name.trim())) return toast('Eine Challenge hat noch keinen Namen.');
+      const l = pkEigene(), name = (prompt('Name der Vorlage (z. B. „Mathe Oberstufe“):', [P.plan.plan.fach, P.plan.plan.planname].filter(Boolean)[0] || '') ?? '').trim();
+      if (!name) return;
+      const alt = l.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (alt && !confirm(`Es gibt schon eine Vorlage „${alt.name}“. Überschreiben?`)) return;
+      const v = { id: alt?.id || uid(), name, geaendert: Date.now(), k: pkEigenAus(e) };
+      pkEigeneSpeichern(alt ? l.map(x => x === alt ? v : x) : [...l, v]);
+      toast(`Als Vorlage „${name}“ gespeichert – ohne Zeitraum und Unterrichtstage.`); return zeichnen();
+    }
     if (c === 'rhNeu') { const l = e.rhythmus.at(-1); e.rhythmus.push(l ? { ...l, wochentag: Math.min(5, l.wochentag + 1) } : { wochentag: 1, von: 1, bis: 2 }); return zeichnen(); }
     if (c === 'rhWeg') { e.rhythmus.splice(i, 1); return zeichnen(); }
     if (c === 'freiWeg') { e.freieTage.splice(+ev.target.closest('[data-c]').dataset.i, 1); return zeichnen(); }
