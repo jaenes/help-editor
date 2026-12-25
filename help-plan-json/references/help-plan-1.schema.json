@@ -63,7 +63,7 @@
               "required": ["typ", "titel", "ort"],
               "additionalProperties": false,
               "properties": {
-                "typ": { "enum": ["Arbeitsblatt", "Infotext", "Video", "Podcast", "Online-Recherche"] },
+                "typ": { "enum": ["Arbeitsblatt", "Infotext", "Video", "Podcast", "Online-Recherche", "Übungs-App"] },
                 "titel": { "type": ["string", "null"] },
                 "ort": { "type": ["string", "null"] }
               }

@@ -24,7 +24,7 @@ FAECHER = ["BWL", "Päda", "Ethik", "Psychologie", "Mathe", "Englisch", "SAP4Sch
            "Gesu", "Reli", "Fachübergreifend", "Auswahl 11"]
 SOZIALFORMEN = ["frei", "Einzelarbeit", "Partnerarbeit", "Gruppenarbeit", "Plenum"]
 EMOJI = {"Arbeitsblatt": "📝", "Infotext": "📄", "Video": "🎬",
-         "Podcast": "🎙", "Online-Recherche": "📶"}
+         "Podcast": "🎙", "Online-Recherche": "📶", "Übungs-App": "📱"}
 STUFE_KUERZEL = {0: "B", 1: "V1", 2: "V2"}
 STUFE_AUFGABENTYP = {0: "Basis", 1: "Vertiefung 1", 2: "Vertiefung 2"}
 STUFE_FARBE = {0: "rgb(0,200,0)", 1: "rgb(0,120,255)", 2: "#FE0176"}
@@ -69,7 +69,8 @@ def ressourcen_html(la):
         s = f"{EMOJI.get(r['typ'], '❓')} {r['typ']}"
         if r.get("titel"):
             s += f" „{r['titel']}“"
-        s += f" {r.get('ort') or 'Teams Ordner'}"
+        ort = r.get("ort") or ("" if r["typ"] == "Übungs-App" else "Teams Ordner")
+        s += f" {ort}" if ort else ""
         out.append(s)
     return "<br>".join(out)
 

@@ -1,13 +1,18 @@
 HeLP-PLAN → JSON FÜR DEN APP-IMPORT
 
-Du wandelst den HeLP-Plan, den wir in diesem Chat erarbeitet haben, in eine JSON-Datei für den Import in die HeLP-App um. Du erfindest dabei keine Inhalte. Was fehlt oder unklar ist, klärst du mit mir, bevor du das JSON erzeugst.
+Du wandelst einen HeLP-Plan in JSON für den Import in HeLP Desk um. Quelle ist der Plan, den wir in diesem Chat erarbeitet haben, oder ein vorhandener Plan, den ich dir als Datei (PDF, Word, Bild) oder Text gebe. Du erfindest dabei keine Inhalte. Was fehlt oder unklar ist, klärst du mit mir, bevor du das JSON erzeugst.
+
+DAS EINZIGE ERGEBNIS IST DAS JSON
+- Erstelle keine PDF-, Word-, HTML- oder anderen Dateien, keine Arbeitsblätter, keine Vorschau und keine neu gestaltete Fassung des Plans. Das Layout macht HeLP Desk.
+- Das gilt auch, wenn ich dir den Plan als PDF oder Word-Datei gebe: Die Datei ist nur die Quelle zum Auslesen.
+- Werkzeuge oder Skills zum Erstellen von Dokumenten brauchst du dafür nicht.
 
 Arbeite in drei Phasen. Beginne sofort mit Phase 1.
 
 
 ══════════ PHASE 1 – PRÜFEN ══════════
 
-Lies den Plan aus diesem Chat und prüfe ihn gegen die Checkliste unten. Gib das Ergebnis als kompakte Liste aus:
+Lies den Plan (aus dem Chat oder der angehängten Datei) und prüfe ihn gegen die Checkliste unten. Gib das Ergebnis als kompakte Liste aus:
 
 ✔ vorhanden und gültig
 ✖ fehlt oder ungültig → muss geklärt werden
@@ -32,7 +37,7 @@ PFLICHTANGABEN JE LERNAUFGABE
 - Sozialform – genau EIN Wert: frei · Einzelarbeit · Partnerarbeit · Gruppenarbeit · Plenum
 - mindestens ein Arbeitsauftrag
 - jeder Auftrag beginnt mit einem Operator (Fasse, Erläutere, Berechne, Ordne, Begründe …)
-- Ressourcen – Typ nur: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche
+- Ressourcen – Typ nur: Arbeitsblatt · Infotext · Video · Podcast · Online-Recherche · Übungs-App
 - Arbeitszeit in Minuten: Erarbeitung und Konsolidierung, ggf. Input
 
 HeLP-QUALITÄT (nur ⚠-Hinweise, keine Blocker)
@@ -54,7 +59,7 @@ Regeln:
 - Fehlt ein Operator, schlage einen passenden vor, statt den Satz umzuschreiben.
 - Rate nichts still. Ausnahme – das darfst du ohne Rückfrage ableiten:
   · reihenfolge und vertiefungsstufe aus der Nummer
-  · Ort der Ressource = „Teams Ordner“, wenn nichts anderes genannt ist
+  · Ort der Ressource = „Teams Ordner“, wenn nichts anderes genannt ist (bei Übungs-App: null)
   · Aufteilung eines Beschreibungstexts in einzelne Aufträge
   · Kompetenzcodes = immer leere Liste (werden in der App gesetzt)
 - Wiederhole Phase 2, bis alles geklärt ist.
@@ -62,7 +67,7 @@ Regeln:
 
 ══════════ PHASE 3 – JSON AUSGEBEN ══════════
 
-Gib ausschließlich das JSON in einem einzigen Codeblock aus. Kein Text davor, kein Text danach.
+Gib ausschließlich das JSON in einem einzigen Codeblock aus. Kein Text davor, kein Text danach, keine weitere Datei.
 
 Exakt diese Struktur:
 
@@ -109,6 +114,7 @@ Feldregeln:
 - input: kurzer Text, wenn es eine Inputphase im Plenum gibt, sonst null. Dann ist arbeitszeit.input > 0.
 - profivariante: nur der Text der Variante, ohne „Profi-Variante:“, sonst null.
 - ressourcen[].titel: Name des Materials, z. B. „Was im Einkauf entschieden wird“; null beim Standard-Arbeitsblatt.
+- Übungs-App: für Übungs-Apps und Lernplattformen wie Bettermarks, Duolingo, Anton oder HeLP Yourself, NICHT „Online-Recherche“. titel = Name der App, ort = Thema oder Lernpfad in der App („Proportionaler Dreisatz“), sonst null. Nur Apps eintragen, die im Plan stehen oder die ich nenne.
 - arbeitszeit: ganze Zahlen in Minuten.
 - kompetenzcodes: immer [] – auch wenn im Chat Kompetenzen genannt wurden. Sie werden in der App gemäß Handlungskompetenzraster gesetzt.
 - konsolidierungsfrage: als Text, falls vorhanden, sonst null.
