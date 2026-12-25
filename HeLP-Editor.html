@@ -1411,11 +1411,24 @@ body.lp-offen>*:not(#lpAnsicht):not(.toast):not(.modal-bg):not(script):not(svg){
 #piMeldungen .pi-h{background:#FFF8E5;color:#6B5200;margin-top:6px}
 .pi-plan b{display:block}
 .pi-plan span{font-size:12px;color:var(--ui-muted)}
-.pi-liste{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
+.pi-liste{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}
+.pi-la{flex:none}
+.pi-plan .pi-bilanz{display:block;margin-top:4px}
+.pi-plan .pi-bilanz b{display:inline;color:#B0102F}
 .pi-la{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--ui-line);border-left:4px solid var(--c);border-radius:7px;padding:6px 8px;cursor:pointer;font-size:12.5px}
 .pi-la.on{background:rgb(240,240,240)}
 .pi-la .pi-badge{background:var(--c);flex:none;margin-top:1px}
 .pi-la small{display:block;color:var(--ui-muted)}
+.pi-la>div{min-width:0;flex:1}
+.pi-la select{width:100%;margin-top:4px;font-size:12px;padding:3px 6px}
+.pi-la[data-fehlt]{cursor:default}
+.pi-behalten{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;cursor:pointer}
+.pi-stand-p{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:#F1F0F5;color:var(--ui-muted)}
+.pi-stand-p.anders{background:#FFF1CC;color:#6B5200}
+.pi-stand-p.neu{background:#E3F7E8;color:#1B7F4B}
+.pi-stand-p.weg{background:#FFE8EC;color:#B0102F}
+.pi-stand{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:12.5px;color:var(--ui-muted)}
+.pi-stand .btn{flex:none}
 .pi-detail{font-size:12.5px;border-top:1px solid var(--ui-line);padding-top:6px}
 .pi-d-k{font-weight:700;color:var(--ui-muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
 .pe-warn{background:#FFF8E5;border:1px solid #F3DFA4;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
@@ -2131,7 +2144,7 @@ body.pk-offen>*:not(#pkAnsicht):not(.toast):not(.modal-bg):not(script):not(svg):
     <button class="btn icon ghost" id="plUndo" title="Rückgängig (⌘/Strg + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="btn icon ghost" id="plRedo" title="Wiederholen (⌘/Strg + ⇧ + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <div class="spacer" style="flex:1"></div>
-    <button class="btn" id="plImport" title="Plan aus Claude, ChatGPT oder Gemini einfügen (help-plan/1)">✦ Aus KI einfügen</button>
+    <button class="btn" id="plImport" title="Diesen Plan mit einer neuen Fassung aus Claude, ChatGPT oder Gemini aktualisieren – oder daraus einen neuen Plan anlegen">✦ Aus KI einfügen</button>
     <button class="btn" id="plExport" title="Als Plan-Datei oder für die HeLP-App (help-plan/1) exportieren">Exportieren</button><button class="btn" id="plPunkte" title="Punktekonto: Bonuspunkte für Challenges, von den Lernenden in der HeLP-App eingereicht"><svg><use href="#i-punkte"/></svg><span>Punktekonto</span></button><button class="btn" id="plProzess" title="Prozessnote: Zielvereinbarung, Reflexion je Lernaufgabe und Abschlussreflexion in der HeLP-App"><svg><use href="#i-prozess"/></svg><span>Prozessnote</span></button><button class="btn hidden" id="plTeams" title="Lernaufgaben als Teams-Aufgaben anlegen und je Lernaufgabe einen Ordner mit Material im Kanal anlegen"><svg><use href="#i-rucksack"/></svg><span>Teams</span></button>
     <button class="btn hidden" id="plVeroeff" title="Diesen Plan in der Plandatenbank veröffentlichen">📚 <span>Veröffentlichen</span></button>
     <button class="btn hidden" id="plTeilen" title="Kolleg:innen zu diesem Plan einladen und gemeinsam daran arbeiten">👥 <span>Einladen</span></button>
@@ -6116,15 +6129,111 @@ function planAlsHelpPlan(doc) {
   return { json: out, probleme: [...fehler, ...hinweise] };
 }
 
+/* ---------------------------------------------------------------- Offenen Plan mit einer neuen Fassung aus der KI aktualisieren
+   Die KI kennt nur Texte. Alles andere (Lernaufgaben-IDs und damit Teams-Aufgaben, Kommentare und Reflexionen; Blätter, PDFs, Links,
+   Kompetenzcodes, Kopfgrafik, Punktekonto …) bleibt am offenen Plan. */
+const paFlach = v => richText(v).replace(/\s+/g, ' ').trim();
+const paWorte = t => new Set(String(t || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []);
+function paAehnlich(a, b) {
+  const x = paWorte(a), y = paWorte(b); if (!x.size || !y.size) return 0;
+  let n = 0; x.forEach(w => { if (y.has(w)) n++; });
+  return 2 * n / (x.size + y.size);
+}
+const paKiTyp = t => PLAN_RES[t] ? t : 'Online-Recherche'; // Typen wie GeoGebra kennt help-plan/1 nicht
+/* Welche neue Lernaufgabe ist welche alte? Erst nach Ähnlichkeit, dann nach Nummer. → { paare: [altId | null], sicher } */
+function planZuordnen(alt, neu) {
+  const paare = neu.map(() => null), weg = new Set(), kand = [];
+  const auf = la => la.auftraege.map(a => `${a.operator} ${paFlach(a.text)}`).join(' ');
+  neu.forEach((n, i) => alt.forEach(a => {
+    const t = paAehnlich(a.titel, n.titel), w = Math.max(t, (t + paAehnlich(auf(a), auf(n))) / 2);
+    if (w >= .5) kand.push([w + (laKurz(a) === laKurz(n) ? .01 : 0), i, a.id]);
+  }));
+  kand.sort((x, y) => y[0] - x[0]).forEach(([, i, id]) => { if (paare[i] || weg.has(id)) return; paare[i] = id; weg.add(id); });
+  const sicher = weg.size;
+  neu.forEach((n, i) => { if (paare[i]) return; const a = alt.find(x => !weg.has(x.id) && laKurz(x) === laKurz(n)); if (a) { paare[i] = a.id; weg.add(a.id); } });
+  return { paare, sicher };
+}
+const paText = (alt, neu) => alt && neu && paFlach(alt) === paFlach(neu) ? alt : neu; // gleicher Text → Formatierung behalten
+function paRessourcen(alt, neu) {
+  const frei = [...alt], paar = neu.map(() => null), t = r => String(r.titel || '').trim().toLowerCase();
+  const suche = passt => neu.forEach((n, i) => { if (paar[i]) return; const k = frei.findIndex(a => passt(a, n)); if (k >= 0) paar[i] = frei.splice(k, 1)[0]; });
+  const typ = (a, n) => paKiTyp(a.typ) === paKiTyp(n.typ);
+  suche((a, n) => t(a) && t(a) === t(n) && typ(a, n));
+  suche((a, n) => t(a) && t(a) === t(n));
+  suche((a, n) => typ(a, n) && paAehnlich(a.titel, n.titel) >= .5);
+  suche((a, n) => typ(a, n) && !t(n));
+  suche((a, n) => typ(a, n) && !a.link); // umbenanntes Material behält sein Blatt; ein Link gehört dagegen fest zu seinem Titel
+  const out = neu.map((n, i) => {
+    const a = paar[i]; if (!a) return n;
+    return { ...a, typ: paKiTyp(a.typ) === n.typ ? a.typ : n.typ, titel: n.titel || a.titel, ort: !a.ort && n.ort === 'Teams Ordner' ? a.ort : n.ort || a.ort, ...(n.link ? { link: n.link } : {}) };
+  });
+  return [...out, ...frei.filter(a => a.link || a.blatt || a.pdf)];
+}
+function paLernaufgabe(alt, neu) {
+  if (!alt) return { ...neu, id: uid() };
+  const frei = [...alt.auftraege];
+  const auftraege = neu.auftraege.map(n => { const k = frei.findIndex(a => paFlach(a.text) === paFlach(n.text)); return k < 0 ? n : { ...n, text: frei.splice(k, 1)[0].text }; });
+  return { ...alt, reihenfolge: neu.reihenfolge, vertiefungsstufe: neu.vertiefungsstufe, titel: neu.titel, sozialform: neu.sozialform,
+    input: paText(alt.input, neu.input), auftraege, profivariante: paText(alt.profivariante, neu.profivariante), konsolidierungsfrage: paText(alt.konsolidierungsfrage, neu.konsolidierungsfrage),
+    ressourcen: paRessourcen(alt.ressourcen, neu.ressourcen),
+    arbeitszeit: { ...neu.arbeitszeit, ...(laHatDatum(alt) ? { datum: alt.arbeitszeit.datum } : {}) },
+    inhalte: neu.inhalte?.length ? neu.inhalte : alt.inhalte || [] };
+}
+/* paare: je neuer Lernaufgabe die alte ID oder null · behalten: IDs alter Lernaufgaben, die in der neuen Fassung fehlen und bleiben sollen */
+function planZusammenfuehren(altDoc, neuDoc, paare, behalten) {
+  const alt = JSON.parse(JSON.stringify(altDoc)), doc = { ...alt, plan: { ...alt.plan } }, n = neuDoc.plan;
+  ['planname', 'fach', 'kurs', 'zeitraum', 'schuljahr'].forEach(k => { if (String(n[k] || '').trim()) doc.plan[k] = n[k]; });
+  if (!richLeer(n.lernsituation)) doc.plan.lernsituation = paText(alt.plan.lernsituation, n.lernsituation);
+  const las = neuDoc.lernaufgaben.map((la, i) => paLernaufgabe(alt.lernaufgaben.find(a => a.id === paare[i]), la));
+  doc.lernaufgaben = las;
+  const rest = alt.lernaufgaben.filter(a => behalten.has(a.id) && !paare.includes(a.id));
+  const belegt = (r, s) => las.some(l => l.reihenfolge === r && l.vertiefungsstufe === s);
+  const ende = () => Math.max(0, ...las.map(l => l.reihenfolge), ...alt.lernaufgaben.map(l => l.reihenfolge)) + 1;
+  const wohin = new Map(); // alte Nummer → neue Nummer der Pflichtaufgabe
+  alt.lernaufgaben.filter(a => !a.vertiefungsstufe).forEach(a => { const z = las.find(l => l.id === a.id); if (z && !z.vertiefungsstufe) wohin.set(a.reihenfolge, z.reihenfolge); });
+  rest.filter(a => !a.vertiefungsstufe).forEach(a => { const vor = a.reihenfolge; if (belegt(vor, 0)) a.reihenfolge = ende(); wohin.set(vor, a.reihenfolge); las.push(a); });
+  rest.filter(a => a.vertiefungsstufe).forEach(a => {
+    const r = wohin.get(a.reihenfolge), s = r && [a.vertiefungsstufe, 1, 2].find(x => !belegt(r, x));
+    if (s) { a.reihenfolge = r; a.vertiefungsstufe = s; } else { a.reihenfolge = ende(); a.vertiefungsstufe = 0; }
+    las.push(a);
+  });
+  if (rest.length) planNeuNummerieren(doc); else planSortieren(doc);
+  return doc;
+}
+/* Aktueller Stand als Nachricht für den KI-Chat */
+function planFuerKI(doc) {
+  const { json } = planAlsHelpPlan(doc);
+  json.lernaufgaben.forEach(la => la.ressourcen.forEach(r => { r.typ = paKiTyp(r.typ); }));
+  return `Das ist der aktuelle Stand meines HeLP-Plans als JSON (Format help-plan/1). Überarbeite ihn nach meinen Änderungswünschen am Ende dieser Nachricht.
+
+Regeln für deine Antwort:
+- Gib den vollständigen Plan als JSON in einem einzigen Codeblock aus, in genau derselben Struktur.
+- Alle Lernaufgaben müssen enthalten sein, auch die unveränderten. Was ich nicht ändern will, übernimmst du wortgleich.
+- Titel der Lernaufgaben höchstens 95 Zeichen, ohne Nummer. Jeder Auftrag beginnt mit einem Operator im Feld „operator“.
+- sozialform: frei, Einzelarbeit, Partnerarbeit, Gruppenarbeit oder Plenum. Ressourcentyp: Arbeitsblatt, Infotext, Video, Podcast oder Online-Recherche.
+- Reiner Text ohne HTML, Markdown und Zeilenumbrüche; im Text nur deutsche Anführungszeichen „ “. kompetenzcodes bleibt [].
+
+\`\`\`json
+${JSON.stringify(json, null, 2)}
+\`\`\`
+
+Meine Änderungswünsche:
+`;
+}
+
 /* ---------------------------------------------------------------- Import-Dialog (Claude, ChatGPT, Gemini) */
 function planImportDialog(vorText = '') {
-  let geprueft = null;
+  let geprueft = null, paare = [], sicher = 0;
+  const offen = planOffen() && P.plan ? P.plan : null, hatLA = !!offen?.lernaufgaben.length, loeschen = new Set();
   const bg = modal('HeLP-Plan aus KI einfügen', `<div class="pi">
     <div class="pi-links">
+      ${offen ? `<label class="opt"><input type="radio" name="piZiel" value="offen" checked><div><b>${hatLA ? 'Diesen Plan aktualisieren' : 'In diesen Plan einfügen'}</b><span>„${esc(offen.plan.planname || 'Neuer HeLP-Plan')}“ bekommt die neuen Texte. Arbeitsblätter, PDFs, Links, Teams-Aufgaben, Kompetenzcodes und Kopfgrafik bleiben.</span></div></label>
+      <label class="opt"><input type="radio" name="piZiel" value="neu"><div><b>Als neuen Plan anlegen</b><span>Der offene Plan bleibt, wie er ist.</span></div></label>` : ''}
+      ${hatLA ? '<div class="pi-stand"><button class="btn klein" id="piStand">Aktuellen Plan für die KI kopieren</button><span>In den Chat einfügen, Änderungswünsche dazuschreiben, Antwort hier einfügen.</span></div>' : ''}
       <p style="margin-top:0">Füge das JSON aus Claude, ChatGPT oder Gemini ein (Format <code>help-plan/1</code>). Codeblock-Markierungen und Text drumherum werden ignoriert.</p>
       <textarea id="piText" spellcheck="false" placeholder='{ "schema": "help-plan/1", "plan": { … }, "lernaufgaben": [ … ] }'></textarea>
       <div class="pi-knoepfe"><button class="btn dunkel" id="piPruefen">Prüfen</button><button class="btn" id="piDatei">Datei wählen …</button></div>
-      <details class="pi-ki"${vorText ? '' : ' open'}><summary>Noch kein JSON? So geht's mit der KI</summary>
+      <details class="pi-ki"${vorText || hatLA ? '' : ' open'}><summary>Noch kein JSON? So geht's mit der KI</summary>
         <ol>
           <li><b>Claude:</b> Skill herunterladen <a class="btn klein" href="help-plan-json.zip" download>✦ help-plan-json</a> und in Claude unter <i>Einstellungen › Fähigkeiten</i> hochladen. Dann: „Erstelle mir einen HeLP-Plan zu …“ und am Ende „Gib den Plan als JSON aus“.</li>
           <li><b>ChatGPT, Gemini oder Claude ohne Skill:</b> zuerst <button class="btn klein" id="piBegriffe">Begriffe &amp; Regeln kopieren</button> in einen neuen Chat einfügen und den Plan gemeinsam erarbeiten. Zum Schluss <button class="btn klein" id="piPrompt">JSON-Prompt kopieren</button> einfügen.</li>
@@ -6140,11 +6249,23 @@ function planImportDialog(vorText = '') {
     </div></div>`,
     [['Abbrechen', '', null], ['Importieren', 'prim', () => {
       if (!geprueft || geprueft.fehler.length) return false;
+      if (aktualisieren()) {
+        if (P.plan?.id !== offen.id) return false;
+        const vorher = P.plan.plan.planname, doc = ergebnis(), codes = doc.plan.kompetenzcodes.length;
+        planMutate(() => { Object.assign(P.plan, doc); P.sel = null; });
+        if (vorher !== doc.plan.planname) planUmbenennen(vorher, doc.plan.planname).then(fertig); else fertig();
+        if (!codes) planHinweis('Bitte jetzt die Kompetenzcodes gemäß Handlungskompetenzraster setzen.', ['▦ Raster öffnen', planKompetenzen]);
+        return;
+      }
       const doc = normPlan(geprueft.raw); doc.status = 'Entwurf';
       planOeffnenDoc(doc, aktuellerStapel());
       planHinweis('Bitte jetzt die Kompetenzcodes gemäß Handlungskompetenzraster setzen.', ['▦ Raster öffnen', planKompetenzen]);
       toast(`Plan „${doc.plan.planname}“ als Entwurf importiert – ${doc.lernaufgaben.length} Lernaufgaben.`);
     }]]);
+  function fertig() { toast('Plan aktualisiert. Rückgängig mit ⌘/Strg + Z.'); }
+  const aktualisieren = () => !!offen && $('input[name=piZiel]:checked', bg)?.value === 'offen';
+  const fehlende = () => P.plan.lernaufgaben.filter(a => !paare.includes(a.id));
+  const ergebnis = () => planZusammenfuehren(P.plan, geprueft.vorschau, paare, new Set(fehlende().filter(a => !loeschen.has(a.id)).map(a => a.id)));
   $('.modal', bg).classList.add('breit');
   const ta = $('#piText', bg), knopf = $('footer .prim', bg);
   knopf.disabled = true;
@@ -6161,15 +6282,43 @@ function planImportDialog(vorText = '') {
     knopf.disabled = !ok;
     if (!raw.plan || !Array.isArray(raw.lernaufgaben)) return;
     const vor = normPlan(raw); geprueft.vorschau = vor;
-    const p = vor.plan;
-    $('#piPlan', bg).innerHTML = `<b>${esc(p.planname)}</b><span>${[p.fach, p.kurs, p.zeitraum, p.schuljahr].filter(Boolean).map(esc).join(' · ')}</span>`;
-    $('#piListe', bg).innerHTML = vor.lernaufgaben.map((la, i) => { const st = PLAN_STUFE[la.vertiefungsstufe] || PLAN_STUFE[0]; return `<div class="pi-la" data-i="${i}" style="--c:${st.farbe}"><span class="pi-badge">${st.k}</span><div><b>${laNummer(la)} ${esc(la.titel)}</b><small>${esc(la.sozialform)} · ${laZeit(la)} · ${la.auftraege.length} ${la.auftraege.length === 1 ? 'Auftrag' : 'Aufträge'}</small></div></div>`; }).join('');
+    loeschen.clear(); ({ paare, sicher } = offen ? planZuordnen(P.plan.lernaufgaben, vor.lernaufgaben) : { paare: [], sicher: 0 });
+    listeZeigen();
+  };
+  const listeZeigen = () => {
+    const vor = geprueft?.vorschau; if (!vor) return;
+    const p = vor.plan, akt = aktualisieren() && hatLA, alte = akt ? P.plan.lernaufgaben : [];
+    $('#piDetail', bg).innerHTML = '';
+    const stand = (la, i) => { const a = alte.find(x => x.id === paare[i]); if (!a) return 'neu'; const { reihenfolge, vertiefungsstufe } = a; return JSON.stringify({ ...paLernaufgabe(a, la), reihenfolge, vertiefungsstufe }) === JSON.stringify(a) ? 'gleich' : 'geändert'; };
+    const zahl = akt ? vor.lernaufgaben.map(stand) : [], anz = k => zahl.filter(x => x === k).length, fehlt = akt ? fehlende().length : 0;
+    $('#piPlan', bg).innerHTML = `<b>${esc(p.planname)}</b><span>${[p.fach, p.kurs, p.zeitraum, p.schuljahr].filter(Boolean).map(esc).join(' · ')}</span>${akt ? `<span class="pi-bilanz">${[`${anz('geändert')} geändert`, `${anz('neu')} neu`, `${anz('gleich')} unverändert`, fehlt && `<b>${fehlt} ${fehlt === 1 ? 'fehlt' : 'fehlen'} in der neuen Fassung (unten)</b>`].filter(Boolean).join(' · ')}</span>` : ''}`;
+    const zeile = (la, attr, stand, extra) => { const st = PLAN_STUFE[la.vertiefungsstufe] || PLAN_STUFE[0]; return `<div class="pi-la" ${attr} style="--c:${st.farbe}"><span class="pi-badge">${st.k}</span><div><b>${laNummer(la)} ${esc(la.titel)}</b>${stand}<small>${esc(la.sozialform)} · ${laZeit(la)} · ${la.auftraege.length} ${la.auftraege.length === 1 ? 'Auftrag' : 'Aufträge'}</small>${extra}</div></div>`; };
+    const pille = (k, t) => ` <span class="pi-stand-p ${k}">${t}</span>`;
+    $('#piListe', bg).innerHTML = (akt && !sicher && !geprueft.fehler.length ? '<div class="pe-warn">⚠ Keine Lernaufgabe ähnelt dem offenen Plan. Gehört diese Fassung wirklich hierher? Sonst links „Als neuen Plan anlegen“ wählen.</div>' : '')
+      + vor.lernaufgaben.map((la, i) => {
+        if (!akt) return zeile(la, `data-i="${i}"`, '', '');
+        const a = alte.find(x => x.id === paare[i]), st = stand(la, i);
+        return zeile(la, `data-i="${i}"`, st === 'neu' ? pille('neu', 'neu') : st === 'geändert' ? pille('anders', 'geändert') : pille('', laKurz(a) === laKurz(la) ? 'unverändert' : 'nur neue Nummer'),
+          `<select data-paar="${i}" title="Welche Lernaufgabe im offenen Plan wird hier aktualisiert?"><option value="">neue Lernaufgabe</option>${alte.map(x => `<option value="${x.id}"${x.id === paare[i] ? ' selected' : ''}>aktualisiert ${laKurz(x)} ${esc(x.titel || 'Ohne Titel')}</option>`).join('')}</select>`);
+      }).join('')
+      + (akt && fehlende().length ? `<div class="pi-d-k">Fehlt in der neuen Fassung</div>` + fehlende().map(a => zeile(a, 'data-fehlt', loeschen.has(a.id) ? pille('weg', 'wird gelöscht') : pille('', 'bleibt'),
+        `<label class="pi-behalten"><input type="checkbox" data-behalten="${a.id}"${loeschen.has(a.id) ? '' : ' checked'}> behalten${a.ressourcen.some(r => r.blatt || r.pdf || r.link) ? ' (mit verknüpftem Material)' : ''}</label>`)).join('') : '');
   };
   $('#piPruefen', bg).onclick = pruefen;
+  const zielZeigen = () => { knopf.textContent = !offen ? 'Importieren' : !aktualisieren() ? 'Als neuen Plan anlegen' : hatLA ? 'Plan aktualisieren' : 'Einfügen'; listeZeigen(); };
+  $$('input[name=piZiel]', bg).forEach(x => x.onchange = zielZeigen); zielZeigen();
+  if (hatLA) $('#piStand', bg).onclick = () => kopieren(planFuerKI(P.plan), 'Aktueller Plan kopiert – in den KI-Chat einfügen und die Änderungswünsche dazuschreiben.');
+  $('#piListe', bg).addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (d.paar != null) { const id = e.target.value || null; if (id) paare = paare.map(x => x === id ? null : x); paare[+d.paar] = id; loeschen.delete(id); }
+    else if (d.behalten) { if (e.target.checked) loeschen.delete(d.behalten); else loeschen.add(d.behalten); }
+    else return;
+    const y = $('#piListe', bg).scrollTop; listeZeigen(); $('#piListe', bg).scrollTop = y;
+  });
   ta.addEventListener('input', zuruecksetzen);
   ta.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); pruefen(); } });
   $('#piListe', bg).addEventListener('click', e => {
-    const it = e.target.closest('.pi-la'); if (!it || !geprueft?.vorschau) return;
+    const it = e.target.closest('.pi-la[data-i]'); if (!it || !geprueft?.vorschau || e.target.closest('select')) return;
     $$('.pi-la', bg).forEach(x => x.classList.toggle('on', x === it));
     const la = geprueft.vorschau.lernaufgaben[+it.dataset.i];
     $('#piDetail', bg).innerHTML = `<div class="pi-d-k">Beschreibung</div><div>${laBeschreibung(la)}</div><div class="pi-d-k">Ressourcen</div><div>${laRessourcen(la, false) || '–'}</div><div class="pi-d-k">Arbeitszeit</div><div>${laZeit(la)}</div>${la.konsolidierungsfrage ? `<div class="pi-d-k">Konsolidierungsfrage</div><div>${esc(la.konsolidierungsfrage)}</div>` : ''}`;
